@@ -186,6 +186,38 @@ body{background:radial-gradient(700px 400px at 50% -150px,rgba(212,175,55,.25),t
 .ev.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:496px;margin:0;padding:8px;background:rgba(20,27,24,.92);border:1px solid rgba(212,175,55,.3);border-radius:18px;z-index:9;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 body{padding-bottom:90px}
 .sc.empty{display:none}
+
+.tl2{position:relative;padding-left:4px}
+.tb2{display:grid;grid-template-columns:44px 1fr;gap:10px;position:relative;padding-bottom:14px}
+.tb2::before{content:"";position:absolute;left:21px;top:34px;bottom:0;width:2px;background:var(--line)}
+.tb2:last-child::before{display:none}
+.tmk b{display:flex;align-items:center;justify-content:center;width:42px;height:32px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--ink)}
+.tb2.nxt .tmk b{background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405;border:0}
+.tb2.done{opacity:.45}.tb2.done .tmk b::after{content:" ✓";font-size:11px}
+.tbody{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 10px}
+.tb2.nxt .tbody{border-color:rgba(212,175,55,.6);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+.tlab{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--mute);padding:4px 0 2px}
+.tb2.nxt .tlab{color:#f1d27a}
+.sr{display:grid;grid-template-columns:46px 1fr 1fr;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-weight:700;font-size:15px}
+.tlab+.sr{border-top:0}
+.pb{font-size:11px;font-weight:800;text-align:center;padding:3px 0;border-radius:6px;background:rgba(212,175,55,.14);color:#f1d27a}
+.so,.si,.sn,.sv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.so{color:var(--out)}.si{color:var(--in)}
+.so i,.si i{font-style:normal;font-size:10px;margin-right:5px;vertical-align:1px}
+.mv2 .pb{background:rgba(59,130,246,.18);color:#60a5fa}.mv2 .sn,.mv2 .sv{color:#60a5fa}
+
+body{padding-bottom:110px!important}
+body[data-v="pa"] .mg,body[data-v="pb"] .mg,body[data-v="pc"] .mg{display:none!important}
+body[data-v="m"] .tp{display:none!important}
+.bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:500px;display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:center;padding:6px;background:rgba(20,27,24,.94);border:1px solid rgba(212,175,55,.3);border-radius:22px;z-index:12;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.bnav button{font:inherit;font-size:11px;font-weight:700;border:0;background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px}
+.bnav button .ic1{font-style:normal;font-size:18px;line-height:1}
+.bnav button.on{color:#f1d27a}
+.bnav .fab{width:56px;height:56px;margin:-26px auto 0;border-radius:50%;background:linear-gradient(135deg,#b8902a,#f1d27a);color:#1a1405;font-size:32px;font-weight:600;box-shadow:0 8px 20px rgba(212,175,55,.45);border:4px solid #0c1210;transition:transform .2s}
+body.evo .bnav .fab{transform:rotate(45deg)}
+.ev.evpop{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(92px + env(safe-area-inset-bottom,0px));width:calc(100% - 40px);max-width:460px;margin:0;padding:8px;display:flex;gap:8px;background:rgba(20,27,24,.97);border:1px solid rgba(212,175,55,.3);border-radius:18px;z-index:11;opacity:0;pointer-events:none;transition:all .2s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+body.evo .ev.evpop{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.ev.evpop button{padding:14px 4px}
 </style>
 </head>
 <body>
@@ -209,7 +241,7 @@ body{padding-bottom:90px}
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
-var VER="15",OFF=0;function now(){return Date.now()+OFF}
+var VER="17",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D={
@@ -254,6 +286,8 @@ ins.forEach(function(n){var j=outs.findIndex(function(o){return was[o]===now[n]}
 Object.keys(now).forEach(function(n){if(n in was&&was[n]!==now[n])r.push([n,was[n]+" → "+now[n],now[n],"m"])});return r}
 function rowH(c,lab){if(c[3]==="m")return '<div class="row mv"><div>'+(lab?'<small>In-pitch change</small>':'')+c[0]+'</div><div>'+(lab?'<small>Moves</small>':'')+'<span dir="ltr">'+c[1]+'</span></div><div class="pos">'+c[2]+'</div></div>';
 return '<div class="row"><div class="o">'+(lab?'<small>Out</small>':'')+c[0]+'</div><div class="i">'+(lab?'<small>In</small>':'')+c[1]+'</div><div class="pos">'+c[2]+'</div></div>'}
+function srow(c){if(c[3]==="m")return '<div class="sr mv2"><span class="pb">'+c[2]+'</span><span class="sn">'+c[0]+'</span><span class="sv">'+c[1]+'</span></div>';
+return '<div class="sr"><span class="pb">'+c[2]+'</span><span class="so"><i>▼</i>'+c[0]+'</span><span class="si"><i>▲</i>'+c[1]+'</span></div>'}
 function tl(i){return i*10}
 function pad(n){return(n<10?"0":"")+n}
 function fmt(s){return pad(Math.floor(s/60))+":"+pad(s%60)}
@@ -282,7 +316,8 @@ if(p!=="GK")on.push(nm);
 f+='<div class="p" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+'"></div><span class="nm'+(ch?" c":"")+(window.inBin&&inBin(team,p==="GK"?"__gk":nm)?" off":"")+'">'+nm+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+p+'</div></div>'});
 $("pl").innerHTML=f;
 $("bn").innerHTML="<b>Bench:</b> "+d.all.filter(function(x){return on.indexOf(x)<0}).join(", ");
-var a='<div class="hd"><div>Out</div><div>In</div><div style="text-align:center">Position</div></div>';for(var k=1;k<9;k++){var x=chg(d,k);a+='<div class="all"><span class="mn">Minute '+tl(k)+'</span>'+x.map(function(c){return rowH(c,0)}).join("")+'</div>'}
+var a='<div class="tl2">',cur=Math.min(8,Math.floor(sec/600));for(var k=1;k<9;k++){var x=chg(d,k),st=k<=cur&&sec>0?"done":(k===cur+1?"nxt":"");
+a+='<div class="tb2 '+st+'"><div class="tmk"><b>'+tl(k)+"'</b></div><div class=\"tbody\"><div class=\"tlab\">"+(st==="done"?"Done":st==="nxt"?"Next":"Minute "+tl(k))+'</div>'+x.map(srow).join("")+'</div></div>'}a+='</div>';
 window._drew=1;$("all").innerHTML=a;analysis();if(window.drawEv)drawEv();
 }
 function tick(){
@@ -408,6 +443,19 @@ var ev=document.querySelector(".ev");ev.classList.add("dock");document.body.appe
 $("ver").style.display="none";
 var teams=$("teams");var pitch=$("pitch");pitch.parentNode.insertBefore(teams,pitch);
 sc.appendChild($("redw"));if(!$("redw").innerHTML)sc.classList.add("empty");})();
+
+(function(){
+["teams","strip","pitch","bn"].forEach(function(i){$(i).classList.add("mg")});$("chg").parentNode.classList.add("mg");
+$("tabs").style.display="none";
+var ev=document.querySelector(".ev");ev.classList.remove("dock");ev.classList.add("evpop");
+var nav=document.createElement("nav");nav.className="bnav";
+nav.innerHTML='<button data-v="m" class="on"><i class="ic1">◉</i>Match</button><button data-v="pa"><i class="ic1">⇄</i>Subs</button><button data-v="+" class="fab" aria-label="Add event">+</button><button data-v="pb"><i class="ic1">☰</i>Players</button><button data-v="pc"><i class="ic1">⏱</i>Log</button>';
+document.body.appendChild(nav);document.body.appendChild(ev);
+function show(v){document.body.dataset.v=v;["pa","pb","pc"].forEach(function(i){$(i).hidden=v!==i});
+[].forEach.call(nav.children,function(b){if(b.dataset.v!=="+")b.classList.toggle("on",b.dataset.v===v)});window.scrollTo(0,0)}
+nav.onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.v==="+"){document.body.classList.toggle("evo");return}show(b.dataset.v)};
+ev.addEventListener("click",function(){document.body.classList.remove("evo")});
+show("m");})();
 draw();upd();
 </script>
 </body>
