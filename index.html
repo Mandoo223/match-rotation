@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Matches</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>KoraLog</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0c1210"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="KoraLog"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#f3f1ea;--card:#fff;--ink:#1b1f1c;--mute:#6a6f69;--line:#dcd9ce;--grass:#2c7a45;--amber:#f2b01e;--out:#b3402a;--in:#1f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -274,6 +274,7 @@ body.homeon>*:not(#home){display:none!important}
 .mc{padding:16px}
 [hidden]{display:none!important}
 .fm.chips button{padding:8px 14px;font-size:15px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 18px rgba(212,175,55,.25)}.mhd a{display:flex;align-items:center;gap:6px}.mlogo{width:24px;height:24px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -295,7 +296,7 @@ body.homeon>*:not(#home){display:none!important}
 <div class="card tp" id="pb" hidden><h2 id="anT"></h2><div id="an"></div></div>
 <div class="card tp" id="pc" hidden><div class="lh"><h2>Match log</h2><button id="cp">Copy summary</button></div><div id="log"></div></div>
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
-<div id="home"><div id="hv"><div class="hh"><div><div class="hk">Match Rotation</div><h1>Matches</h1></div><button id="hnew" class="hb">+ Create match</button></div><div id="hl"></div></div>
+<div id="home"><div id="hv"><div class="hh"><div class="brand"><img src="logo.png" alt="KoraLog"><div><div class="hk">KoraLog</div><h1>Matches</h1></div></div><button id="hnew" class="hb">+ Create match</button></div><div id="hl"></div></div>
 <div id="cv" hidden><div class="chh"><button id="cback" class="bk">‹ Matches</button><h1>Create match</h1></div>
 <div class="card"><label class="lb">Match name<input id="cname" placeholder="Friday 7-a-side"></label><label class="lb">Created by<input id="cby" placeholder="Your name"></label></div>
 <div class="card"><div class="lbt">Formation</div><div class="chips fm" id="cf1"></div></div>
@@ -315,7 +316,7 @@ var LEG=MID==="boudy";
 if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"/setup.json",false);_x.send();SETUP=JSON.parse(_x.responseText)}catch(e){}if(!SETUP)MID=null}
 if(LEG)SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="25",OFF=0;function now(){return Date.now()+OFF}
+var VER="26",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -628,7 +629,7 @@ window.addEventListener("hashchange",function(){location.reload()});
 
 if(LEG)rput("plan",{w:D.w,b:D.b});
 if(!MID){initHome()}else{
-var hb=document.createElement("div");hb.className="mhd";hb.innerHTML='<a href="#" id="toHome">‹ Matches</a><span><b>'+esc2(SETUP.name)+'</b> · by '+esc2(SETUP.by)+' · '+esc2(SETUP.f)+'</span>';
+var hb=document.createElement("div");hb.className="mhd";hb.innerHTML='<a href="#" id="toHome"><img src="logo.png" alt="" class="mlogo">‹ Matches</a><span><b>'+esc2(SETUP.name)+'</b> · by '+esc2(SETUP.by)+' · '+esc2(SETUP.f)+'</span>';
 document.body.insertBefore(hb,document.body.firstChild);$("toHome").onclick=function(e){e.preventDefault();try{sessionStorage.setItem("home","1")}catch(x){}location.hash="";location.reload()}}
 draw();upd();dueChk();
 </script>
