@@ -276,6 +276,8 @@ body.homeon>*:not(#home){display:none!important}
 .fm.chips button{padding:8px 14px;font-size:15px}
 .brand{display:flex;align-items:center;gap:12px}.brand img{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 18px rgba(212,175,55,.25)}.mhd a{display:flex;align-items:center;gap:6px}.mlogo{width:24px;height:24px;border-radius:6px}
 .gkt{display:flex;gap:6px;margin-bottom:12px}.gkt button{flex:1;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:12px;padding:10px 6px}.gkt button.on{background:rgba(212,175,55,.18);border-color:rgba(212,175,55,.6);color:#f1d27a}
+.edb{font:inherit;font-size:13px;font-weight:800;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.12);color:#f1d27a;border-radius:999px;padding:7px 12px}
+#pb .lh{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -294,7 +296,8 @@ body.homeon>*:not(#home){display:none!important}
 <div class="card bench" id="bn"></div>
 <div class="tabs" id="tabs"><button class="on" data-t="pa">Schedule</button><button data-t="pb">Players</button><button data-t="pc">Log</button><button data-t="">Hide</button></div>
 <div class="card tp" id="pa"><div id="all"></div></div>
-<div class="card tp" id="pb" hidden><h2 id="anT"></h2><div id="an"></div></div>
+<div class="card tp" id="pb" hidden><div class="lh"><h2 id="anT"></h2><button id="edb" class="edb">Edit team</button></div><div id="an"></div>
+<div id="ed" hidden><div class="hint2" id="edh"></div><label class="lb" id="edgkl">Goalkeeper<input id="edgk"></label><div id="edl"></div><button id="eda" class="hb2 wide">+ Add player</button><div class="cerr" id="ede"></div><button id="eds" class="hb wide">Save & rebuild</button><button id="edc" class="hb2 wide">Cancel</button></div></div>
 <div class="card tp" id="pc" hidden><div class="lh"><h2>Match log</h2><button id="cp">Copy summary</button></div><div id="log"></div></div>
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div id="home"><div id="hv"><div class="hh"><div class="brand"><img src="logo.png" alt="KoraLog"><div><div class="hk">KoraLog</div><h1>Matches</h1></div></div><button id="hnew" class="hb">+ Create match</button></div><div id="hl"></div></div>
@@ -315,9 +318,9 @@ var MID=(location.hash.match(/m=([\w-]+)/)||[])[1]||null,SETUP=null;
 if(!MID){try{if(localStorage.getItem("rot1")&&!sessionStorage.getItem("home"))MID="boudy"}catch(e){}}
 var LEG=MID==="boudy";
 if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"/setup.json",false);_x.send();SETUP=JSON.parse(_x.responseText)}catch(e){}if(!SETUP)MID=null}
-if(LEG)SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};
+if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};try{var _y=new XMLHttpRequest();_y.open("GET",FB+"/match/setup.json",false);_y.send();var _ls=JSON.parse(_y.responseText);if(_ls){SETUP.lplan=_ls.plan;SETUP.players=_ls.players}}catch(e){}}
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="28",OFF=0;function now(){return Date.now()+OFF}
+var VER="29",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -345,7 +348,7 @@ LCB:["Omar", "Omar", "Omar", "Omar", "Omar", "Omar", "Elholandy", "Elholandy", "
 RCB:["Doula", "Doula", "Doula", "Doula", "Mohamed", "Mohamed", "Marwan", "Aly", "Aly"],
 RB:["Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay"],
 all:["Abdelrahman", "Marwan", "Aly", "Ahmed", "Mohamed", "Nasr", "Elholandy", "Omar", "Doula", "Refay", "Adham", "Mohamed-S"]}};
-var D=D0;if(SETUP&&!LEG){POS=SETUP.pos;XY=SETUP.xy;D=SETUP.plan}
+var D=D0;if(LEG&&SETUP&&SETUP.lplan)D=SETUP.lplan;if(SETUP&&!LEG){POS=SETUP.pos;XY=SETUP.xy;D=SETUP.plan}
 var CONF=0;try{CONF=(JSON.parse(localStorage.getItem(LK)||'{}').conf)||0}catch(e){}
 var team="w",per=0,sec=0,run=false,tm=null,base=0,t0=0,ac=null,wl=null,lastP=0,warned=-1;
 function save(){try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:run,team:team,conf:CONF}))}catch(e){}if(window.rput)rput('clock',{base:base,t0:t0,run:run})}
@@ -485,7 +488,7 @@ function prompt0(t){$("log").insertAdjacentHTML("afterbegin",'<textarea style="w
 
 var DB=LEG?FB+"/match":FB+"/matches/"+(MID||"_none");
 function rput(k,v){if(!MID)return;try{fetch(DB+"/"+k+".json",{method:"PUT",body:JSON.stringify(v)}).catch(function(){})}catch(e){}}
-function apply(o){o=o||{};var c=o.clock||{base:0,t0:0,run:false};
+function apply(o){o=o||{};if(o.setup&&o.setup.plan&&o.setup.plan.w&&o.setup.plan.b){D=o.setup.plan;if(o.setup.players&&SETUP)SETUP.players=o.setup.players}var c=o.clock||{base:0,t0:0,run:false};
 EV=Array.isArray(o.ev)?o.ev:(o.ev?Object.values(o.ev):[]);try{localStorage.setItem(LK+"ev",JSON.stringify(EV))}catch(e){}
 clearInterval(tm);base=c.base||0;t0=c.t0||0;run=!!c.run;
 try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:run,team:team}))}catch(e){}
@@ -573,19 +576,24 @@ function assignDP(players,POSL,costFn){var n=players.length,M=1<<n,INF=1e9,dp=ne
 for(var m=0;m<M;m++){if(dp[m]>=INF)continue;var i=0,t=m;while(t){i+=t&1;t>>=1}if(i>=n)continue;var pl=players[i];
 for(var j=0;j<n;j++){if(m&(1<<j))continue;var c=costFn(pl,POSL[j]);if(c>=INF)continue;var nm=m|(1<<j),v=dp[m]+c;if(v<dp[nm]){dp[nm]=v;ch[nm]=j}}}
 if(dp[M-1]>=INF)return null;var res={},m2=M-1;for(var k=n-1;k>=0;k--){var j2=ch[m2];res[POSL[j2]]=players[k];m2^=1<<j2}return{a:res,c:dp[M-1]}}
-function genTeam(players,POSL,trials){var S=POSL.length,N=players.length,B=N-S;if(N<S)return{err:"Need at least "+S+" players"};
+function genTeam(players,POSL,trials,pre){var S=POSL.length,N=players.length,B=N-S;if(N<S)return{err:"Need at least "+S+" players"};
 var P={};players.forEach(function(p){P[p.n]=p.p});var names=players.map(function(p){return p.n});
 function rank(n,pos){var i=P[n].indexOf(pos);return i<0?1e9:i}
 var cover=POSL.filter(function(q){return !names.some(function(n){return P[n].indexOf(q)>=0})});if(cover.length)return{err:"Nobody can play "+cover.join(", ")};
 var best=null,cap=B?Math.ceil(9*B/N):0;
 for(var tr=0;tr<trials||(!best&&tr<400);tr++){var bench=names.slice(N-B),on=names.slice(0,N-B),cnt={},pp={};names.forEach(function(n){cnt[n]=0});bench.forEach(function(n){cnt[n]=1});
-var r0=assignDP(on,POSL,function(n,q){return rank(n,q)});if(!r0)continue;var hist=[r0.a],cost=r0.c,ok=true,newIn=[];
-function addpp(a){for(var q in a){var k=a[q]+"|"+q;pp[k]=(pp[k]||0)+1}}addpp(r0.a);
-for(var k=1;k<9&&ok;k++){var prev=hist[k-1],onNow=POSL.map(function(q){return prev[q]}),prevPos={};POSL.forEach(function(q){prevPos[prev[q]]=q});
+function addpp(a){for(var q in a){var k=a[q]+"|"+q;pp[k]=(pp[k]||0)+1}}
+var hist,cost,ok=true,newIn=[];
+if(pre&&pre.length){hist=pre.map(function(a){return Object.assign({},a)});cost=0;names.forEach(function(n){cnt[n]=0});
+hist.forEach(function(a){addpp(a);var onn=POSL.map(function(q){return a[q]});names.forEach(function(n){if(onn.indexOf(n)<0)cnt[n]++})});
+var lastOn=POSL.map(function(q){return hist[hist.length-1][q]}),prevOn=hist.length>1?POSL.map(function(q){return hist[hist.length-2][q]}):lastOn;
+newIn=lastOn.filter(function(n){return prevOn.indexOf(n)<0});bench=names.filter(function(n){return lastOn.indexOf(n)<0})}
+else{var r0=assignDP(on,POSL,function(n,q){return rank(n,q)});if(!r0)continue;hist=[r0.a];cost=r0.c;addpp(r0.a)}
+for(var k=hist.length;k<9&&ok;k++){var prev=hist[k-1],onNow=POSL.map(function(q){return prev[q]}),prevPos={};POSL.forEach(function(q){prevPos[prev[q]]=q});
 var got=null;function combos(arr,k){var res=[];(function go(st,acc){if(acc.length===k){res.push(acc.slice());return}for(var x=st;x<arr.length;x++){acc.push(arr[x]);go(x+1,acc);acc.pop()}})(0,[]);return res}
-for(var lv=0;lv<4&&!got;lv++){var cand=onNow.filter(function(n){return (lv>=1||newIn.indexOf(n)<0)&&cnt[n]<(lv>=3?99:cap+(lv>=2?2:0))});if(cand.length<B)continue;
-var cs=combos(cand,B).map(function(c){return{c:c,s:c.reduce(function(a,n){return a+cnt[n]*10},0)+Math.random()*6}}).sort(function(a,b){return a.s-b.s}).slice(0,300);
-for(var ci=0;ci<cs.length&&!got;ci++){var outs=cs[ci].c,nxt=onNow.filter(function(n){return outs.indexOf(n)<0}).concat(bench);
+for(var lv=0;lv<4&&!got;lv++){var cand=onNow.filter(function(n){return names.indexOf(n)>=0&&(lv>=1||newIn.indexOf(n)<0)&&cnt[n]<(lv>=3?99:cap+(lv>=2?2:0))});var BB=onNow.filter(function(n){return names.indexOf(n)>=0}).length+bench.length-POSL.length;if(BB<0)break;if(cand.length<BB)continue;
+var cs=combos(cand,BB).map(function(c){return{c:c,s:c.reduce(function(a,n){return a+cnt[n]*10},0)+Math.random()*6}}).sort(function(a,b){return a.s-b.s}).slice(0,300);
+for(var ci=0;ci<cs.length&&!got;ci++){var outs=cs[ci].c,nxt=onNow.filter(function(n){return outs.indexOf(n)<0&&names.indexOf(n)>=0}).concat(bench);if(nxt.length!==POSL.length)continue;
 var r=assignDP(nxt,POSL,function(n,q){var c=rank(n,q);if(c>=1e9)return c;return c*1+(pp[n+"|"+q]||0)*0.25+(prevPos[n]&&prevPos[n]!==q?0.6:0)});
 if(r)got={r:r,outs:outs}}}
 if(!got){ok=false;break}
@@ -644,6 +652,36 @@ var setup={rg:CR.rg,size:CR.sz,name:$("cname").value.trim(),by:$("cby").value.tr
 this.textContent="Saving…";fetch(FB+"/matches/"+id+".json",{method:"PUT",body:JSON.stringify({setup:setup,plan:setup.plan})}).then(function(r){if(!r.ok)throw 0;location.hash="m="+id;location.reload()}).catch(function(){crErr("Could not save — check internet");$("csave").textContent="Create match"})}}
 window.addEventListener("hashchange",function(){location.reload()});
 
+
+var LEGP={w:{"Oti":["RB","CM","RW"],"Yamen":["RCB","CM","RW"],"Bature":["LCB","LW","CM"],"Ibrahim":["LB","LCB"],"Aly":["RCM","LW","LB"],"Mo":["CM","ST","LW"],"Saeed":["LCM","RCM","LW"],"Abdo":["RW","RB","RCM"],"Farouk":["ST","LCM"],"Adam":["LW","CM","RCB"],"Iannis":["ST","RCM"],"Amr":["LW","RW","CM"]},
+b:{"Abdelrahman":["LW","ST","RW"],"Marwan":["ST","RCB","RCM"],"Aly":["RW","CM","RCB"],"Ahmed":["LCM","RW","ST"],"Mohamed":["CM","RW","RCB"],"Nasr":["RCM","ST","LW"],"Elholandy":["LB","ST","LCB"],"Omar":["LCB","CM","LCM"],"Doula":["RCB","CM","LB"],"Refay":["RB","CM","LCB"],"Adham":["RW","ST","LCM"],"Mohamed-S":["LCM","RW","LW"]}};
+function teamPlayers(t){var sp=SETUP&&SETUP.players&&SETUP.players[t];if(sp)return sp.map(function(p){return{n:p.n,p:p.p.slice()}});
+if(LEG)return D[t].all.map(function(n){return{n:n,p:(LEGP[t][n]||[]).slice()}});
+return D[t].all.map(function(n){var ps=[];POS.forEach(function(q){if(D[t][q].indexOf(n)>=0&&ps.indexOf(q)<0)ps.push(q)});return{n:n,p:ps.slice(0,3)}})}
+var ED=null;
+function edRender(){var h="";ED.pl.forEach(function(p,i){h+='<div class="pr2"><div class="prh"><span class="pnum">'+(i+1)+'</span><input data-i="'+i+'" class="pn" value="'+esc(p.n)+'"><button class="px" data-x="'+i+'" aria-label="Remove">✕</button></div><div class="chips">'+POS.map(function(q){var k=p.p.indexOf(q);return'<button data-i="'+i+'" data-q="'+q+'" class="'+(k>=0?"on":"")+'">'+(k>=0?'<i>'+(k+1)+'</i>':'')+q+'</button>'}).join("")+'</div></div>'});$("edl").innerHTML=h}
+$("edb").onclick=function(){ED={t:team,pl:teamPlayers(team).map(function(p){return{n:p.n,o:p.n,p:p.p}})};$("edgkl").hidden=POS.indexOf("GK")>=0;$("edgk").value=D[team].gk==="GK"?"":(D[team].gk||"");
+var k=Math.min(8,Math.floor(sec/600));$("edh").textContent=(team==="w"?"White":"Black")+" — "+(sec>0?"minutes 0–"+((k+1)*10)+" stay as played; the rest is rebuilt.":"the whole rotation will be rebuilt.")+" First position tapped = main.";
+$("an").hidden=true;$("edb").hidden=true;$("ed").hidden=false;$("ede").textContent="";edRender()};
+$("edc").onclick=function(){$("ed").hidden=true;$("an").hidden=false;$("edb").hidden=false};
+$("edl").oninput=function(e){if(e.target.classList.contains("pn"))ED.pl[+e.target.dataset.i].n=e.target.value};
+$("edl").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.x!=null){ED.pl.splice(+b.dataset.x,1);edRender();return}
+var p=ED.pl[+b.dataset.i],q=b.dataset.q,k=p.p.indexOf(q);if(k>=0)p.p.splice(k,1);else{if(p.p.length>=3){$("ede").textContent="Max 3 positions per player";return}p.p.push(q)}$("ede").textContent="";edRender()};
+$("eda").onclick=function(){ED.pl.push({n:"",o:null,p:[]});edRender()};
+$("eds").onclick=function(){var t=ED.t,err=function(m){$("ede").textContent=m};
+var pl=ED.pl.filter(function(p){return p.n.trim()}).map(function(p){return{n:p.n.trim(),o:p.o,p:p.p}});
+if(pl.length<POS.length)return err("Need at least "+POS.length+" players");
+var low=pl.map(function(p){return p.n.toLowerCase()});for(var i=0;i<low.length;i++)if(low.indexOf(low[i])!==i)return err("Duplicate name: "+pl[i].n);
+var bad=pl.filter(function(p){return p.p.length<2||p.p.length>3});if(bad.length)return err(bad[0].n+" needs 2 or 3 positions");
+var ren={};pl.forEach(function(p){if(p.o&&p.o!==p.n)ren[p.o]=p.n});
+var pre=null;if(sec>0){var K=Math.min(8,Math.floor(sec/600));pre=[];for(var k=0;k<=K;k++){var a={};POS.forEach(function(q){var n=D[t][q][k];a[q]=ren[n]||n});pre.push(a)}}
+this.textContent="Building…";var me=this;setTimeout(function(){var g=genTeam(pl.map(function(p){return{n:p.n,p:p.p}}),POS,160,pre);me.textContent="Save & rebuild";if(g.err)return err(g.err);
+var np=g.plan;np.gk=POS.indexOf("GK")>=0?"":($("edgk").value.trim()||"GK");np.dot=D[t].dot;
+var nd={w:D.w,b:D.b};nd[t]=np;D=nd;
+if(Object.keys(ren).length){EV.forEach(function(e){if(e.k===t){if(ren[e.p])e.p=ren[e.p];if(e.a&&ren[e.a])e.a=ren[e.a]}});sev()}
+var players=(SETUP&&SETUP.players)?JSON.parse(JSON.stringify(SETUP.players)):{w:teamPlayers("w"),b:teamPlayers("b")};players[t]=pl.map(function(p){return{n:p.n,p:p.p}});if(SETUP)SETUP.players=players;
+rput("setup/plan",D);rput("setup/players",players);rput("plan",{w:D.w,b:D.b});
+$("ed").hidden=true;$("an").hidden=false;$("edb").hidden=false;draw()},30)};
 if(LEG)rput("plan",{w:D.w,b:D.b});
 if(!MID){initHome()}else{
 var hb=document.createElement("div");hb.className="mhd";hb.innerHTML='<a href="#" id="toHome"><img src="logo.png" alt="" class="mlogo">‹ Matches</a><span><b>'+esc2(SETUP.name)+'</b> · by '+esc2(SETUP.by)+' · '+esc2(SETUP.f)+'</span>';
