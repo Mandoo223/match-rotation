@@ -124,6 +124,10 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);ou
 .pl2 .no{grid-column:1/-1;text-align:center}
 .pl2 h3{grid-column:1/-1;margin:4px 0 0;font-size:14px;color:var(--mute)}
 .live{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:6px}.live span{width:8px;height:8px;border-radius:50%;background:#9ca3af}.live.on{color:#16a34a}.live.on span{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+#redw .sbx{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(239,68,68,.15);color:#ef4444;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#redw .sbx .cd{font-variant-numeric:tabular-nums;font-size:18px}
+#redw .sbx.ok{background:rgba(34,197,94,.15);color:#16a34a}
+.nm.off{opacity:.45;text-decoration:line-through;background:rgba(239,68,68,.6)}
 </style>
 </head>
 <body>
@@ -216,11 +220,11 @@ POS.concat(["GK"]).forEach(function(p){
 var nm=p==="GK"?(d.gk==="GK"?"Goalkeeper":d.gk):d[p][per];
 var ch=cs.some(function(c){return c[2]===p});
 if(p!=="GK")on.push(nm);
-f+='<div class="p" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+'"></div><span class="nm'+(ch?" c":"")+'">'+nm+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+p+'</div></div>'});
+f+='<div class="p" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+'"></div><span class="nm'+(ch?" c":"")+(window.inBin&&inBin(team,p==="GK"?"__gk":nm)?" off":"")+'">'+nm+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+p+'</div></div>'});
 $("pl").innerHTML=f;
 $("bn").innerHTML="<b>Bench:</b> "+d.all.filter(function(x){return on.indexOf(x)<0}).join(", ");
 var a='<div class="hd"><div>Out</div><div>In</div><div style="text-align:center">Position</div></div>';for(var k=1;k<9;k++){var x=chg(d,k);a+='<div class="all"><span class="mn">Minute '+tl(k)+'</span>'+x.map(function(c){return rowH(c,0)}).join("")+'</div>'}
-$("all").innerHTML=a;analysis();if(window.drawEv)drawEv();
+window._drew=1;$("all").innerHTML=a;analysis();if(window.drawEv)drawEv();
 }
 function tick(){
 sec=Math.floor((base+(run?Date.now()-t0:0))/1000);var np=Math.min(8,Math.floor(sec/600));
@@ -229,6 +233,7 @@ if(np!==lastP){lastP=np;per=np;draw();beep();try{navigator.vibrate&&navigator.vi
 upd();
 }
 function upd(){
+if(window.sinbin)sinbin();
 $("time").textContent=fmt(sec);
 if(run&&sec<5400){var l=600*(Math.floor(sec/600)+1)-sec;$("next").textContent=sec>=4800?"No more substitutions, play to the end":"Next substitution in "+fmt(l)}
 else if(sec>=5400)$("next").textContent="Full time";
@@ -254,6 +259,14 @@ $("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;var 
 [].forEach.call(this.children,function(x){x.classList.toggle("on",x.dataset.t===t&&!!t)});$("pa").hidden=t!=="pa";$("pb").hidden=t!=="pb";$("pc").hidden=t!=="pc"};
 
 var EV=[];try{EV=JSON.parse(localStorage.getItem("rot1ev")||"[]")}catch(e){}
+
+var SB=180,sbDone={};
+function sinbin(){var h="";EV.forEach(function(e,i){if(e.t!=="r"||e.s==null)return;var left=SB-(sec-e.s);
+if(left>0)h+='<div class="sbx"><span class="ic rc"></span><b>'+esc(nm(e.k,e.p))+'</b> ('+tn(e.k)+') off — back in <b class="cd">'+fmt(left)+'</b></div>';
+else if(left>-30){h+='<div class="sbx ok"><b>'+esc(nm(e.k,e.p))+'</b> ('+tn(e.k)+') can come back now</div>';
+if(!sbDone[i]&&run){sbDone[i]=1;soft();setTimeout(soft,400)}}});
+var el=$("redw");if(el&&el.innerHTML!==h)el.innerHTML=h;var ak=EV.filter(function(e){return e.t==="r"&&e.s!=null&&sec>=e.s&&sec-e.s<SB}).length;if(ak!==window._ak){window._ak=ak;if(window._drew)draw()}}
+function inBin(k,n){return EV.some(function(e){return e.t==="r"&&e.k===k&&e.p===n&&e.s!=null&&sec-e.s<SB&&sec>=e.s})}
 function sev(){try{localStorage.setItem("rot1ev",JSON.stringify(EV))}catch(e){}if(window.rput)rput("ev",EV.length?EV:null)}
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function tags(tk,n){var h="";EV.forEach(function(e){if(e.k!==tk)return;if(e.t==="g"&&e.p===n)h+='<span class="ic ball"></span>';if((e.t==="y"||e.t==="r")&&e.p===n)h+='<span class="ic '+(e.t==="y"?"yc":"rc")+'"></span>'});return h?'<span class="tags">'+h+'</span>':""}
@@ -273,7 +286,7 @@ $("shL").innerHTML=h}
 function nm(k,n){return n==="__gk"?(D[k].gk==="GK"?"Goalkeeper":D[k].gk):n}
 $("shL").onclick=function(e){var b=e.target.closest("button");if(!b)return;var n=b.dataset.n;
 if(SH.t==="g"&&!SH.step){SH.p=n;SH.step=1;rsh();return}
-if(SH.t==="g")EV.push({t:"g",k:SH.k,p:SH.p,a:n||null,m:curMin()});else EV.push({t:SH.t,k:SH.k,p:n,m:curMin()});
+if(SH.t==="g")EV.push({t:"g",k:SH.k,p:SH.p,a:n||null,m:curMin()});else EV.push({t:SH.t,k:SH.k,p:n,m:curMin(),s:sec});
 sev();closeSh();draw()};
 $("shTeam").onclick=function(e){var b=e.target.closest("button");if(b){SH.k=b.dataset.k;rsh()}};
 $("shX").onclick=closeSh;$("sh").onclick=function(e){if(e.target===this)closeSh()};
@@ -289,8 +302,7 @@ if(e){var w={g:'<span class="ic ball"></span> Goal',y:'<span class="ic yc"></spa
 h+='<div class="lg"><span class="m">'+e.m+"'</span><span>"+w+" · "+esc(nm(e.k,e.p))+'<small>'+tn(e.k)+(e.a?" · assist "+esc(e.a):"")+'</small></span><button class="x" data-i="'+x.i+'" aria-label="Delete">✕</button></div>'}
 else{var c=x.s;h+='<div class="lg"><span class="m">'+x.m+"'</span><span>"+(c[3]==="m"?esc(c[0])+" "+c[1]:"⇄ "+esc(c[1])+" in, "+esc(c[0])+" out")+'<small>'+tn(x.k)+'</small></span><span></span></div>'}});
 $("log").innerHTML=h||'<div style="color:var(--mute)">Nothing yet.</div>';
-var r="";EV.forEach(function(e){if(e.t!=="r")return;var n=e.p,ks=[];for(var k=Math.min(8,Math.floor(sec/600))+1;k<9;k++){if(POS.some(function(p){return D[e.k][p][k]===n}))ks.push(k*10)}
-if(ks.length)r+='<div>Red card: '+esc(n)+' ('+tn(e.k)+') is still in the plan at minute '+ks.join(", ")+'. Replace him manually.</div>'});$("redw").innerHTML=r}
+sinbin()}
 $("log").onclick=function(e){var b=e.target.closest(".x");if(b){EV.splice(+b.dataset.i,1);sev();draw()}};
 $("cp").onclick=function(){var t="Match summary\nWhite "+score("w")+" - "+score("b")+" Black\n";
 logItems().forEach(function(x){var e=x.e;if(e)t+=e.m+"' "+({g:"Goal",y:"Yellow",r:"Red"})[e.t]+" - "+nm(e.k,e.p)+" ("+tn(e.k)+")"+(e.a?" assist "+e.a:"")+"\n"});
