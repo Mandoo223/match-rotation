@@ -219,6 +219,15 @@ body.evo .bnav .fab{transform:rotate(45deg)}
 body.evo .ev.evpop{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 .ev.evpop button{padding:14px 4px}
 .nh2{text-align:center;font-size:13px;font-weight:600;color:#f1d27a;margin:-4px 0 10px;line-height:1.4}.nh2:empty{display:none}
+
+.sov{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,7,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sob{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:#141b18;border:1px solid rgba(212,175,55,.5);border-radius:22px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.sot{font-size:22px;font-weight:800;color:#f1d27a;text-align:center}
+.sos{text-align:center;color:var(--mute);font-size:14px;margin:4px 0 12px}
+.sog{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px 10px 6px;margin-bottom:10px}
+.sogt{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:8px 0 4px;color:var(--mute)}
+#soc{width:100%;font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:15px;margin-top:4px;background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405}
 </style>
 </head>
 <body>
@@ -240,9 +249,10 @@ body.evo .ev.evpop{opacity:1;pointer-events:auto;transform:translateX(-50%) tran
 <div class="card tp" id="pb" hidden><h2 id="anT"></h2><div id="an"></div></div>
 <div class="card tp" id="pc" hidden><div class="lh"><h2>Match log</h2><button id="cp">Copy summary</button></div><div id="log"></div></div>
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
+<div class="sov" id="so"><div class="sob"><div class="sot" id="sot"></div><div class="sos">Make these changes on the pitch</div><div id="sol"></div><button id="soc">Confirm — done</button></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
-var VER="19",OFF=0;function now(){return Date.now()+OFF}
+var VER="20",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D={
@@ -270,8 +280,9 @@ LCB:["Omar", "Omar", "Omar", "Omar", "Omar", "Omar", "Elholandy", "Elholandy", "
 RCB:["Doula", "Doula", "Doula", "Doula", "Mohamed", "Mohamed", "Marwan", "Aly", "Aly"],
 RB:["Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay"],
 all:["Abdelrahman", "Marwan", "Aly", "Ahmed", "Mohamed", "Nasr", "Elholandy", "Omar", "Doula", "Refay", "Adham", "Mohamed-S"]}};
+var CONF=0;try{CONF=(JSON.parse(localStorage.getItem('rot1')||'{}').conf)||0}catch(e){}
 var team="w",per=0,sec=0,run=false,tm=null,base=0,t0=0,ac=null,wl=null,lastP=0,warned=-1;
-function save(){try{localStorage.setItem('rot1',JSON.stringify({base:base,t0:t0,run:run,team:team}))}catch(e){}if(window.rput)rput('clock',{base:base,t0:t0,run:run})}
+function save(){try{localStorage.setItem('rot1',JSON.stringify({base:base,t0:t0,run:run,team:team,conf:CONF}))}catch(e){}if(window.rput)rput('clock',{base:base,t0:t0,run:run})}
 function mkac(){try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}ac&&ac.resume()}catch(e){}}
 document.addEventListener('pointerdown',mkac);
 function soft(){try{if(!ac)return;var t=ac.currentTime,g=ac.createGain(),v=ac.createOscillator();v.type='sine';v.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);v.connect(g);g.connect(ac.destination);v.start(t);v.stop(t+0.4)}catch(e){}try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
@@ -317,14 +328,15 @@ if(p!=="GK")on.push(nm);
 f+='<div class="p" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+'"></div><span class="nm'+(ch?" c":"")+(window.inBin&&inBin(team,p==="GK"?"__gk":nm)?" off":"")+'">'+nm+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+p+'</div></div>'});
 $("pl").innerHTML=f;
 $("bn").innerHTML="<b>Bench:</b> "+d.all.filter(function(x){return on.indexOf(x)<0}).join(", ");
-var a='<div class="tl2">',cur=Math.min(8,Math.floor(sec/600));for(var k=1;k<9;k++){var x=chg(d,k),st=k<=cur&&sec>0?"done":(k===cur+1?"nxt":"");
+var a='<div class="tl2">',cur=CONF;for(var k=1;k<9;k++){var x=chg(d,k),st=k<=cur?"done":(k===cur+1?"nxt":"");
 a+='<div class="tb2 '+st+'"><div class="tmk"><b>'+tl(k)+"'</b></div><div class=\"tbody\"><div class=\"tlab\">"+(st==="done"?"Done":st==="nxt"?"Next":"Minute "+tl(k))+'</div>'+x.map(srow).join("")+'</div></div>'}a+='</div>';
 window._drew=1;$("all").innerHTML=a;analysis();if(window.drawEv)drawEv();
 }
 function tick(){
 sec=Math.floor((base+(run?now()-t0:0))/1000);var np=Math.min(8,Math.floor(sec/600));
 if(run&&sec%600>=540&&np<8&&warned!==np){warned=np;soft()}
-if(np!==lastP){lastP=np;per=np;draw();beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+var tg=Math.min(np,CONF);if(np>CONF&&window._due!==np){window._due=np;beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+if(tg!==lastP){lastP=tg;per=tg;draw()}if(window.dueChk)dueChk();
 upd();
 }
 function upd(){
@@ -341,14 +353,14 @@ t0=now();run=true;tm=setInterval(tick,250);lock();$("go").textContent="Pause";sa
 upd()};
 $("rs").onclick=function(){$("cf").style.display="flex"};
 $("cno").onclick=function(){$("cf").style.display="none"};
-$("cyes").onclick=function(){$("cf").style.display="none";run=false;clearInterval(tm);unlock();sec=0;base=0;per=0;lastP=0;warned=-1;EV=[];sev();$("go").textContent="Start";save();draw();upd()};
+$("cyes").onclick=function(){$("cf").style.display="none";run=false;clearInterval(tm);unlock();sec=0;base=0;per=0;lastP=0;warned=-1;EV=[];sev();CONF=0;window._due=0;if(window.rput)rput('conf',0);if(window.dueChk)dueChk();$("go").textContent="Start";save();draw();upd()};
 $("tw").onclick=function(){team="w";save();draw()};
 $("tb").onclick=function(){team="b";save();draw()};
 $("strip").onclick=function(e){var b=e.target.closest("button");if(b){per=+b.dataset.i;draw()}};
 try{var S=JSON.parse(localStorage.getItem('rot1')||'null');if(S){team=S.team||"w";base=S.base||0;
 if(S.run){t0=S.t0;run=true;sec=Math.floor((base+now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
 else{sec=Math.floor(base/1000);if(sec)$("go").textContent="Resume"}
-lastP=per=Math.min(8,Math.floor(sec/600));warned=(sec%600>=540)?lastP:-1}}catch(e){}
+lastP=per=Math.min(CONF,Math.min(8,Math.floor(sec/600)));window._due=Math.min(8,Math.floor(sec/600));warned=(sec%600>=540)?lastP:-1}}catch(e){}
 (function(){var g=$("go");function f(){g.dataset.s=g.textContent}new MutationObserver(f).observe(g,{childList:true});f()})();
 $("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;var t=b.dataset.t;if(b.classList.contains("on")&&t)t="";
 [].forEach.call(this.children,function(x){x.classList.toggle("on",x.dataset.t===t&&!!t)});$("pa").hidden=t!=="pa";$("pb").hidden=t!=="pb";$("pc").hidden=t!=="pc"};
@@ -412,7 +424,7 @@ clearInterval(tm);base=c.base||0;t0=c.t0||0;run=!!c.run;
 try{localStorage.setItem('rot1',JSON.stringify({base:base,t0:t0,run:run,team:team}))}catch(e){}
 if(run){sec=Math.floor((base+now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
 else{unlock();sec=Math.floor(base/1000);$("go").textContent=sec?"Resume":"Start"}
-var np=Math.min(8,Math.floor(sec/600));if(np!==lastP){lastP=per=np}warned=(sec%600>=540)?np:-1;draw();upd()}
+CONF=o.conf||0;window._due=Math.min(8,Math.floor(sec/600));var np=Math.min(CONF,window._due);if(np!==lastP){lastP=per=np}warned=(sec%600>=540)?np:-1;draw();upd()}
 var bestRTT=1e9;function syncT(n){n=n||4;var a=Date.now();fetch("https://match-rotation-default-rtdb.firebaseio.com/m/ts.json",{method:"PUT",body:'{".sv":"timestamp"}'}).then(function(r){return r.json()}).then(function(t){var b=Date.now(),rt=b-a;if(typeof t==="number"&&rt<3000&&rt<=bestRTT*1.5){if(rt<bestRTT)bestRTT=rt;OFF=t-(a+b)/2;if(run){sec=Math.floor((base+now()-t0)/1000);upd()}}
 var v=$("ver");if(v)v.textContent="v"+VER+" · clock "+(OFF/1000>=0?"+":"")+(OFF/1000).toFixed(1)+"s · ±"+(bestRTT/2000).toFixed(2)+"s";if(n>1)setTimeout(function(){syncT(n-1)},300)}).catch(function(){})}
 syncT();setInterval(syncT,60000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")syncT()});
@@ -464,7 +476,15 @@ function show(v){document.body.dataset.v=v;["pa","pb","pc"].forEach(function(i){
 nav.onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.v==="+"){document.body.classList.toggle("evo");return}show(b.dataset.v)};
 ev.addEventListener("click",function(){document.body.classList.remove("evo")});
 show("m");})();
-draw();upd();
+
+function dueChk(){var np=Math.min(8,Math.floor(sec/600)),k=CONF+1,show=np>CONF&&k<=8;var el=$("so");
+if(!show){if(el.style.display!=="none")el.style.display="none";return}
+if(el.dataset.k==String(k)&&el.style.display==="flex")return;el.dataset.k=k;
+$("sot").textContent="Substitution — minute "+(k*10);var h="";["w","b"].forEach(function(t){var x=chg(D[t],k);if(!x.length)return;h+='<div class="sog"><div class="sogt '+t+'">'+(t==="w"?"White":"Black")+'</div>'+x.map(srow).join("")+'</div>'});
+$("sol").innerHTML=h||'<div class="sos">No changes</div>';el.style.display="flex"}
+$("soc").onclick=function(){var k=+$("so").dataset.k;if(!k)return;CONF=k;rput("conf",k);save();$("so").style.display="none";lastP=per=Math.min(CONF,Math.min(8,Math.floor(sec/600)));draw();dueChk()};
+setInterval(dueChk,1000);
+draw();upd();dueChk();
 </script>
 </body>
 </html>
