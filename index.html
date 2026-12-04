@@ -218,6 +218,7 @@ body.evo .bnav .fab{transform:rotate(45deg)}
 .ev.evpop{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(92px + env(safe-area-inset-bottom,0px));width:calc(100% - 40px);max-width:460px;margin:0;padding:8px;display:flex;gap:8px;background:rgba(20,27,24,.97);border:1px solid rgba(212,175,55,.3);border-radius:18px;z-index:11;opacity:0;pointer-events:none;transition:all .2s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 body.evo .ev.evpop{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 .ev.evpop button{padding:14px 4px}
+.nh2{text-align:center;font-size:13px;font-weight:600;color:#f1d27a;margin:-4px 0 10px;line-height:1.4}.nh2:empty{display:none}
 </style>
 </head>
 <body>
@@ -241,7 +242,7 @@ body.evo .ev.evpop{opacity:1;pointer-events:auto;transform:translateX(-50%) tran
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
-var VER="18",OFF=0;function now(){return Date.now()+OFF}
+var VER="19",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D={
@@ -445,7 +446,7 @@ return navigator.serviceWorker.register("sw.js").then(function(){return navigato
 rput("plan",{w:D.w,b:D.b});
 
 (function(){var sc=document.querySelector(".sc"),tb=document.createElement("div");tb.className="topbar";
-tb.appendChild($("live"));tb.appendChild($("nb"));document.body.insertBefore(tb,document.body.firstChild);
+tb.appendChild($("live"));tb.appendChild($("nb"));document.body.insertBefore(tb,document.body.firstChild);var nh=$("nh");nh.className="nh2";tb.parentNode.insertBefore(nh,tb.nextSibling);
 var ev=document.querySelector(".ev");ev.classList.add("dock");document.body.appendChild(ev);
 $("ver").style.display="none";
 var teams=$("teams");var pitch=$("pitch");pitch.parentNode.insertBefore(teams,pitch);
