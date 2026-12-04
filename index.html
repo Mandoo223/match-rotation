@@ -165,6 +165,21 @@ body{background:var(--bg)}
 #cp{border-radius:10px;background:var(--acc)}
 .nb{border-radius:10px}
 .sc{border:1px solid var(--line)}
+/* ---- gold trophy ---- */
+:root,:root:not([data-theme="light"]){--bg:#0c1210;--card:#141b18;--ink:#e8efe9;--mute:#8aa094;--line:rgba(212,175,55,.15);--acc:#d4af37}
+body{background:radial-gradient(700px 400px at 50% -150px,rgba(212,175,55,.25),transparent 70%),#0c1210!important;background-attachment:fixed}
+.card,.clock.bc{background:#141b18!important;border:1px solid rgba(212,175,55,.2)!important;border-radius:18px!important}
+.clock.bc{background:linear-gradient(180deg,#1a2420,#141b18)!important}
+.clock.bc .time{background:linear-gradient(90deg,#b8902a,#f1d27a)!important;color:#1a1405!important}
+.crest::after{border-color:#d4af37}
+.mid .sco b{color:#f1d27a!important}
+.ctl button.go{background:linear-gradient(90deg,#b8902a,#f1d27a)!important;color:#1a1405!important}
+.seg button.on,.tabs button.on,.strip button.on{background:linear-gradient(90deg,#b8902a,#f1d27a)!important;color:#1a1405!important}
+.tick .lv{background:#d4af37}
+.pitch{background:repeating-linear-gradient(180deg,#123222 0 40px,#0f2b1d 40px 80px)!important;border:1px solid rgba(212,175,55,.35)!important}
+.pitch i{border-color:rgba(212,175,55,.4)!important}
+.nb{background:#1a2420!important;color:#f1d27a!important;border-color:rgba(212,175,55,.3)!important}
+.ev button{background:#1a2420!important;color:#e8efe9!important}
 </style>
 </head>
 <body>
@@ -188,7 +203,7 @@ body{background:var(--bg)}
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
-var VER="13",OFF=0;function now(){return Date.now()+OFF}
+var VER="14",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D={
