@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Match Rotation</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Barlow+Condensed:wght@600;700;800&display=swap">
 <style>
 :root{--bg:#f3f1ea;--card:#fff;--ink:#1b1f1c;--mute:#6a6f69;--line:#dcd9ce;--grass:#2c7a45;--amber:#f2b01e;--out:#b3402a;--in:#1f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121512;--card:#1c211d;--ink:#eef1ec;--mute:#9aa29a;--line:#2e352f;--out:#ee8b73;--in:#6fd6a0}}
@@ -131,16 +131,47 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);ou
 .nm.off{opacity:.45;text-decoration:line-through;background:rgba(239,68,68,.6)}
 .ver{text-align:center;font-size:11px;color:var(--mute);margin:-4px 0 6px;font-variant-numeric:tabular-nums}
 .nb{display:block;margin:0 auto 8px;font:inherit;font-weight:800;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px}.nb.on{background:rgba(34,197,94,.15);color:#16a34a;border-color:transparent}
+
+/* ---- broadcast style ---- */
+:root{--bg:#eef1f6;--card:rgba(255,255,255,.9);--ink:#0b1020;--mute:#5b6478;--line:rgba(11,16,32,.08);--acc:#ffc400;--grass:#16a34a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#060912;--card:rgba(17,22,38,.85);--ink:#f2f4f8;--mute:#8a93a8;--line:rgba(255,255,255,.07)}}
+body{background:radial-gradient(900px 500px at 50% -250px,rgba(255,196,0,.18),transparent 70%),linear-gradient(180deg,#0a1020 0,var(--bg) 340px);background-attachment:fixed}
+h2,.mn,.tabs button,.seg button,.strip button,.ev button,#cp{font-family:"Barlow Condensed",Cairo,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.clock.bc{background:#0b1020;border:0;padding:0;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.45);color:#fff}
+.bug{display:flex;align-items:stretch;height:64px;font-family:"Barlow Condensed",sans-serif;font-weight:800}
+.bug .tk{display:flex;align-items:center;justify-content:center;width:22%;font-size:24px;letter-spacing:1px}
+.bug .tk.w{background:#f8fafc;color:#0b1020}.bug .tk.b{background:#151a26;color:#fff;border-left:1px solid #2a3142}
+.bug .sco{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#1d2narrow,#0f1526);background:linear-gradient(180deg,#1b2338,#0f1526)}
+.bug .sco b{font-size:40px;line-height:1;min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+.bug .sco i{width:10px;height:3px;background:var(--acc);border-radius:2px}
+.bug .time{width:30%;display:flex;align-items:center;justify-content:center;background:var(--acc);color:#0b1020;font-size:34px;letter-spacing:0;text-shadow:none;font-family:"Barlow Condensed",sans-serif;font-weight:800}
+.tick{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#121a2e;border-top:2px solid var(--acc);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px;letter-spacing:.4px;text-transform:uppercase;color:#e6e9f0}
+.tick .lv{background:#e11d48;color:#fff;font-size:13px;padding:2px 7px;border-radius:3px;letter-spacing:1px}
+.clock.bc .ctl{padding:12px;margin:0;background:#0b1020}
+.ctl button.go{border-radius:6px;background:var(--acc);color:#0b1020;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:1px;font-size:20px}
+.ctl button.go[data-s=Pause]{background:#fff;color:#0b1020}
+#rs{border-radius:6px;background:#1b2338;border:1px solid #2a3142}
+.card{border-radius:10px}
+.seg,.tabs,.strip{border-radius:8px}.seg button,.tabs button,.strip button{border-radius:6px}
+.seg button.on{background:var(--acc);color:#0b1020;box-shadow:none}#tb.on{background:#0b1020;color:#fff}
+.strip button.on{background:var(--acc);color:#0b1020;box-shadow:none}
+.tabs button.on{background:var(--acc);color:#0b1020}
+.ev button{border-radius:6px;font-size:17px}
+.mn{border-radius:4px;background:var(--acc);color:#0b1020;letter-spacing:1px}
+.all{border-radius:8px}
+.pitch{border-radius:10px}
+#cp{border-radius:6px;background:var(--acc);color:#0b1020}
+.nb{border-radius:6px}
 </style>
 </head>
 <body>
 <div class="card seg" id="teams"><button id="tw" class="on">White</button><button id="tb">Black</button></div>
-<div class="card clock">
-<div class="time" id="time">00:00</div>
-<div class="next" id="next">Press Start when the match kicks off</div>
+<div class="card clock bc">
+<div class="bug"><div class="tk w">WHT</div><div class="sco"><b id="sw">0</b><i></i><b id="sk">0</b></div><div class="tk b">BLK</div><div class="time" id="time">00:00</div></div>
+<div class="tick"><span class="lv">LIVE</span><span id="next">Press Start when the match kicks off</span></div>
 <div class="ctl"><button class="go" id="go">Start</button><button id="rs">Reset</button></div>
 </div>
-<div class="card sc"><div class="live" id="live"><span></span>Live sync</div><div id="ver" class="ver"></div><button id="nb" class="nb">Enable notifications</button><div id="nh" class="ver"></div><div class="sb"><div class="tm"><span>White</span><b id="sw">0</b></div><i>–</i><div class="tm"><b id="sk">0</b><span>Black</span></div></div>
+<div class="card sc"><div class="live" id="live"><span></span>Live sync</div><div id="ver" class="ver"></div><button id="nb" class="nb">Enable notifications</button><div id="nh" class="ver"></div>
 <div class="ev"><button data-e="g"><span class="ic ball"></span>Goal</button><button data-e="y"><span class="ic yc"></span>Yellow</button><button data-e="r"><span class="ic rc"></span>Red</button></div>
 <div id="redw"></div></div>
 <div class="strip" id="strip"></div>
@@ -154,7 +185,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);ou
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
-var VER="11",OFF=0;function now(){return Date.now()+OFF}
+var VER="12",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D={
