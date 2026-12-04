@@ -319,7 +319,7 @@ try{localStorage.setItem('rot1',JSON.stringify({base:base,t0:t0,run:run,team:tea
 if(run){sec=Math.floor((base+now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
 else{unlock();sec=Math.floor(base/1000);$("go").textContent=sec?"Resume":"Start"}
 var np=Math.min(8,Math.floor(sec/600));if(np!==lastP){lastP=per=np}warned=(sec%600>=540)?np:-1;draw();upd()}
-function syncT(){var a=Date.now();fetch(DB.replace("/match","/ts")+".json",{method:"PUT",body:'{".sv":"timestamp"}'}).then(function(r){return r.json()}).then(function(t){var b=Date.now();if(typeof t==="number"&&b-a<3000){OFF=t-(a+b)/2;if(run){sec=Math.floor((base+now()-t0)/1000);upd()}}}).catch(function(){})}
+function syncT(){var a=Date.now();fetch("https://match-rotation-default-rtdb.firebaseio.com/m/ts.json",{method:"PUT",body:'{".sv":"timestamp"}'}).then(function(r){return r.json()}).then(function(t){var b=Date.now();if(typeof t==="number"&&b-a<3000){OFF=t-(a+b)/2;if(run){sec=Math.floor((base+now()-t0)/1000);upd()}}}).catch(function(){})}
 syncT();setInterval(syncT,60000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")syncT()});
 function pull(){fetch(DB+".json").then(function(r){return r.json()}).then(apply).catch(function(){})}
 try{var es=new EventSource(DB+".json");es.addEventListener("put",pull);es.addEventListener("patch",pull);
