@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Match Rotation</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#f3f1ea;--card:#fff;--ink:#1b1f1c;--mute:#6a6f69;--line:#dcd9ce;--grass:#2c7a45;--amber:#f2b01e;--out:#b3402a;--in:#1f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -129,6 +130,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);ou
 #redw .sbx.ok{background:rgba(34,197,94,.15);color:#16a34a}
 .nm.off{opacity:.45;text-decoration:line-through;background:rgba(239,68,68,.6)}
 .ver{text-align:center;font-size:11px;color:var(--mute);margin:-4px 0 6px;font-variant-numeric:tabular-nums}
+.nb{display:block;margin:0 auto 8px;font:inherit;font-weight:800;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px}.nb.on{background:rgba(34,197,94,.15);color:#16a34a;border-color:transparent}
 </style>
 </head>
 <body>
@@ -138,7 +140,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);ou
 <div class="next" id="next">Press Start when the match kicks off</div>
 <div class="ctl"><button class="go" id="go">Start</button><button id="rs">Reset</button></div>
 </div>
-<div class="card sc"><div class="live" id="live"><span></span>Live sync</div><div id="ver" class="ver"></div><div class="sb"><div class="tm"><span>White</span><b id="sw">0</b></div><i>–</i><div class="tm"><b id="sk">0</b><span>Black</span></div></div>
+<div class="card sc"><div class="live" id="live"><span></span>Live sync</div><div id="ver" class="ver"></div><button id="nb" class="nb">Enable notifications</button><div id="nh" class="ver"></div><div class="sb"><div class="tm"><span>White</span><b id="sw">0</b></div><i>–</i><div class="tm"><b id="sk">0</b><span>Black</span></div></div>
 <div class="ev"><button data-e="g"><span class="ic ball"></span>Goal</button><button data-e="y"><span class="ic yc"></span>Yellow</button><button data-e="r"><span class="ic rc"></span>Red</button></div>
 <div id="redw"></div></div>
 <div class="strip" id="strip"></div>
@@ -152,7 +154,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);ou
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
-var VER="10",OFF=0;function now(){return Date.now()+OFF}
+var VER="11",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D={
@@ -328,6 +330,22 @@ chkVer();setInterval(chkVer,60000);document.addEventListener("visibilitychange",
 function pull(){fetch(DB+".json").then(function(r){return r.json()}).then(apply).catch(function(){})}
 try{var es=new EventSource(DB+".json");es.addEventListener("put",pull);es.addEventListener("patch",pull);
 es.onopen=function(){$("live").className="live on"};es.onerror=function(){$("live").className="live"}}catch(e){}
+
+var VPUB="BMGr3YJsFqrWXXVWf_8faD1sMPUVulMV7j80WcWzMIHsHDEsjhLU3i1JVpNI0kHs-A-jv655eef3BLur2n2TWcM";
+function u8(b){var p="=".repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/")),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function nbSet(t,on){var b=$("nb");b.textContent=t;b.className="nb"+(on?" on":"")}
+function hint(t){$("nh").textContent=t||""}
+var isIOS=/iP(hone|ad|od)/.test(navigator.userAgent),standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+function subKey(sub){var e=sub.endpoint,h=0;for(var i=0;i<e.length;i++)h=(h*31+e.charCodeAt(i))|0;return "s"+(h>>>0)}
+function saveSub(sub){var j=sub.toJSON();j.t=Date.now();rput("../subs/"+subKey(sub),j)}
+var swReg=null;
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").then(function(r){swReg=r;return r.pushManager&&r.pushManager.getSubscription()}).then(function(s){if(s){saveSub(s);nbSet("Notifications on",1)}}).catch(function(){})}
+if(!("PushManager" in window)){if(isIOS&&!standalone){nbSet("Enable notifications");hint("iPhone: Share → Add to Home Screen, then open it from the icon")}else{$("nb").style.display="none"}}
+$("nb").onclick=function(){if(isIOS&&!standalone){hint("iPhone: Share → Add to Home Screen, then open it from the icon");return}
+if(!swReg){hint("Not supported in this browser");return}
+Notification.requestPermission().then(function(p){if(p!=="granted"){hint("Notifications are blocked in browser settings");return}
+return swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VPUB)}).then(function(s){saveSub(s);nbSet("Notifications on",1);hint("")})}).catch(function(e){hint("Could not enable: "+e.message)})};
+rput("plan",{w:D.w,b:D.b});
 draw();upd();
 </script>
 </body>
