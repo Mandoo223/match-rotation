@@ -328,7 +328,7 @@ var LEG=MID==="boudy";
 if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"/setup.json",false);_x.send();SETUP=JSON.parse(_x.responseText)}catch(e){}if(!SETUP)MID=null}
 if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};try{var _y=new XMLHttpRequest();_y.open("GET",FB+"/match/setup.json",false);_y.send();var _ls=JSON.parse(_y.responseText);if(_ls){SETUP.lplan=_ls.plan;SETUP.players=_ls.players}}catch(e){}}
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="36",OFF=0;function now(){return Date.now()+OFF}
+var VER="37",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -608,26 +608,26 @@ function rank(n,pos){var i=P[n].indexOf(pos);if(i>=0)return i;return P[n].indexO
 var cover=POSL.filter(function(q){return !names.some(function(n){return P[n].indexOf(q)>=0||P[n].indexOf("ANY")>=0})});if(cover.length)return{err:"Nobody can play "+cover.join(", ")};
 var FX={};players.forEach(function(p){if(p.off!=null&&p.off!=="")FX[p.n]=+p.off});var sumF=0,autoN=0;names.forEach(function(n){if(n in FX)sumF+=FX[n];else autoN++});
 if(B>0&&sumF>9*B)return{err:"Too many bench turns set ("+sumF+"). Max total is "+(9*B)};if(B>0&&autoN===0&&sumF!==9*B)return{err:"Bench turns must add up to "+(9*B)+" (now "+sumF+")"};
-var best=null,cap=B?Math.ceil(autoN?(9*B-sumF)/autoN:0):0;function capOf(n,lv){return (n in FX)?FX[n]:(lv>=3?99:cap+(lv>=2?2:0))}
-for(var pass=0;pass<2&&!best;pass++){var HARD=pass===0;for(var tr=0;tr<trials||(!best&&tr<400);tr++){var ordN=names.filter(function(n){return FX[n]!==0}),bench=ordN.slice(Math.max(0,ordN.length-B));if(bench.length<B)bench=names.slice(N-B);var on=names.filter(function(n){return bench.indexOf(n)<0}),cnt={},pp={};names.forEach(function(n){cnt[n]=0});bench.forEach(function(n){cnt[n]=1});
+var best=null,cap=B?Math.ceil(autoN?(9*B-sumF)/autoN:0):0;var GAP=Math.max(3,Math.min(5,Math.floor(9/Math.max(1,cap))));function capOf(n,lv){return (n in FX)?FX[n]:(lv>=3?99:cap+(lv>=2?2:0))}
+for(var pass=0;pass<2&&!best;pass++){var HARD=pass===0;for(var tr=0;tr<trials||(!best&&tr<400);tr++){var ordN=names.filter(function(n){return FX[n]!==0}),bench=ordN.slice(Math.max(0,ordN.length-B));if(bench.length<B)bench=names.slice(N-B);var on=names.filter(function(n){return bench.indexOf(n)<0}),cnt={},pp={};names.forEach(function(n){cnt[n]=0});var LO={};bench.forEach(function(n){cnt[n]=1;LO[n]=[0]});
 function addpp(a){for(var q in a){var k=a[q]+"|"+q;pp[k]=(pp[k]||0)+1}}
 var hist,cost,ok=true,newIn=[];
 if(pre&&pre.length){hist=pre.map(function(a){return Object.assign({},a)});cost=0;names.forEach(function(n){cnt[n]=0});
-hist.forEach(function(a){addpp(a);var onn=POSL.map(function(q){return a[q]});names.forEach(function(n){if(onn.indexOf(n)<0)cnt[n]++})});
+LO={};hist.forEach(function(a,hi){addpp(a);var onn=POSL.map(function(q){return a[q]});names.forEach(function(n){if(onn.indexOf(n)<0){cnt[n]++;(LO[n]=LO[n]||[]).push(hi)}})});
 var lastOn=POSL.map(function(q){return hist[hist.length-1][q]}),prevOn=hist.length>1?POSL.map(function(q){return hist[hist.length-2][q]}):lastOn;
 newIn=lastOn.filter(function(n){return prevOn.indexOf(n)<0});bench=names.filter(function(n){return lastOn.indexOf(n)<0})}
 else{var r0=assignDP(on,POSL,function(n,q){return rank(n,q)});if(!r0)continue;hist=[r0.a];cost=r0.c;addpp(r0.a)}
 for(var k=hist.length;k<9&&ok;k++){var prev=hist[k-1],onNow=POSL.map(function(q){return prev[q]}),prevPos={};POSL.forEach(function(q){prevPos[prev[q]]=q});
 var got=null;function combos(arr,k){var res=[];(function go(st,acc){if(acc.length===k){res.push(acc.slice());return}for(var x=st;x<arr.length;x++){acc.push(arr[x]);go(x+1,acc);acc.pop()}})(0,[]);return res}
 for(var lv=0;lv<4&&!got;lv++){var cand=onNow.filter(function(n){return names.indexOf(n)>=0&&(lv>=1||newIn.indexOf(n)<0)&&cnt[n]<capOf(n,lv)});var BB=onNow.filter(function(n){return names.indexOf(n)>=0}).length+bench.length-POSL.length;if(BB<0)break;if(cand.length<BB)continue;
-var cs=combos(cand,BB).map(function(c){return{c:c,s:c.reduce(function(a,n){return a+cnt[n]*10},0)+Math.random()*6}}).sort(function(a,b){return a.s-b.s}).slice(0,300);
+var cs=combos(cand,BB).map(function(c){return{c:c,s:c.reduce(function(a,n){var lo=LO[n],g=lo&&lo.length?k-lo[lo.length-1]:99;return a+cnt[n]*10+(g<GAP?(GAP-g)*9:0)},0)+Math.random()*6}}).sort(function(a,b){return a.s-b.s}).slice(0,300);
 for(var ci=0;ci<cs.length&&!got;ci++){var outs=cs[ci].c,nxt=onNow.filter(function(n){return outs.indexOf(n)<0&&names.indexOf(n)>=0}).concat(bench);if(nxt.length!==POSL.length)continue;
-var r=assignDP(nxt,POSL,function(n,q){var c=rank(n,q);if(c>=1e9)return c;var an=P[n].indexOf(q)<0;var lp=0;if(an){var us={};for(var hz=0;hz<hist.length;hz++)for(var qz in hist[hz])if(hist[hz][qz]===n)us[qz]=1;if(!us[q]&&Object.keys(us).length>=3){if(HARD)return 1e9;lp+=60}var L=lineOf(q);if(prevPos[n]&&lineOf(prevPos[n])===L)lp+=2;var lc=0;for(var hk=0;hk<hist.length;hk++)for(var qq in hist[hk])if(hist[hk][qq]===n&&lineOf(qq)===L)lc++;lp+=lc*0.7}return c*1+lp+(pp[n+"|"+q]||0)*0.25+(prevPos[n]&&prevPos[n]!==q&&!an?0.6:0)});
+var r=assignDP(nxt,POSL,function(n,q){var c=rank(n,q);if(c>=1e9)return c;var an=P[n].indexOf(q)<0;var lp=0;if(an){var us={};for(var hz=0;hz<hist.length;hz++)for(var qz in hist[hz])if(hist[hz][qz]===n)us[qz]=1;if(!us[q]&&Object.keys(us).length>=3){if(HARD)return 1e9;lp+=60}var L=lineOf(q);if(prevPos[n]&&lineOf(prevPos[n])===L)lp+=2;var lc=0;for(var hk=0;hk<hist.length;hk++)for(var qq in hist[hk])if(hist[hk][qq]===n&&lineOf(qq)===L)lc++;lp+=lc*0.7}else if(P[n].length>=2){var u2={},nu=0;for(var hy=0;hy<hist.length;hy++)for(var qy in hist[hy])if(hist[hy][qy]===n&&!u2[qy]){u2[qy]=1;nu++}if(nu===1&&!u2[q])lp-=(k>=4?1.6:0.5)}return c*1+lp+(pp[n+"|"+q]||0)*0.25+(prevPos[n]&&prevPos[n]!==q&&!an?0.6:0)});
 if(r)got={r:r,outs:outs}}}
 if(!got){ok=false;break}
-got.outs.forEach(function(n){cnt[n]++});newIn=bench;bench=got.outs;hist.push(got.r.a);addpp(got.r.a);cost+=got.r.c}
+got.outs.forEach(function(n){cnt[n]++;(LO[n]=LO[n]||[]).push(k)});newIn=bench;bench=got.outs;hist.push(got.r.a);addpp(got.r.a);cost+=got.r.c}
 if(!ok)continue;var mins=names.map(function(n){return 9-cnt[n]}),spread=Math.max.apply(null,mins)-Math.min.apply(null,mins),zero=B?names.filter(function(n){return cnt[n]===0}).length:0;
-var fxp=0;names.forEach(function(n){if(n in FX)fxp+=Math.abs(cnt[n]-FX[n])});var am=names.filter(function(n){return!(n in FX)}).map(function(n){return 9-cnt[n]});spread=am.length?Math.max.apply(null,am)-Math.min.apply(null,am):0;zero=B?names.filter(function(n){return!(n in FX)&&cnt[n]===0}).length:0;cost+=spread*8+zero*30+fxp*80;if(!best||cost<best.cost)best={cost:cost,hist:hist}}}
+var fxp=0;names.forEach(function(n){if(n in FX)fxp+=Math.abs(cnt[n]-FX[n])});var am=names.filter(function(n){return!(n in FX)}).map(function(n){return 9-cnt[n]});spread=am.length?Math.max.apply(null,am)-Math.min.apply(null,am):0;zero=B?names.filter(function(n){return!(n in FX)&&cnt[n]===0}).length:0;var gp=0;names.forEach(function(n){var lo=LO[n]||[];for(var gi=1;gi<lo.length;gi++){var gg=lo[gi]-lo[gi-1];if(gg<GAP)gp+=(GAP-gg)*(GAP-gg)}});var one=0;names.forEach(function(n){if(P[n].length<2&&P[n][0]!=="ANY")return;var u3={},nu3=0;hist.forEach(function(h){for(var q3 in h)if(h[q3]===n&&!u3[q3]){u3[q3]=1;nu3++}});if(nu3===1)one++});cost+=spread*8+zero*30+fxp*80+gp*6+one*40;if(!best||cost<best.cost)best={cost:cost,hist:hist}}}
 if(!best)return{err:"Could not build a rotation — add more positions to some players"};
 var plan={all:names};POSL.forEach(function(q){plan[q]=best.hist.map(function(h){return h[q]})});return{plan:plan}}
 /* ---------- home / create UI ---------- */
