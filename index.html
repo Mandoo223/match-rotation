@@ -323,7 +323,7 @@ var LEG=MID==="boudy";
 if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"/setup.json",false);_x.send();SETUP=JSON.parse(_x.responseText)}catch(e){}if(!SETUP)MID=null}
 if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};try{var _y=new XMLHttpRequest();_y.open("GET",FB+"/match/setup.json",false);_y.send();var _ls=JSON.parse(_y.responseText);if(_ls){SETUP.lplan=_ls.plan;SETUP.players=_ls.players}}catch(e){}}
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="34",OFF=0;function now(){return Date.now()+OFF}
+var VER="35",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -358,7 +358,14 @@ function save(){try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:
 function mkac(){try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}ac&&ac.resume()}catch(e){}}
 document.addEventListener('pointerdown',mkac);
 function soft(){try{if(!ac)return;var t=ac.currentTime,g=ac.createGain(),v=ac.createOscillator();v.type='sine';v.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);v.connect(g);g.connect(ac.destination);v.start(t);v.stop(t+0.4)}catch(e){}try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
-function beep(){try{if(!ac)return;var t=ac.currentTime;[0,0.45,0.9].forEach(function(o,j){var g=ac.createGain(),v=ac.createOscillator();v.type="square";v.frequency.value=j===2?1400:1100;g.gain.setValueAtTime(0.0001,t+o);g.gain.exponentialRampToValueAtTime(0.4,t+o+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+o+(j===2?0.6:0.3));v.connect(g);g.connect(ac.destination);v.start(t+o);v.stop(t+o+0.65)})}catch(e){}}
+function whistle(C,t){var out=C.createDynamicsCompressor();out.threshold.value=-12;out.ratio.value=8;var mg=C.createGain();mg.gain.value=1.4;out.connect(mg);mg.connect(C.destination);
+[[0,0.22],[0.34,0.22],[0.68,1.0]].forEach(function(b){var s0=t+b[0],d=b[1],g=C.createGain(),o=C.createOscillator(),o2=C.createOscillator(),g2=C.createGain(),lf=C.createOscillator(),lg=C.createGain(),la=C.createGain();
+o.type="sawtooth";o.frequency.value=2900;o2.type="sine";o2.frequency.value=5800;g2.gain.value=0.25;lf.type="sine";lf.frequency.value=38;lg.gain.value=160;lf.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+var bp=C.createBiquadFilter();bp.type="bandpass";bp.frequency.value=3000;bp.Q.value=2.5;var am=C.createGain();am.gain.value=0.75;la.gain.value=0.25;lf.connect(la);la.connect(am.gain);
+o.connect(bp);o2.connect(g2);g2.connect(bp);bp.connect(am);am.connect(g);g.connect(out);
+g.gain.setValueAtTime(0.0001,s0);g.gain.exponentialRampToValueAtTime(1,s0+0.015);g.gain.setValueAtTime(1,s0+d-0.04);g.gain.exponentialRampToValueAtTime(0.0001,s0+d);
+[o,o2,lf].forEach(function(x){x.start(s0);x.stop(s0+d+0.02)})})}
+function beep(){try{if(!ac)return;ac.resume&&ac.resume();whistle(ac,ac.currentTime+0.02)}catch(e){}}
 function lock(){try{if(run&&navigator.wakeLock&&document.visibilityState==="visible")navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
 function unlock(){try{wl&&wl.release();wl=null}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){if(run){tick();lock()}}});
