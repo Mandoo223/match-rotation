@@ -321,7 +321,7 @@ var LEG=MID==="boudy";
 if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"/setup.json",false);_x.send();SETUP=JSON.parse(_x.responseText)}catch(e){}if(!SETUP)MID=null}
 if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};try{var _y=new XMLHttpRequest();_y.open("GET",FB+"/match/setup.json",false);_y.send();var _ls=JSON.parse(_y.responseText);if(_ls){SETUP.lplan=_ls.plan;SETUP.players=_ls.players}}catch(e){}}
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="30",OFF=0;function now(){return Date.now()+OFF}
+var VER="31",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -577,6 +577,7 @@ function assignDP(players,POSL,costFn){var n=players.length,M=1<<n,INF=1e9,dp=ne
 for(var m=0;m<M;m++){if(dp[m]>=INF)continue;var i=0,t=m;while(t){i+=t&1;t>>=1}if(i>=n)continue;var pl=players[i];
 for(var j=0;j<n;j++){if(m&(1<<j))continue;var c=costFn(pl,POSL[j]);if(c>=INF)continue;var nm=m|(1<<j),v=dp[m]+c;if(v<dp[nm]){dp[nm]=v;ch[nm]=j}}}
 if(dp[M-1]>=INF)return null;var res={},m2=M-1;for(var k=n-1;k>=0;k--){var j2=ch[m2];res[POSL[j2]]=players[k];m2^=1<<j2}return{a:res,c:dp[M-1]}}
+function lineOf(q){if(q==="GK")return"G";if(/^(LW|RW|ST|LS|RS|LAM|RAM|CAM)$/.test(q))return"A";if(/^(LB|RB|LCB|RCB|CB|LD|RD|DF)$/.test(q))return"D";return"M"}
 function genTeam(players,POSL,trials,pre){var S=POSL.length,N=players.length,B=N-S;if(N<S)return{err:"Need at least "+S+" players"};
 var P={};players.forEach(function(p){P[p.n]=p.p});var names=players.map(function(p){return p.n});
 function rank(n,pos){var i=P[n].indexOf(pos);if(i>=0)return i;return P[n].indexOf("ANY")>=0?1.5:1e9}
@@ -595,7 +596,7 @@ var got=null;function combos(arr,k){var res=[];(function go(st,acc){if(acc.lengt
 for(var lv=0;lv<4&&!got;lv++){var cand=onNow.filter(function(n){return names.indexOf(n)>=0&&(lv>=1||newIn.indexOf(n)<0)&&cnt[n]<(lv>=3?99:cap+(lv>=2?2:0))});var BB=onNow.filter(function(n){return names.indexOf(n)>=0}).length+bench.length-POSL.length;if(BB<0)break;if(cand.length<BB)continue;
 var cs=combos(cand,BB).map(function(c){return{c:c,s:c.reduce(function(a,n){return a+cnt[n]*10},0)+Math.random()*6}}).sort(function(a,b){return a.s-b.s}).slice(0,300);
 for(var ci=0;ci<cs.length&&!got;ci++){var outs=cs[ci].c,nxt=onNow.filter(function(n){return outs.indexOf(n)<0&&names.indexOf(n)>=0}).concat(bench);if(nxt.length!==POSL.length)continue;
-var r=assignDP(nxt,POSL,function(n,q){var c=rank(n,q);if(c>=1e9)return c;return c*1+(pp[n+"|"+q]||0)*0.25+(prevPos[n]&&prevPos[n]!==q?0.6:0)});
+var r=assignDP(nxt,POSL,function(n,q){var c=rank(n,q);if(c>=1e9)return c;var an=P[n].indexOf(q)<0;var lp=0;if(an){var L=lineOf(q);if(prevPos[n]&&lineOf(prevPos[n])===L)lp+=2;var lc=0;for(var hk=0;hk<hist.length;hk++)for(var qq in hist[hk])if(hist[hk][qq]===n&&lineOf(qq)===L)lc++;lp+=lc*0.7}return c*1+lp+(pp[n+"|"+q]||0)*0.25+(prevPos[n]&&prevPos[n]!==q&&!an?0.6:0)});
 if(r)got={r:r,outs:outs}}}
 if(!got){ok=false;break}
 got.outs.forEach(function(n){cnt[n]++});newIn=bench;bench=got.outs;hist.push(got.r.a);addpp(got.r.a);cost+=got.r.c}
