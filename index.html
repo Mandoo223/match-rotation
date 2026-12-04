@@ -241,7 +241,7 @@ body.evo .ev.evpop{opacity:1;pointer-events:auto;transform:translateX(-50%) tran
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
-var VER="17",OFF=0;function now(){return Date.now()+OFF}
+var VER="18",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D={
@@ -432,9 +432,16 @@ var swReg=null;
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").then(function(r){swReg=r;return r.pushManager&&r.pushManager.getSubscription()}).then(function(s){if(s){saveSub(s);nbSet("Notifications on",1)}}).catch(function(){})}
 if(!("PushManager" in window)){if(isIOS&&!standalone){nbSet("Enable notifications");hint("iPhone: Share → Add to Home Screen, then open it from the icon")}else{$("nb").style.display="none"}}
 $("nb").onclick=function(){if(isIOS&&!standalone){hint("iPhone: Share → Add to Home Screen, then open it from the icon");return}
-if(!swReg){hint("Not supported in this browser");return}
-Notification.requestPermission().then(function(p){if(p!=="granted"){hint("Notifications are blocked in browser settings");return}
-return swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VPUB)}).then(function(s){saveSub(s);nbSet("Notifications on",1);hint("")})}).catch(function(e){hint("Could not enable: "+e.message)})};
+if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){hint("This browser can't do notifications. Use Chrome (Android) or Safari from the Home Screen (iPhone).");return}
+if(Notification.permission==="denied"){hint("Notifications are blocked. Allow them in the browser's site settings, then try again.");return}
+var btn=$("nb"),done=false;btn.disabled=true;nbSet("Enabling…");hint("Step 1/3: asking permission…");
+var to=setTimeout(function(){if(!done){btn.disabled=false;nbSet("Enable notifications");hint("Timed out. Check that notifications are allowed for this site, and that Google Play services are on (Android). Then try again.")}},20000);
+function fin(ok,msg){done=true;clearTimeout(to);btn.disabled=false;if(ok){nbSet("Notifications on",1);hint("")}else{nbSet("Enable notifications");hint(msg)}}
+var pp=Notification.permission==="granted"?Promise.resolve("granted"):new Promise(function(res){var r=Notification.requestPermission(res);if(r&&r.then)r.then(res)});
+pp.then(function(p){if(p!=="granted")throw new Error("Permission was not given ("+p+")");hint("Step 2/3: preparing…");
+return navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready})})
+.then(function(reg){swReg=reg;hint("Step 3/3: subscribing…");return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VPUB)})})})
+.then(function(s){saveSub(s);fin(true)}).catch(function(e){fin(false,"Could not enable: "+(e&&e.message||e))})};
 rput("plan",{w:D.w,b:D.b});
 
 (function(){var sc=document.querySelector(".sc"),tb=document.createElement("div");tb.className="topbar";
