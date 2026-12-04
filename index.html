@@ -86,6 +86,15 @@ details summary::-webkit-details-marker{display:none}
 details summary::after{content:"\203A";font-size:24px;transform:rotate(90deg);transition:transform .2s;color:var(--mute)}
 details[open] summary::after{transform:rotate(-90deg)}
 .cfb{border-radius:22px}.cfb button{border-radius:999px}
+.tabs{display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin:4px 0 10px;position:sticky;top:8px;z-index:5;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tabs button{flex:1;font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px;background:transparent;color:var(--mute)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.all:first-of-type{margin-top:6px}
+.strip{gap:4px;padding:5px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin:0 0 10px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip button{border:0;background:transparent;color:var(--mute);flex:1 1 0;min-width:34px;padding:9px 2px;font-weight:800;box-shadow:none}
+.strip button.on{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;box-shadow:0 4px 12px rgba(22,163,74,.4)}
 </style>
 </head>
 <body>
@@ -99,8 +108,9 @@ details[open] summary::after{transform:rotate(-90deg)}
 <div class="card"><h2 id="ttl"></h2><div id="chg"></div></div>
 <div class="pitch" id="pitch"><i style="left:0;right:0;top:50%;height:0"></i><i style="left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%"></i><i style="left:26%;right:26%;bottom:0;height:62px;border-bottom:0"></i><div id="pl"></div></div>
 <div class="card bench" id="bn"></div>
-<div class="card"><details open><summary>Substitution schedule</summary><div id="all"></div></details></div>
-<div class="card"><details><summary id="anT"></summary><div id="an" style="margin-top:8px"></div></details></div>
+<div class="tabs" id="tabs"><button class="on" data-t="pa">Schedule</button><button data-t="pb">Players</button><button data-t="">Hide</button></div>
+<div class="card tp" id="pa"><div id="all"></div></div>
+<div class="card tp" id="pb" hidden><h2 id="anT"></h2><div id="an"></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock and go back to the start?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
@@ -206,6 +216,8 @@ if(S.run){t0=S.t0;run=true;sec=Math.floor((base+Date.now()-t0)/1000);tm=setInter
 else{sec=Math.floor(base/1000);if(sec)$("go").textContent="Resume"}
 lastP=per=Math.min(8,Math.floor(sec/600));warned=(sec%600>=540)?lastP:-1}}catch(e){}
 (function(){var g=$("go");function f(){g.dataset.s=g.textContent}new MutationObserver(f).observe(g,{childList:true});f()})();
+$("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;var t=b.dataset.t;if(b.classList.contains("on")&&t)t="";
+[].forEach.call(this.children,function(x){x.classList.toggle("on",x.dataset.t===t&&!!t)});$("pa").hidden=t!=="pa";$("pb").hidden=t!=="pb"};
 draw();upd();
 </script>
 </body>
