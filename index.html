@@ -151,6 +151,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);ou
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
+var OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D={
@@ -227,7 +228,7 @@ var a='<div class="hd"><div>Out</div><div>In</div><div style="text-align:center"
 window._drew=1;$("all").innerHTML=a;analysis();if(window.drawEv)drawEv();
 }
 function tick(){
-sec=Math.floor((base+(run?Date.now()-t0:0))/1000);var np=Math.min(8,Math.floor(sec/600));
+sec=Math.floor((base+(run?now()-t0:0))/1000);var np=Math.min(8,Math.floor(sec/600));
 if(run&&sec%600>=540&&np<8&&warned!==np){warned=np;soft()}
 if(np!==lastP){lastP=np;per=np;draw();beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 upd();
@@ -240,9 +241,9 @@ else if(sec>=5400)$("next").textContent="Full time";
 else $("next").textContent=sec?"Paused":"Press Start when the match kicks off";
 }
 $("go").onclick=function(){
-if(run){base+=Date.now()-t0;run=false;clearInterval(tm);unlock();$("go").textContent="Resume";save()}
+if(run){base+=now()-t0;run=false;clearInterval(tm);unlock();$("go").textContent="Resume";save()}
 else{try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}ac&&ac.resume()}catch(e){}
-t0=Date.now();run=true;tm=setInterval(tick,250);lock();$("go").textContent="Pause";save()}
+t0=now();run=true;tm=setInterval(tick,250);lock();$("go").textContent="Pause";save()}
 upd()};
 $("rs").onclick=function(){$("cf").style.display="flex"};
 $("cno").onclick=function(){$("cf").style.display="none"};
@@ -251,7 +252,7 @@ $("tw").onclick=function(){team="w";save();draw()};
 $("tb").onclick=function(){team="b";save();draw()};
 $("strip").onclick=function(e){var b=e.target.closest("button");if(b){per=+b.dataset.i;draw()}};
 try{var S=JSON.parse(localStorage.getItem('rot1')||'null');if(S){team=S.team||"w";base=S.base||0;
-if(S.run){t0=S.t0;run=true;sec=Math.floor((base+Date.now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
+if(S.run){t0=S.t0;run=true;sec=Math.floor((base+now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
 else{sec=Math.floor(base/1000);if(sec)$("go").textContent="Resume"}
 lastP=per=Math.min(8,Math.floor(sec/600));warned=(sec%600>=540)?lastP:-1}}catch(e){}
 (function(){var g=$("go");function f(){g.dataset.s=g.textContent}new MutationObserver(f).observe(g,{childList:true});f()})();
@@ -315,9 +316,11 @@ function apply(o){o=o||{};var c=o.clock||{base:0,t0:0,run:false};
 EV=Array.isArray(o.ev)?o.ev:(o.ev?Object.values(o.ev):[]);try{localStorage.setItem("rot1ev",JSON.stringify(EV))}catch(e){}
 clearInterval(tm);base=c.base||0;t0=c.t0||0;run=!!c.run;
 try{localStorage.setItem('rot1',JSON.stringify({base:base,t0:t0,run:run,team:team}))}catch(e){}
-if(run){sec=Math.floor((base+Date.now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
+if(run){sec=Math.floor((base+now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
 else{unlock();sec=Math.floor(base/1000);$("go").textContent=sec?"Resume":"Start"}
 var np=Math.min(8,Math.floor(sec/600));if(np!==lastP){lastP=per=np}warned=(sec%600>=540)?np:-1;draw();upd()}
+function syncT(){var a=Date.now();fetch(DB.replace("/match","/ts")+".json",{method:"PUT",body:'{".sv":"timestamp"}'}).then(function(r){return r.json()}).then(function(t){var b=Date.now();if(typeof t==="number"&&b-a<3000){OFF=t-(a+b)/2;if(run){sec=Math.floor((base+now()-t0)/1000);upd()}}}).catch(function(){})}
+syncT();setInterval(syncT,60000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")syncT()});
 function pull(){fetch(DB+".json").then(function(r){return r.json()}).then(apply).catch(function(){})}
 try{var es=new EventSource(DB+".json");es.addEventListener("put",pull);es.addEventListener("patch",pull);
 es.onopen=function(){$("live").className="live on"};es.onerror=function(){$("live").className="live"}}catch(e){}
