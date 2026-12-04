@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Match Rotation</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#f3f1ea;--card:#fff;--ink:#1b1f1c;--mute:#6a6f69;--line:#dcd9ce;--grass:#2c7a45;--amber:#f2b01e;--out:#b3402a;--in:#1f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121512;--card:#1c211d;--ink:#eef1ec;--mute:#9aa29a;--line:#2e352f;--out:#ee8b73;--in:#6fd6a0}}
@@ -132,43 +132,46 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);ou
 .ver{text-align:center;font-size:11px;color:var(--mute);margin:-4px 0 6px;font-variant-numeric:tabular-nums}
 .nb{display:block;margin:0 auto 8px;font:inherit;font-weight:800;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px}.nb.on{background:rgba(34,197,94,.15);color:#16a34a;border-color:transparent}
 
-/* ---- broadcast style ---- */
-:root{--bg:#eef1f6;--card:rgba(255,255,255,.9);--ink:#0b1020;--mute:#5b6478;--line:rgba(11,16,32,.08);--acc:#ffc400;--grass:#16a34a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#060912;--card:rgba(17,22,38,.85);--ink:#f2f4f8;--mute:#8a93a8;--line:rgba(255,255,255,.07)}}
-body{background:radial-gradient(900px 500px at 50% -250px,rgba(255,196,0,.18),transparent 70%),linear-gradient(180deg,#0a1020 0,var(--bg) 340px);background-attachment:fixed}
-h2,.mn,.tabs button,.seg button,.strip button,.ev button,#cp{font-family:"Barlow Condensed",Cairo,sans-serif;letter-spacing:.5px;text-transform:uppercase}
-.clock.bc{background:#0b1020;border:0;padding:0;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.45);color:#fff}
-.bug{display:flex;align-items:stretch;height:64px;font-family:"Barlow Condensed",sans-serif;font-weight:800}
-.bug .tk{display:flex;align-items:center;justify-content:center;width:22%;font-size:24px;letter-spacing:1px}
-.bug .tk.w{background:#f8fafc;color:#0b1020}.bug .tk.b{background:#151a26;color:#fff;border-left:1px solid #2a3142}
-.bug .sco{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#1d2narrow,#0f1526);background:linear-gradient(180deg,#1b2338,#0f1526)}
-.bug .sco b{font-size:40px;line-height:1;min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
-.bug .sco i{width:10px;height:3px;background:var(--acc);border-radius:2px}
-.bug .time{width:30%;display:flex;align-items:center;justify-content:center;background:var(--acc);color:#0b1020;font-size:34px;letter-spacing:0;text-shadow:none;font-family:"Barlow Condensed",sans-serif;font-weight:800}
-.tick{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#121a2e;border-top:2px solid var(--acc);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px;letter-spacing:.4px;text-transform:uppercase;color:#e6e9f0}
-.tick .lv{background:#e11d48;color:#fff;font-size:13px;padding:2px 7px;border-radius:3px;letter-spacing:1px}
-.clock.bc .ctl{padding:12px;margin:0;background:#0b1020}
-.ctl button.go{border-radius:6px;background:var(--acc);color:#0b1020;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:1px;font-size:20px}
-.ctl button.go[data-s=Pause]{background:#fff;color:#0b1020}
-#rs{border-radius:6px;background:#1b2338;border:1px solid #2a3142}
-.card{border-radius:10px}
-.seg,.tabs,.strip{border-radius:8px}.seg button,.tabs button,.strip button{border-radius:6px}
-.seg button.on{background:var(--acc);color:#0b1020;box-shadow:none}#tb.on{background:#0b1020;color:#fff}
-.strip button.on{background:var(--acc);color:#0b1020;box-shadow:none}
-.tabs button.on{background:var(--acc);color:#0b1020}
-.ev button{border-radius:6px;font-size:17px}
-.mn{border-radius:4px;background:var(--acc);color:#0b1020;letter-spacing:1px}
-.all{border-radius:8px}
-.pitch{border-radius:10px}
-#cp{border-radius:6px;background:var(--acc);color:#0b1020}
-.nb{border-radius:6px}
+/* ---- football app style ---- */
+:root{--bg:#f2f4f3;--card:#ffffff;--ink:#111513;--mute:#6b736f;--line:rgba(0,0,0,.07);--acc:#00b86b;--grass:#00b86b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f0e;--card:#1a1d1c;--ink:#f3f5f4;--mute:#8d9692;--line:rgba(255,255,255,.06)}}
+body{background:var(--bg)}
+.card{border-radius:16px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.clock.bc{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:18px 14px 14px;box-shadow:none}
+.mh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.tm2{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.crest{width:52px;height:52px;border-radius:50%;display:block;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.crest.w{background:#fff;border:3px solid #d4d8d6}.crest.b{background:#111;border:3px solid #3a3f3d}
+.crest::after{content:"";position:absolute;inset:14px;border-radius:50%;border:3px solid var(--acc)}
+.mid{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mid .sco{display:flex;align-items:center;gap:10px;font-weight:800}
+.mid .sco b{font-size:44px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mid .sco i{font-style:normal;font-size:30px;color:var(--mute)}
+.clock.bc .time{font-size:15px;font-weight:800;color:#fff;background:var(--acc);padding:3px 12px;border-radius:999px;text-shadow:none;letter-spacing:.5px;line-height:1.4}
+.tick{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mute);font-weight:600}
+.tick .lv{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(0,184,107,.2)}
+.clock.bc .ctl{padding:0;margin-top:14px;background:transparent}
+.ctl button.go{border-radius:12px;background:var(--acc);color:#fff;font-size:17px;box-shadow:none}
+.ctl button.go[data-s=Pause]{background:var(--ink);color:var(--bg)}
+#rs{border-radius:12px;width:52px;height:52px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.seg,.tabs,.strip{border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.seg button,.tabs button,.strip button{border-radius:9px}
+.seg button.on,.tabs button.on,.strip button.on{background:var(--acc);color:#fff;box-shadow:none}
+#tb.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.ev button{border-radius:12px;background:var(--bg)}
+.mn{border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px;text-align:left;padding:6px 10px}
+.all{border-radius:14px}
+.pitch{border-radius:16px;background:repeating-linear-gradient(180deg,#2e8b4f 0 40px,#2a8048 40px 80px);box-shadow:none}
+#cp{border-radius:10px;background:var(--acc)}
+.nb{border-radius:10px}
+.sc{border:1px solid var(--line)}
 </style>
 </head>
 <body>
 <div class="card seg" id="teams"><button id="tw" class="on">White</button><button id="tb">Black</button></div>
 <div class="card clock bc">
-<div class="bug"><div class="tk w">WHT</div><div class="sco"><b id="sw">0</b><i></i><b id="sk">0</b></div><div class="tk b">BLK</div><div class="time" id="time">00:00</div></div>
-<div class="tick"><span class="lv">LIVE</span><span id="next">Press Start when the match kicks off</span></div>
+<div class="mh"><div class="tm2"><span class="crest w"></span><span>White</span></div><div class="mid"><div class="sco"><b id="sw">0</b><i>-</i><b id="sk">0</b></div><div class="time" id="time">00:00</div></div><div class="tm2"><span class="crest b"></span><span>Black</span></div></div>
+<div class="tick"><span class="lv"></span><span id="next">Press Start when the match kicks off</span></div>
 <div class="ctl"><button class="go" id="go">Start</button><button id="rs">Reset</button></div>
 </div>
 <div class="card sc"><div class="live" id="live"><span></span>Live sync</div><div id="ver" class="ver"></div><button id="nb" class="nb">Enable notifications</button><div id="nh" class="ver"></div>
@@ -185,7 +188,7 @@ h2,.mn,.tabs button,.seg button,.strip button,.ev button,#cp{font-family:"Barlow
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
-var VER="12",OFF=0;function now(){return Date.now()+OFF}
+var VER="13",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D={
