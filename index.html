@@ -49,6 +49,43 @@ details summary{font-weight:800;font-size:16px;cursor:pointer}
 .at{width:100%;border-collapse:collapse;font-size:13px}.at th{text-align:left;color:var(--mute);font-weight:600;padding:4px}.at td{padding:6px 4px;border-top:1px solid var(--line)}.at td:nth-child(2){font-weight:800}
 .row>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media (max-width:380px){.row{font-size:13.5px;grid-template-columns:1.15fr 1fr 44px}.pos{font-size:11px}.at{font-size:12px}.time{font-size:46px}}
+
+/* ---- modern theme ---- */
+:root{--bg:#eef3ef;--card:rgba(255,255,255,.85);--ink:#0f1a14;--mute:#5f6d64;--line:rgba(15,26,20,.08);--grass:#16a34a;--amber:#facc15;--out:#dc2626;--in:#16a34a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07110b;--card:rgba(22,34,27,.78);--ink:#f1f5f2;--mute:#93a39a;--line:rgba(255,255,255,.07);--out:#f87171;--in:#4ade80}}
+body{font-family:Cairo,system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -200px,rgba(34,197,94,.25),transparent 70%),var(--bg);background-attachment:fixed;min-height:100vh}
+.card{border-radius:20px;border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 30px rgba(0,0,0,.12)}
+/* team switch: pill segmented */
+.seg{padding:5px;gap:4px;border-radius:999px;position:relative}
+.seg button{border:0;border-radius:999px;padding:11px;background:transparent;color:var(--mute);font-weight:800;transition:all .25s}
+.seg button.on{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;box-shadow:0 4px 14px rgba(22,163,74,.45)}
+#tb.on{background:linear-gradient(135deg,#374151,#0b0f0d);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+/* clock card: green with footballs */
+.clock{position:relative;overflow:hidden;border:0;color:#fff;padding:20px 16px 16px;
+background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2218%22%20fill%3D%22%23fff%22%20stroke%3D%22%230b3d22%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M20%2012l7.6%205.5-2.9%209H15.3l-2.9-9z%22%20fill%3D%22%230b3d22%22/%3E%3Cpath%20d%3D%22M20%2012V3M27.6%2017.5l8.2-3M24.7%2026.5l5%207.3M15.3%2026.5l-5%207.3M12.4%2017.5l-8.2-3%22%20stroke%3D%22%230b3d22%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E") 4% 8%/30px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2218%22%20fill%3D%22%23fff%22%20stroke%3D%22%230b3d22%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M20%2012l7.6%205.5-2.9%209H15.3l-2.9-9z%22%20fill%3D%22%230b3d22%22/%3E%3Cpath%20d%3D%22M20%2012V3M27.6%2017.5l8.2-3M24.7%2026.5l5%207.3M15.3%2026.5l-5%207.3M12.4%2017.5l-8.2-3%22%20stroke%3D%22%230b3d22%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E") 97% 10%/22px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2218%22%20fill%3D%22%23fff%22%20stroke%3D%22%230b3d22%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M20%2012l7.6%205.5-2.9%209H15.3l-2.9-9z%22%20fill%3D%22%230b3d22%22/%3E%3Cpath%20d%3D%22M20%2012V3M27.6%2017.5l8.2-3M24.7%2026.5l5%207.3M15.3%2026.5l-5%207.3M12.4%2017.5l-8.2-3%22%20stroke%3D%22%230b3d22%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E") 98% 58%/20px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2218%22%20fill%3D%22%23fff%22%20stroke%3D%22%230b3d22%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M20%2012l7.6%205.5-2.9%209H15.3l-2.9-9z%22%20fill%3D%22%230b3d22%22/%3E%3Cpath%20d%3D%22M20%2012V3M27.6%2017.5l8.2-3M24.7%2026.5l5%207.3M15.3%2026.5l-5%207.3M12.4%2017.5l-8.2-3%22%20stroke%3D%22%230b3d22%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E") 2% 52%/18px no-repeat,
+repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 28px,transparent 28px 56px),linear-gradient(160deg,#22c55e,#15803d 55%,#0f5f2f);box-shadow:0 12px 32px rgba(21,128,61,.4)}
+.clock .time{font-size:64px;text-shadow:0 2px 12px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+.clock .next{color:rgba(255,255,255,.85);font-weight:600}
+.ctl{gap:10px;margin-top:14px;align-items:center}
+.ctl button{border-radius:999px;font-weight:800;transition:transform .1s}
+.ctl button:active{transform:scale(.96)}
+.ctl button.go{flex:1;background:#fff;color:#15803d;border:0;padding:14px;font-size:18px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.ctl button.go::before{content:"\25B6\FE0E";margin-right:8px;font-size:14px}
+.ctl button.go[data-s=Pause]{background:#facc15;color:#3a2c00}
+.ctl button.go[data-s=Pause]::before{content:"\275A\275A";letter-spacing:-2px}
+#rs{flex:0 0 auto;width:52px;height:52px;padding:0;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:0}
+#rs::before{content:"\21BB";font-size:24px;line-height:1}
+.strip{padding:6px 4px 12px}.strip button{border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.strip button.on{background:var(--amber);color:#3a2c00;box-shadow:0 4px 12px rgba(250,204,21,.45)}
+.pitch{border-radius:20px;border:0;background:repeating-linear-gradient(180deg,#1f9d4c 0 40px,#1a8d44 40px 80px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.mn{border-radius:999px;background:linear-gradient(135deg,#facc15,#f59e0b)}
+.all{border-radius:18px;border:1px solid var(--line)}
+.pos{border-radius:999px}
+details summary{list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"\203A";font-size:24px;transform:rotate(90deg);transition:transform .2s;color:var(--mute)}
+details[open] summary::after{transform:rotate(-90deg)}
+.cfb{border-radius:22px}.cfb button{border-radius:999px}
 </style>
 </head>
 <body>
@@ -168,6 +205,7 @@ try{var S=JSON.parse(localStorage.getItem('rot1')||'null');if(S){team=S.team||"w
 if(S.run){t0=S.t0;run=true;sec=Math.floor((base+Date.now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
 else{sec=Math.floor(base/1000);if(sec)$("go").textContent="Resume"}
 lastP=per=Math.min(8,Math.floor(sec/600));warned=(sec%600>=540)?lastP:-1}}catch(e){}
+(function(){var g=$("go");function f(){g.dataset.s=g.textContent}new MutationObserver(f).observe(g,{childList:true});f()})();
 draw();upd();
 </script>
 </body>
