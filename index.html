@@ -123,6 +123,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);ou
 .pl2 button small{display:block;color:var(--mute);font-weight:600;font-size:12px}
 .pl2 .no{grid-column:1/-1;text-align:center}
 .pl2 h3{grid-column:1/-1;margin:4px 0 0;font-size:14px;color:var(--mute)}
+.live{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:6px}.live span{width:8px;height:8px;border-radius:50%;background:#9ca3af}.live.on{color:#16a34a}.live.on span{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
 </style>
 </head>
 <body>
@@ -132,7 +133,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--amber);ou
 <div class="next" id="next">Press Start when the match kicks off</div>
 <div class="ctl"><button class="go" id="go">Start</button><button id="rs">Reset</button></div>
 </div>
-<div class="card sc"><div class="sb"><div class="tm"><span>White</span><b id="sw">0</b></div><i>–</i><div class="tm"><b id="sk">0</b><span>Black</span></div></div>
+<div class="card sc"><div class="live" id="live"><span></span>Live sync</div><div class="sb"><div class="tm"><span>White</span><b id="sw">0</b></div><i>–</i><div class="tm"><b id="sk">0</b><span>Black</span></div></div>
 <div class="ev"><button data-e="g"><span class="ic ball"></span>Goal</button><button data-e="y"><span class="ic yc"></span>Yellow</button><button data-e="r"><span class="ic rc"></span>Red</button></div>
 <div id="redw"></div></div>
 <div class="strip" id="strip"></div>
@@ -174,7 +175,7 @@ RCB:["Doula", "Doula", "Doula", "Doula", "Mohamed", "Mohamed", "Marwan", "Aly", 
 RB:["Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay"],
 all:["Abdelrahman", "Marwan", "Aly", "Ahmed", "Mohamed", "Nasr", "Elholandy", "Omar", "Doula", "Refay", "Adham", "Mohamed-S"]}};
 var team="w",per=0,sec=0,run=false,tm=null,base=0,t0=0,ac=null,wl=null,lastP=0,warned=-1;
-function save(){try{localStorage.setItem('rot1',JSON.stringify({base:base,t0:t0,run:run,team:team}))}catch(e){}}
+function save(){try{localStorage.setItem('rot1',JSON.stringify({base:base,t0:t0,run:run,team:team}))}catch(e){}if(window.rput)rput('clock',{base:base,t0:t0,run:run})}
 function mkac(){try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}ac&&ac.resume()}catch(e){}}
 document.addEventListener('pointerdown',mkac);
 function soft(){try{if(!ac)return;var t=ac.currentTime,g=ac.createGain(),v=ac.createOscillator();v.type='sine';v.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);v.connect(g);g.connect(ac.destination);v.start(t);v.stop(t+0.4)}catch(e){}try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
@@ -253,7 +254,7 @@ $("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;var 
 [].forEach.call(this.children,function(x){x.classList.toggle("on",x.dataset.t===t&&!!t)});$("pa").hidden=t!=="pa";$("pb").hidden=t!=="pb";$("pc").hidden=t!=="pc"};
 
 var EV=[];try{EV=JSON.parse(localStorage.getItem("rot1ev")||"[]")}catch(e){}
-function sev(){try{localStorage.setItem("rot1ev",JSON.stringify(EV))}catch(e){}}
+function sev(){try{localStorage.setItem("rot1ev",JSON.stringify(EV))}catch(e){}if(window.rput)rput("ev",EV.length?EV:null)}
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function tags(tk,n){var h="";EV.forEach(function(e){if(e.k!==tk)return;if(e.t==="g"&&e.p===n)h+='<span class="ic ball"></span>';if((e.t==="y"||e.t==="r")&&e.p===n)h+='<span class="ic '+(e.t==="y"?"yc":"rc")+'"></span>'});return h?'<span class="tags">'+h+'</span>':""}
 function onField(tk,k){var d=D[tk];return POS.map(function(p){return{n:d[p][k],p:p}})}
@@ -295,6 +296,19 @@ $("cp").onclick=function(){var t="Match summary\nWhite "+score("w")+" - "+score(
 logItems().forEach(function(x){var e=x.e;if(e)t+=e.m+"' "+({g:"Goal",y:"Yellow",r:"Red"})[e.t]+" - "+nm(e.k,e.p)+" ("+tn(e.k)+")"+(e.a?" assist "+e.a:"")+"\n"});
 var b=this;try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy summary"},1500)},function(){prompt0(t)})}catch(e){prompt0(t)}};
 function prompt0(t){$("log").insertAdjacentHTML("afterbegin",'<textarea style="width:100%;height:140px">'+esc(t)+'</textarea>')}
+
+var DB="https://match-rotation-default-rtdb.firebaseio.com/m/match";
+function rput(k,v){try{fetch(DB+"/"+k+".json",{method:"PUT",body:JSON.stringify(v)}).catch(function(){})}catch(e){}}
+function apply(o){o=o||{};var c=o.clock||{base:0,t0:0,run:false};
+EV=Array.isArray(o.ev)?o.ev:(o.ev?Object.values(o.ev):[]);try{localStorage.setItem("rot1ev",JSON.stringify(EV))}catch(e){}
+clearInterval(tm);base=c.base||0;t0=c.t0||0;run=!!c.run;
+try{localStorage.setItem('rot1',JSON.stringify({base:base,t0:t0,run:run,team:team}))}catch(e){}
+if(run){sec=Math.floor((base+Date.now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
+else{unlock();sec=Math.floor(base/1000);$("go").textContent=sec?"Resume":"Start"}
+var np=Math.min(8,Math.floor(sec/600));if(np!==lastP){lastP=per=np}warned=(sec%600>=540)?np:-1;draw();upd()}
+function pull(){fetch(DB+".json").then(function(r){return r.json()}).then(apply).catch(function(){})}
+try{var es=new EventSource(DB+".json");es.addEventListener("put",pull);es.addEventListener("patch",pull);
+es.onopen=function(){$("live").className="live on"};es.onerror=function(){$("live").className="live"}}catch(e){}
 draw();upd();
 </script>
 </body>
