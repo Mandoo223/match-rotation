@@ -228,6 +228,10 @@ body.evo .ev.evpop{opacity:1;pointer-events:auto;transform:translateX(-50%) tran
 .sos{text-align:center;color:var(--mute);font-size:14px;margin:4px 0 12px}
 .sog{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px 10px 6px;margin-bottom:10px}
 .sogt{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:8px 0 4px;color:var(--mute)}
+.eosc{text-align:center;font-size:40px;font-weight:900;color:#fff;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+#eoc{width:100%;font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:15px;margin-top:4px;background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405}
+#eok{width:100%;font:inherit;font-size:15px;font-weight:700;border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:12px;margin-top:10px;background:transparent;color:#f1d27a}
+#go.ended{opacity:.55}
 #soc{width:100%;font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:15px;margin-top:4px;background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405}
 .sotm{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:8px}.sotm b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums;background:rgba(212,175,55,.15);padding:2px 10px;border-radius:8px}.lvd{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.25);animation:bl 1s infinite}@keyframes bl{50%{opacity:.3}}
 
@@ -314,6 +318,7 @@ body.homeon>*:not(#home){display:none!important}
 <div id="cpv"></div><div class="cdock"><div id="cerr" class="cerr"></div><button id="cgen" class="hb wide">Build rotation</button><button id="csave" class="hb wide" hidden>Create match</button></div>
 </div></div>
 <div class="sov" id="so"><div class="sob"><div class="sotm"><span class="lvd"></span>Clock running <b id="sotm">00:00</b></div><div class="sot" id="sot"></div><div class="sos">Make these changes on the pitch</div><div id="sol"></div><button id="soc">Confirm — done</button></div></div>
+<div class="sov" id="eo"><div class="sob"><div class="sot">Full time · 90:00</div><div class="eosc" id="eosc"></div><div class="sos">End the match? The clock stops on every phone.</div><button id="eoc">End match</button><button id="eok">Keep playing</button></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
 var FB="https://match-rotation-default-rtdb.firebaseio.com/m";
@@ -323,7 +328,7 @@ var LEG=MID==="boudy";
 if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"/setup.json",false);_x.send();SETUP=JSON.parse(_x.responseText)}catch(e){}if(!SETUP)MID=null}
 if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};try{var _y=new XMLHttpRequest();_y.open("GET",FB+"/match/setup.json",false);_y.send();var _ls=JSON.parse(_y.responseText);if(_ls){SETUP.lplan=_ls.plan;SETUP.players=_ls.players}}catch(e){}}
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="35",OFF=0;function now(){return Date.now()+OFF}
+var VER="36",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -358,8 +363,8 @@ function save(){try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:
 function mkac(){try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}ac&&ac.resume()}catch(e){}}
 document.addEventListener('pointerdown',mkac);
 function soft(){try{if(!ac)return;var t=ac.currentTime,g=ac.createGain(),v=ac.createOscillator();v.type='sine';v.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);v.connect(g);g.connect(ac.destination);v.start(t);v.stop(t+0.4)}catch(e){}try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
-function whistle(C,t){var out=C.createDynamicsCompressor();out.threshold.value=-12;out.ratio.value=8;var mg=C.createGain();mg.gain.value=1.4;out.connect(mg);mg.connect(C.destination);
-[[0,0.22],[0.34,0.22],[0.68,1.0]].forEach(function(b){var s0=t+b[0],d=b[1],g=C.createGain(),o=C.createOscillator(),o2=C.createOscillator(),g2=C.createGain(),lf=C.createOscillator(),lg=C.createGain(),la=C.createGain();
+function whistle(C,t,pat){var out=C.createDynamicsCompressor();out.threshold.value=-30;out.ratio.value=20;out.attack.value=0.001;out.release.value=0.05;var mg=C.createGain();mg.gain.value=4;var ws=C.createWaveShaper(),cv=new Float32Array(1024);for(var ci=0;ci<1024;ci++){var xx=ci/511.5-1;cv[ci]=Math.tanh(xx*2.2)/Math.tanh(2.2)*0.98}ws.curve=cv;out.connect(mg);mg.connect(ws);ws.connect(C.destination);
+(pat||[[0,0.22],[0.34,0.22],[0.68,1.0]]).forEach(function(b){var s0=t+b[0],d=b[1],g=C.createGain(),o=C.createOscillator(),o2=C.createOscillator(),g2=C.createGain(),lf=C.createOscillator(),lg=C.createGain(),la=C.createGain();
 o.type="sawtooth";o.frequency.value=2900;o2.type="sine";o2.frequency.value=5800;g2.gain.value=0.25;lf.type="sine";lf.frequency.value=38;lg.gain.value=160;lf.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
 var bp=C.createBiquadFilter();bp.type="bandpass";bp.frequency.value=3000;bp.Q.value=2.5;var am=C.createGain();am.gain.value=0.75;la.gain.value=0.25;lf.connect(la);la.connect(am.gain);
 o.connect(bp);o2.connect(g2);g2.connect(bp);bp.connect(am);am.connect(g);g.connect(out);
@@ -423,23 +428,24 @@ var sm=document.getElementById('sotm');if(sm)sm.textContent=fmt(sec);
 if(window.sinbin)sinbin();
 $("time").textContent=fmt(sec);
 if(run&&sec<5400){var l=600*(Math.floor(sec/600)+1)-sec;$("next").textContent=sec>=4800?"No more substitutions, play to the end":"Next substitution in "+fmt(l)}
-else if(sec>=5400)$("next").textContent="Full time";
+else if(sec>=5400)$("next").textContent=run?"Full time — tap End match":"Full time · "+score("w")+" - "+score("b");
 else $("next").textContent=sec?"Paused":"Press Start when the match kicks off";
 }
 $("go").onclick=function(){
+if(!run&&sec>=5400)return;
 if(run){base+=now()-t0;run=false;clearInterval(tm);unlock();$("go").textContent="Resume";save()}
 else{try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}ac&&ac.resume()}catch(e){}
 t0=now();run=true;tm=setInterval(tick,250);lock();$("go").textContent="Pause";save();if(window.rput)rput("clock",{base:base,t0:{".sv":"timestamp"},run:true})}
 upd()};
 $("rs").onclick=function(){$("cf").style.display="flex"};
 $("cno").onclick=function(){$("cf").style.display="none"};
-$("cyes").onclick=function(){$("cf").style.display="none";run=false;clearInterval(tm);unlock();sec=0;base=0;per=0;lastP=0;warned=-1;EV=[];sev();CONF=0;window._due=0;if(window.rput)rput('conf',0);if(window.dueChk)dueChk();$("go").textContent="Start";save();draw();upd()};
+$("cyes").onclick=function(){$("cf").style.display="none";window._endNo=0;window._endW=0;run=false;clearInterval(tm);unlock();sec=0;base=0;per=0;lastP=0;warned=-1;EV=[];sev();CONF=0;window._due=0;if(window.rput)rput('conf',0);if(window.dueChk)dueChk();$("go").textContent="Start";save();draw();upd()};
 $("tw").onclick=function(){team="w";save();draw()};
 $("tb").onclick=function(){team="b";save();draw()};
 $("strip").onclick=function(e){var b=e.target.closest("button");if(b){per=+b.dataset.i;draw()}};
 try{var S=JSON.parse(localStorage.getItem(LK)||'null');if(S){team=S.team||"w";base=S.base||0;
 if(S.run){t0=S.t0;run=true;sec=Math.floor((base+now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
-else{sec=Math.floor(base/1000);if(sec)$("go").textContent="Resume"}
+else{sec=Math.floor(base/1000);if(sec)$("go").textContent=sec>=5400?"Match ended":"Resume"}
 lastP=per=Math.min(CONF,Math.min(8,Math.floor(sec/600)));window._due=Math.min(8,Math.floor(sec/600));warned=(sec%600>=540)?lastP:-1}}catch(e){}
 (function(){var g=$("go");function f(){g.dataset.s=g.textContent}new MutationObserver(f).observe(g,{childList:true});f()})();
 $("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;var t=b.dataset.t;if(b.classList.contains("on")&&t)t="";
@@ -507,7 +513,7 @@ EV=Array.isArray(o.ev)?o.ev:(o.ev?Object.values(o.ev):[]);try{localStorage.setIt
 clearInterval(tm);base=c.base||0;t0=c.t0||0;run=!!c.run;
 try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:run,team:team}))}catch(e){}
 if(run){sec=Math.floor((base+now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
-else{unlock();sec=Math.floor(base/1000);$("go").textContent=sec?"Resume":"Start"}
+else{unlock();sec=Math.floor(base/1000);$("go").textContent=sec>=5400?"Match ended":sec?"Resume":"Start"}
 CONF=o.conf||0;window._due=Math.min(8,Math.floor(sec/600));var np=Math.min(CONF,window._due);if(np!==lastP){lastP=per=np}warned=(sec%600>=540)?np:-1;draw();upd()}
 var bestRTT=1e9;function syncT(n){n=n||4;var a=Date.now();fetch("https://match-rotation-default-rtdb.firebaseio.com/m/ts.json",{method:"PUT",body:'{".sv":"timestamp"}'}).then(function(r){return r.json()}).then(function(t){var b=Date.now(),rt=b-a;if(typeof t==="number"&&rt<3000&&rt<=bestRTT*1.5){if(rt<bestRTT)bestRTT=rt;OFF=t-(a+b)/2;if(run){sec=Math.floor((base+now()-t0)/1000);upd()}}
 var v=$("ver");if(v)v.textContent="v"+VER+" · clock "+(OFF/1000>=0?"+":"")+(OFF/1000).toFixed(1)+"s · ±"+(bestRTT/2000).toFixed(2)+"s";if(n>1)setTimeout(function(){syncT(n-1)},300)}).catch(function(){})}
@@ -568,6 +574,11 @@ $("sot").textContent="Substitution — minute "+(k*10);var h="";["w","b"].forEac
 $("sol").innerHTML=h||'<div class="sos">No changes</div>';el.style.display="flex"}
 $("soc").onclick=function(){var k=+$("so").dataset.k;if(!k)return;CONF=k;rput("conf",k);save();$("so").style.display="none";lastP=per=Math.min(CONF,Math.min(8,Math.floor(sec/600)));draw();dueChk()};
 setInterval(dueChk,1000);
+function endChk(){var el=$("eo"),show=run&&sec>=5400&&!window._endNo;if(show&&el.style.display!=="flex"){$("eosc").textContent=score("w")+" - "+score("b");el.style.display="flex";if(!window._endW){window._endW=1;try{ac&&whistle(ac,ac.currentTime+0.02,[[0,0.5],[0.7,0.5],[1.4,1.5]])}catch(e){}try{navigator.vibrate&&navigator.vibrate([500,200,500,200,900])}catch(e){}}}else if(!show&&el.style.display==="flex")el.style.display="none";
+var g=$("go");if(g)g.classList.toggle("ended",!run&&sec>=5400)}
+$("eoc").onclick=function(){run=false;clearInterval(tm);unlock();base=5400000;sec=5400;$("go").textContent="Match ended";$("eo").style.display="none";save();upd();endChk()};
+$("eok").onclick=function(){window._endNo=1;$("eo").style.display="none"};
+setInterval(endChk,1000);
 var FORMS5={
 "2-2":{pos:["LS","RS","LD","RD"],xy:{LS:[33,22],RS:[67,22],LD:[30,62],RD:[70,62]}},
 "1-2-1":{pos:["ST","LM","RM","DF"],xy:{ST:[50,14],LM:[20,42],RM:[80,42],DF:[50,66]}},
