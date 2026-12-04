@@ -275,6 +275,7 @@ body.homeon>*:not(#home){display:none!important}
 [hidden]{display:none!important}
 .fm.chips button{padding:8px 14px;font-size:15px}
 .brand{display:flex;align-items:center;gap:12px}.brand img{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 18px rgba(212,175,55,.25)}.mhd a{display:flex;align-items:center;gap:6px}.mlogo{width:24px;height:24px;border-radius:6px}
+.gkt{display:flex;gap:6px;margin-bottom:12px}.gkt button{flex:1;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:12px;padding:10px 6px}.gkt button.on{background:rgba(212,175,55,.18);border-color:rgba(212,175,55,.6);color:#f1d27a}
 </style>
 </head>
 <body>
@@ -299,9 +300,9 @@ body.homeon>*:not(#home){display:none!important}
 <div id="home"><div id="hv"><div class="hh"><div class="brand"><img src="logo.png" alt="KoraLog"><div><div class="hk">KoraLog</div><h1>Matches</h1></div></div><button id="hnew" class="hb">+ Create match</button></div><div id="hl"></div></div>
 <div id="cv" hidden><div class="chh"><button id="cback" class="bk">‹ Matches</button><h1>Create match</h1></div>
 <div class="card"><label class="lb">Match name<input id="cname" placeholder="Friday 7-a-side"></label><label class="lb">Created by<input id="cby" placeholder="Your name"></label></div>
-<div class="card"><div class="lbt">Formation</div><div class="chips fm" id="cf1"></div></div>
+<div class="card"><div class="lbt">Match type</div><div class="chips fm" id="csz"></div><div class="lbt" style="margin-top:12px">Formation</div><div class="chips fm" id="cf1"></div></div>
 <div class="ctbar"><div class="seg2 big" id="ctm"><button data-t="w" class="on">White</button><button data-t="b">Black</button></div></div>
-<div class="card"><label class="lb">Goalkeeper<input id="cgk" placeholder="Goalkeeper name"></label>
+<div class="card"><div class="gkt" id="gkt"><button data-g="0" class="on">Fixed goalkeeper</button><button data-g="1">Goalkeeper rotates</button></div><label class="lb" id="cgkl">Goalkeeper<input id="cgk" placeholder="Goalkeeper name"></label>
 <div class="lbt">Players <span id="ccount" class="cc"></span></div><div class="hint2">Pick 2–3 positions each. The first one you tap is the main position.</div>
 <div id="cpl"></div><button id="cadd" class="hb2 wide">+ Add player</button></div>
 <div id="cpv"></div><div class="cdock"><div id="cerr" class="cerr"></div><button id="cgen" class="hb wide">Build rotation</button><button id="csave" class="hb wide" hidden>Create match</button></div>
@@ -316,7 +317,7 @@ var LEG=MID==="boudy";
 if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"/setup.json",false);_x.send();SETUP=JSON.parse(_x.responseText)}catch(e){}if(!SETUP)MID=null}
 if(LEG)SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="26",OFF=0;function now(){return Date.now()+OFF}
+var VER="28",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -386,10 +387,10 @@ var h="";cs.forEach(function(c){h+=rowH(c,1)});
 if(!cs.length)h='<div style="color:var(--mute)">No changes, everyone stays.</div>';
 $("chg").innerHTML=h;
 var f="",on=[];
-POS.concat(["GK"]).forEach(function(p){
-var nm=p==="GK"?(d.gk==="GK"?"Goalkeeper":d.gk):d[p][per];
+var RGK=POS.indexOf("GK")>=0;(RGK?POS:POS.concat(["GK"])).forEach(function(p){
+var nm=(p==="GK"&&!RGK)?(d.gk==="GK"?"Goalkeeper":d.gk):d[p][per];
 var ch=cs.some(function(c){return c[2]===p});
-if(p!=="GK")on.push(nm);
+if(p!=="GK"||RGK)on.push(nm);
 f+='<div class="p" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+'"></div><span class="nm'+(ch?" c":"")+(window.inBin&&inBin(team,p==="GK"?"__gk":nm)?" off":"")+'">'+nm+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+p+'</div></div>'});
 $("pl").innerHTML=f;
 $("bn").innerHTML="<b>Bench:</b> "+d.all.filter(function(x){return on.indexOf(x)<0}).join(", ");
@@ -454,7 +455,7 @@ $("shT").textContent=SH.step?"Assist for "+SH.p:T+" — minute "+curMin();
 var k=Math.min(8,Math.floor(sec/600)),on=onField(SH.k,k),d=D[SH.k],h="";
 if(SH.step){h='<button class="no" data-n="">No assist</button>';on.forEach(function(x){if(x.n!==SH.p)h+='<button data-n="'+esc(x.n)+'">'+esc(x.n)+'<small>'+x.p+'</small></button>'})}
 else{h='<h3>On the pitch</h3>';on.forEach(function(x){h+='<button data-n="'+esc(x.n)+'">'+esc(x.n)+'<small>'+x.p+'</small></button>'});
-if(SH.t!=="g"){h+='<button data-n="__gk">'+esc(d.gk==="GK"?"Goalkeeper":d.gk)+'<small>GK</small></button><h3>Bench</h3>';d.all.filter(function(n){return!on.some(function(x){return x.n===n})}).forEach(function(n){h+='<button data-n="'+esc(n)+'">'+esc(n)+'<small>Bench</small></button>'})}}
+if(SH.t!=="g"){if(POS.indexOf("GK")<0)h+='<button data-n="__gk">'+esc(d.gk==="GK"?"Goalkeeper":d.gk)+'<small>GK</small></button>';h+='<h3>Bench</h3>';d.all.filter(function(n){return!on.some(function(x){return x.n===n})}).forEach(function(n){h+='<button data-n="'+esc(n)+'">'+esc(n)+'<small>Bench</small></button>'})}}
 $("shL").innerHTML=h}
 function nm(k,n){return n==="__gk"?(D[k].gk==="GK"?"Goalkeeper":D[k].gk):n}
 $("shL").onclick=function(e){var b=e.target.closest("button");if(!b)return;var n=b.dataset.n;
@@ -550,32 +551,43 @@ $("sot").textContent="Substitution — minute "+(k*10);var h="";["w","b"].forEac
 $("sol").innerHTML=h||'<div class="sos">No changes</div>';el.style.display="flex"}
 $("soc").onclick=function(){var k=+$("so").dataset.k;if(!k)return;CONF=k;rput("conf",k);save();$("so").style.display="none";lastP=per=Math.min(CONF,Math.min(8,Math.floor(sec/600)));draw();dueChk()};
 setInterval(dueChk,1000);
+var FORMS5={
+"2-2":{pos:["LS","RS","LD","RD"],xy:{LS:[33,22],RS:[67,22],LD:[30,62],RD:[70,62]}},
+"1-2-1":{pos:["ST","LM","RM","DF"],xy:{ST:[50,14],LM:[20,42],RM:[80,42],DF:[50,66]}},
+"2-1-1":{pos:["ST","CM","LD","RD"],xy:{ST:[50,14],CM:[50,40],LD:[28,64],RD:[72,64]}}};
+var FORMS7={
+"2-3-1":{pos:["ST","LM","CM","RM","LB","RB"],xy:{ST:[50,12],LM:[16,38],CM:[50,42],RM:[84,38],LB:[30,66],RB:[70,66]}},
+"3-2-1":{pos:["ST","LCM","RCM","LCB","CB","RCB"],xy:{ST:[50,12],LCM:[32,38],RCM:[68,38],LCB:[20,66],CB:[50,70],RCB:[80,66]}},
+"3-1-2":{pos:["LS","RS","CM","LCB","CB","RCB"],xy:{LS:[33,14],RS:[67,14],CM:[50,40],LCB:[20,66],CB:[50,70],RCB:[80,66]}},
+"2-2-2":{pos:["LS","RS","LCM","RCM","LB","RB"],xy:{LS:[33,14],RS:[67,14],LCM:[30,40],RCM:[70,40],LB:[28,66],RB:[72,66]}}};
 var FORMS={
 "4-3-3":{pos:["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"],xy:{LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63]}},
 "4-4-2":{pos:["LS","RS","LM","LCM","RCM","RM","LB","LCB","RCB","RB"],xy:{LS:[35,12],RS:[65,12],LM:[12,36],LCM:[38,42],RCM:[62,42],RM:[88,36],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63]}},
 "3-5-2":{pos:["LS","RS","LM","LCM","CM","RCM","RM","LCB","CB","RCB"],xy:{LS:[35,12],RS:[65,12],LM:[10,34],LCM:[30,44],CM:[50,38],RCM:[70,44],RM:[90,34],LCB:[25,67],CB:[50,70],RCB:[75,67]}},
 "4-2-3-1":{pos:["ST","LAM","CAM","RAM","LDM","RDM","LB","LCB","RCB","RB"],xy:{ST:[50,9],LAM:[16,26],CAM:[50,29],RAM:[84,26],LDM:[34,47],RDM:[66,47],LB:[12,64],LCB:[37,68],RCB:[63,68],RB:[88,64]}},
 "3-4-3":{pos:["LW","ST","RW","LM","LCM","RCM","RM","LCB","CB","RCB"],xy:{LW:[16,15],ST:[50,10],RW:[84,15],LM:[10,40],LCM:[37,45],RCM:[63,45],RM:[90,40],LCB:[25,67],CB:[50,70],RCB:[75,67]}}};
+var FORMS11=FORMS;var SIZES={"5":FORMS5,"7":FORMS7,"11":FORMS11};FORMS=Object.assign({},FORMS5,FORMS7,FORMS11);
 function esc2(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 /* ---------- rotation generator ---------- */
 function assignDP(players,POSL,costFn){var n=players.length,M=1<<n,INF=1e9,dp=new Float64Array(M).fill(INF),ch=new Int8Array(M).fill(-1);dp[0]=0;
 for(var m=0;m<M;m++){if(dp[m]>=INF)continue;var i=0,t=m;while(t){i+=t&1;t>>=1}if(i>=n)continue;var pl=players[i];
 for(var j=0;j<n;j++){if(m&(1<<j))continue;var c=costFn(pl,POSL[j]);if(c>=INF)continue;var nm=m|(1<<j),v=dp[m]+c;if(v<dp[nm]){dp[nm]=v;ch[nm]=j}}}
 if(dp[M-1]>=INF)return null;var res={},m2=M-1;for(var k=n-1;k>=0;k--){var j2=ch[m2];res[POSL[j2]]=players[k];m2^=1<<j2}return{a:res,c:dp[M-1]}}
-function genTeam(players,POSL,trials){var N=players.length,B=N-10;if(N<10)return{err:"Need at least 10 players"};
+function genTeam(players,POSL,trials){var S=POSL.length,N=players.length,B=N-S;if(N<S)return{err:"Need at least "+S+" players"};
 var P={};players.forEach(function(p){P[p.n]=p.p});var names=players.map(function(p){return p.n});
 function rank(n,pos){var i=P[n].indexOf(pos);return i<0?1e9:i}
 var cover=POSL.filter(function(q){return !names.some(function(n){return P[n].indexOf(q)>=0})});if(cover.length)return{err:"Nobody can play "+cover.join(", ")};
 var best=null,cap=B?Math.ceil(9*B/N):0;
-for(var tr=0;tr<trials;tr++){var bench=names.slice(N-B),on=names.slice(0,N-B),cnt={},pp={};names.forEach(function(n){cnt[n]=0});bench.forEach(function(n){cnt[n]=1});
+for(var tr=0;tr<trials||(!best&&tr<400);tr++){var bench=names.slice(N-B),on=names.slice(0,N-B),cnt={},pp={};names.forEach(function(n){cnt[n]=0});bench.forEach(function(n){cnt[n]=1});
 var r0=assignDP(on,POSL,function(n,q){return rank(n,q)});if(!r0)continue;var hist=[r0.a],cost=r0.c,ok=true,newIn=[];
 function addpp(a){for(var q in a){var k=a[q]+"|"+q;pp[k]=(pp[k]||0)+1}}addpp(r0.a);
 for(var k=1;k<9&&ok;k++){var prev=hist[k-1],onNow=POSL.map(function(q){return prev[q]}),prevPos={};POSL.forEach(function(q){prevPos[prev[q]]=q});
-var got=null;for(var at=0;at<25&&!got;at++){var cand=onNow.filter(function(n){return newIn.indexOf(n)<0&&cnt[n]<cap}).map(function(n){return{n:n,s:-cnt[n]*10+Math.random()*(at?8:3)}}).sort(function(a,b){return b.s-a.s});
-if(cand.length<B)break;var outs=cand.slice(0,B).map(function(x){return x.n});if(at>5){outs=cand.sort(function(){return Math.random()-.5}).slice(0,B).map(function(x){return x.n})}
-var nxt=onNow.filter(function(n){return outs.indexOf(n)<0}).concat(bench);
+var got=null;function combos(arr,k){var res=[];(function go(st,acc){if(acc.length===k){res.push(acc.slice());return}for(var x=st;x<arr.length;x++){acc.push(arr[x]);go(x+1,acc);acc.pop()}})(0,[]);return res}
+for(var lv=0;lv<4&&!got;lv++){var cand=onNow.filter(function(n){return (lv>=1||newIn.indexOf(n)<0)&&cnt[n]<(lv>=3?99:cap+(lv>=2?2:0))});if(cand.length<B)continue;
+var cs=combos(cand,B).map(function(c){return{c:c,s:c.reduce(function(a,n){return a+cnt[n]*10},0)+Math.random()*6}}).sort(function(a,b){return a.s-b.s}).slice(0,300);
+for(var ci=0;ci<cs.length&&!got;ci++){var outs=cs[ci].c,nxt=onNow.filter(function(n){return outs.indexOf(n)<0}).concat(bench);
 var r=assignDP(nxt,POSL,function(n,q){var c=rank(n,q);if(c>=1e9)return c;return c*1+(pp[n+"|"+q]||0)*0.25+(prevPos[n]&&prevPos[n]!==q?0.6:0)});
-if(r)got={r:r,outs:outs}}
+if(r)got={r:r,outs:outs}}}
 if(!got){ok=false;break}
 got.outs.forEach(function(n){cnt[n]++});newIn=bench;bench=got.outs;hist.push(got.r.a);addpp(got.r.a);cost+=got.r.c}
 if(!ok)continue;var mins=names.map(function(n){return 9-cnt[n]}),spread=Math.max.apply(null,mins)-Math.min.apply(null,mins),zero=B?names.filter(function(n){return cnt[n]===0}).length:0;
@@ -583,39 +595,44 @@ cost+=spread*8+zero*30;if(!best||cost<best.cost)best={cost:cost,hist:hist}}
 if(!best)return{err:"Could not build a rotation — add more positions to some players"};
 var plan={all:names};POSL.forEach(function(q){plan[q]=best.hist.map(function(h){return h[q]})});return{plan:plan}}
 /* ---------- home / create UI ---------- */
-var CR={f:"4-3-3",t:"w",teams:{w:{gk:"",pl:[]},b:{gk:"",pl:[]}}};
+var CR={rg:false,sz:"11",f:"4-3-3",t:"w",teams:{w:{gk:"",pl:[]},b:{gk:"",pl:[]}}};
 function blank(n){var a=[];for(var i=0;i<n;i++)a.push({n:"",p:[]});return a}
 CR.teams.w.pl=blank(12);CR.teams.b.pl=blank(12);
 function homeList(){$("hl").innerHTML='<div class="hm">Loading…</div>';
 fetch(FB+"/matches.json?shallow=false").then(function(r){return r.json()}).then(function(all){var h='<a class="mc" href="#m=boudy"><div><b>Match 1</b><small>Created by Boudy · original</small></div><span>›</span></a>';
 Object.keys(all||{}).sort(function(a,b){return((all[b].setup||{}).at||0)-((all[a].setup||{}).at||0)}).forEach(function(id){var m=all[id],st=m.setup;if(!st)return;var ev=Array.isArray(m.ev)?m.ev:(m.ev?Object.values(m.ev):[]);
 var sw=ev.filter(function(e){return e&&e.t==="g"&&e.k==="w"}).length,sk=ev.filter(function(e){return e&&e.t==="g"&&e.k==="b"}).length;
-h+='<a class="mc" href="#m='+esc2(id)+'"><div><b>'+esc2(st.name)+'</b><small>Created by '+esc2(st.by)+' · '+esc2(st.f)+' · '+new Date(st.at).toLocaleDateString()+'</small></div><span class="ms">'+sw+' - '+sk+'</span></a>'});
+h+='<a class="mc" href="#m='+esc2(id)+'"><div><b>'+esc2(st.name)+'</b><small>Created by '+esc2(st.by)+' · '+esc2((st.size||"11")+"-a-side "+st.f)+' · '+new Date(st.at).toLocaleDateString()+'</small></div><span class="ms">'+sw+' - '+sk+'</span></a>'});
 $("hl").innerHTML=h}).catch(function(){$("hl").innerHTML='<div class="hm">Could not load matches</div>'})}
-function crRender(){var f=FORMS[CR.f],t=CR.teams[CR.t];
-$("cf1").innerHTML=Object.keys(FORMS).map(function(k){return'<button data-f="'+k+'" class="'+(k===CR.f?"on":"")+'">'+k+'</button>'}).join("");
+function curPos(){var p=FORMS[CR.f].pos.slice();if(CR.rg)p.push("GK");return p}
+function crRender(){var f={pos:curPos()},t=CR.teams[CR.t];[].forEach.call($("gkt").children,function(b){b.classList.toggle("on",(b.dataset.g==="1")===CR.rg)});$("cgkl").hidden=CR.rg;
+$("csz").innerHTML=["5","7","11"].map(function(z){return'<button data-z="'+z+'" class="'+(z===CR.sz?"on":"")+'">'+({"5":"5-a-side","7":"7-a-side","11":"11-a-side"})[z]+'</button>'}).join("");
+$("cf1").innerHTML=Object.keys(SIZES[CR.sz]).map(function(k){return'<button data-f="'+k+'" class="'+(k===CR.f?"on":"")+'">'+k+'</button>'}).join("");
 [].forEach.call($("ctm").children,function(b){b.classList.toggle("on",b.dataset.t===CR.t)});
 $("cgk").value=t.gk;
 $("cpl").innerHTML=t.pl.map(function(p,i){return'<div class="pr2"><div class="prh"><span class="pnum">'+(i+1)+'</span><input data-i="'+i+'" class="pn" placeholder="Player '+(i+1)+'" value="'+esc2(p.n)+'"><button class="px" data-x="'+i+'" aria-label="Remove">✕</button></div><div class="chips">'+f.pos.map(function(q){var k=p.p.indexOf(q);return'<button data-i="'+i+'" data-q="'+q+'" class="'+(k>=0?"on":"")+'">'+(k>=0?'<i>'+(k+1)+'</i>':'')+q+'</button>'}).join("")+'</div></div>'}).join("");
-var n=t.pl.filter(function(p){return p.n.trim()}).length;$("ccount").textContent=n+" players · "+(n>10?(n-10)+" on bench each period":n===10?"no subs":"need "+(10-n)+" more")}
+cnt()}
+function cnt(){var S=curPos().length,n=CR.teams[CR.t].pl.filter(function(p){return p.n.trim()}).length;$("ccount").textContent=n+" players · "+(n>S?(n-S)+" on bench each period":n===S?"no subs":"need "+(S-n)+" more")}
 function crErr(m){$("cerr").textContent=m||""}
-function build(){var out={},f=FORMS[CR.f];for(var t in CR.teams){var tm=CR.teams[t],pl=tm.pl.filter(function(p){return p.n.trim()}).map(function(p){return{n:p.n.trim(),p:p.p.filter(function(q){return f.pos.indexOf(q)>=0})}});
-var tn2=t==="w"?"White":"Black";if(pl.length<10)return{err:tn2+": need at least 10 outfield players"};
+function build(){var out={},f={pos:curPos()};for(var t in CR.teams){var tm=CR.teams[t],pl=tm.pl.filter(function(p){return p.n.trim()}).map(function(p){return{n:p.n.trim(),p:p.p.filter(function(q){return f.pos.indexOf(q)>=0})}});
+var tn2=t==="w"?"White":"Black";var S=f.pos.length;if(pl.length<S)return{err:tn2+": need at least "+S+" outfield players"};
 var dup=pl.map(function(p){return p.n.toLowerCase()}).filter(function(n,i,a){return a.indexOf(n)!==i});if(dup.length)return{err:tn2+": duplicate name "+dup[0]};
 var bad=pl.filter(function(p){return p.p.length<2||p.p.length>3});if(bad.length)return{err:tn2+": "+bad[0].n+" needs 2 or 3 positions"};
-var g=genTeam(pl,f.pos,160);if(g.err)return{err:tn2+": "+g.err};g.plan.gk=tm.gk.trim()||"GK";g.plan.dot=t==="w"?"#fff":"#25282a";out[t]={plan:g.plan,players:pl}}
+var g=genTeam(pl,f.pos,160);if(g.err)return{err:tn2+": "+g.err};g.plan.gk=CR.rg?"":(tm.gk.trim()||"GK");g.plan.dot=t==="w"?"#fff":"#25282a";out[t]={plan:g.plan,players:pl}}
 return out}
-function preview(res){var h="";["w","b"].forEach(function(t){var p=res[t].plan,POSL=FORMS[CR.f].pos;h+='<div class="pv"><div class="sogt">'+(t==="w"?"White":"Black")+'</div><table class="at"><tr><th>Player</th><th>Min</th><th>Positions</th></tr>'+
+function preview(res){var h="";["w","b"].forEach(function(t){var p=res[t].plan,POSL=curPos();h+='<div class="pv"><div class="sogt">'+(t==="w"?"White":"Black")+'</div><table class="at"><tr><th>Player</th><th>Min</th><th>Positions</th></tr>'+
 p.all.map(function(n){var mins=0,ps={};POSL.forEach(function(q){p[q].forEach(function(x){if(x===n){mins+=10;ps[q]=(ps[q]||0)+10}})});return'<tr><td><b>'+esc2(n)+'</b></td><td>'+mins+'</td><td>'+Object.keys(ps).map(function(q){return q+" "+ps[q]+"'"}).join(" · ")+'</td></tr>'}).join("")+'</table></div>'});
 $("cpv").innerHTML=h}
 var LAST=null;
 function initHome(){document.body.classList.add("homeon");homeList();crRender();
 $("hnew").onclick=function(){$("hv").hidden=true;$("cv").hidden=false;window.scrollTo(0,0)};
 $("cback").onclick=function(){$("cv").hidden=true;$("hv").hidden=false};
+$("gkt").onclick=function(e){var b=e.target.closest("button");if(!b)return;CR.rg=b.dataset.g==="1";["w","b"].forEach(function(t){CR.teams[t].pl.forEach(function(p){p.p=p.p.filter(function(q){return q!=="GK"})})});LAST=null;$("cpv").innerHTML="";$("csave").hidden=true;crRender()};
+$("csz").onclick=function(e){var b=e.target.closest("button");if(!b)return;CR.sz=b.dataset.z;CR.f=Object.keys(SIZES[CR.sz])[0];var d={"5":6,"7":9,"11":12}[CR.sz];["w","b"].forEach(function(t){var pl=CR.teams[t].pl;pl.forEach(function(p){p.p=[]});var named=pl.filter(function(p){return p.n.trim()});while(named.length<d)named.push({n:"",p:[]});CR.teams[t].pl=named});LAST=null;$("cpv").innerHTML="";$("csave").hidden=true;crRender()};
 $("cf1").onclick=function(e){var b=e.target.closest("button");if(!b)return;CR.f=b.dataset.f;["w","b"].forEach(function(t){CR.teams[t].pl.forEach(function(p){p.p=p.p.filter(function(q){return FORMS[CR.f].pos.indexOf(q)>=0})})});LAST=null;$("cpv").innerHTML="";crRender()};
 $("ctm").onclick=function(e){var b=e.target.closest("button");if(b){CR.t=b.dataset.t;crRender()}};
 $("cgk").oninput=function(){CR.teams[CR.t].gk=this.value};
-$("cpl").oninput=function(e){if(e.target.classList.contains("pn")){CR.teams[CR.t].pl[+e.target.dataset.i].n=e.target.value;LAST=null;var n=CR.teams[CR.t].pl.filter(function(p){return p.n.trim()}).length;$("ccount").textContent=n+" players · "+(n>10?(n-10)+" on bench each period":n===10?"no subs":"need "+(10-n)+" more")}};
+$("cpl").oninput=function(e){if(e.target.classList.contains("pn")){CR.teams[CR.t].pl[+e.target.dataset.i].n=e.target.value;LAST=null;cnt()}};
 $("cpl").onclick=function(e){var b=e.target.closest("button");if(!b)return;var pl=CR.teams[CR.t].pl;
 if(b.dataset.x!=null){pl.splice(+b.dataset.x,1);LAST=null;crRender();return}
 var p=pl[+b.dataset.i],q=b.dataset.q,k=p.p.indexOf(q);if(k>=0)p.p.splice(k,1);else{if(p.p.length>=3){crErr("Max 3 positions per player");return}p.p.push(q)}crErr("");LAST=null;crRender()};
@@ -623,7 +640,7 @@ $("cadd").onclick=function(){CR.teams[CR.t].pl.push({n:"",p:[]});crRender()};
 $("cgen").onclick=function(){crErr("");if(!$("cname").value.trim())return crErr("Enter a match name");if(!$("cby").value.trim())return crErr("Enter your name");
 $("cgen").textContent="Building…";setTimeout(function(){var r=build();$("cgen").textContent="Build rotation";if(r.err){crErr(r.err);return}LAST=r;preview(r);$("csave").hidden=false;$("cpv").scrollIntoView({behavior:"smooth"})},30)};
 $("csave").onclick=function(){if(!LAST)return;var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),f=FORMS[CR.f];
-var setup={name:$("cname").value.trim(),by:$("cby").value.trim(),at:Date.now(),f:CR.f,pos:f.pos,xy:Object.assign({GK:[50,88]},f.xy),plan:{w:LAST.w.plan,b:LAST.b.plan},players:{w:LAST.w.players,b:LAST.b.players}};
+var setup={rg:CR.rg,size:CR.sz,name:$("cname").value.trim(),by:$("cby").value.trim(),at:Date.now(),f:CR.f,pos:curPos(),xy:Object.assign({GK:[50,88]},f.xy),plan:{w:LAST.w.plan,b:LAST.b.plan},players:{w:LAST.w.players,b:LAST.b.players}};
 this.textContent="Saving…";fetch(FB+"/matches/"+id+".json",{method:"PUT",body:JSON.stringify({setup:setup,plan:setup.plan})}).then(function(r){if(!r.ok)throw 0;location.hash="m="+id;location.reload()}).catch(function(){crErr("Could not save — check internet");$("csave").textContent="Create match"})}}
 window.addEventListener("hashchange",function(){location.reload()});
 
