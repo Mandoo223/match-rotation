@@ -180,6 +180,12 @@ body{background:radial-gradient(700px 400px at 50% -150px,rgba(212,175,55,.25),t
 .pitch i{border-color:rgba(212,175,55,.4)!important}
 .nb{background:#1a2420!important;color:#f1d27a!important;border-color:rgba(212,175,55,.3)!important}
 .ev button{background:#1a2420!important;color:#e8efe9!important}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px}
+.topbar .live{margin:0}.topbar .nb{margin:0;padding:6px 12px}
+.ev.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:496px;margin:0;padding:8px;background:rgba(20,27,24,.92);border:1px solid rgba(212,175,55,.3);border-radius:18px;z-index:9;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+body{padding-bottom:90px}
+.sc.empty{display:none}
 </style>
 </head>
 <body>
@@ -203,7 +209,7 @@ body{background:radial-gradient(700px 400px at 50% -150px,rgba(212,175,55,.25),t
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
-var VER="14",OFF=0;function now(){return Date.now()+OFF}
+var VER="15",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D={
@@ -395,6 +401,13 @@ if(!swReg){hint("Not supported in this browser");return}
 Notification.requestPermission().then(function(p){if(p!=="granted"){hint("Notifications are blocked in browser settings");return}
 return swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VPUB)}).then(function(s){saveSub(s);nbSet("Notifications on",1);hint("")})}).catch(function(e){hint("Could not enable: "+e.message)})};
 rput("plan",{w:D.w,b:D.b});
+
+(function(){var sc=document.querySelector(".sc"),tb=document.createElement("div");tb.className="topbar";
+tb.appendChild($("live"));tb.appendChild($("nb"));document.body.insertBefore(tb,document.body.firstChild);
+var ev=document.querySelector(".ev");ev.classList.add("dock");document.body.appendChild(ev);
+$("ver").style.display="none";
+var teams=$("teams");var pitch=$("pitch");pitch.parentNode.insertBefore(teams,pitch);
+sc.appendChild($("redw"));if(!$("redw").innerHTML)sc.classList.add("empty");})();
 draw();upd();
 </script>
 </body>
