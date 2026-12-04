@@ -315,7 +315,7 @@ var LEG=MID==="boudy";
 if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"/setup.json",false);_x.send();SETUP=JSON.parse(_x.responseText)}catch(e){}if(!SETUP)MID=null}
 if(LEG)SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="23",OFF=0;function now(){return Date.now()+OFF}
+var VER="24",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -332,12 +332,12 @@ RCB:["Yamen", "Yamen", "Yamen", "Yamen", "Yamen", "Yamen", "Adam", "Adam", "Adam
 RB:["Oti", "Oti", "Oti", "Oti", "Oti", "Abdo", "Abdo", "Abdo", "Abdo"],
 all:["Oti", "Yamen", "Bature", "Ibrahim", "Aly", "Mo", "Saeed", "Abdo", "Farouk", "Adam", "Iannis", "Amr"]},
 b:{gk:"GK",dot:"#25282a",
-LW:["Abdelrahman", "Abdelrahman", "Abdelrahman", "Abdelrahman", "Abdelrahman", "Mohamed-S", "Mohamed-S", "Mohamed-S", "Nasr"],
-ST:["Marwan", "Adham", "Adham", "Marwan", "Marwan", "Abdelrahman", "Abdelrahman", "Abdelrahman", "Adham"],
+LW:["Abdelrahman", "Abdelrahman", "Abdelrahman", "Nasr", "Nasr", "Mohamed-S", "Mohamed-S", "Mohamed-S", "Nasr"],
+ST:["Marwan", "Adham", "Adham", "Abdelrahman", "Abdelrahman", "Abdelrahman", "Abdelrahman", "Abdelrahman", "Adham"],
 RW:["Aly", "Aly", "Ahmed", "Ahmed", "Adham", "Adham", "Adham", "Adham", "Mohamed"],
 LCM:["Ahmed", "Mohamed-S", "Mohamed-S", "Mohamed-S", "Mohamed-S", "Ahmed", "Ahmed", "Ahmed", "Ahmed"],
 CM:["Mohamed", "Mohamed", "Mohamed", "Aly", "Aly", "Aly", "Mohamed", "Omar", "Omar"],
-RCM:["Nasr", "Nasr", "Marwan", "Nasr", "Nasr", "Nasr", "Nasr", "Marwan", "Marwan"],
+RCM:["Nasr", "Nasr", "Marwan", "Marwan", "Marwan", "Nasr", "Nasr", "Marwan", "Marwan"],
 LB:["Elholandy", "Elholandy", "Elholandy", "Elholandy", "Elholandy", "Doula", "Doula", "Doula", "Doula"],
 LCB:["Omar", "Omar", "Omar", "Omar", "Omar", "Omar", "Elholandy", "Elholandy", "Elholandy"],
 RCB:["Doula", "Doula", "Doula", "Doula", "Mohamed", "Mohamed", "Marwan", "Aly", "Aly"],
