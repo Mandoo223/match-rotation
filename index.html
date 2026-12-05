@@ -398,6 +398,23 @@ body.running .time{animation:tglow 2s infinite}
 .hb::after,.go::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 3.5s ease-in-out infinite;pointer-events:none}
 @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- home v3 ---- */
+.hsub{font-size:12px;color:var(--mute);font-weight:600;margin-top:2px}
+.hsec{display:flex;justify-content:flex-start;text-align:left;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:18px 4px 10px}
+.hsec.live{color:#f87171}
+.hsec i,.mst.live i{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;animation:lvp 1.4s infinite}
+@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}70%{box-shadow:0 0 0 8px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.mc2{position:relative}
+.mst{grid-column:1/-1;justify-self:start;display:inline-flex!important;align-items:center;gap:6px;font-size:11px!important;line-height:1.2;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:4px 10px;margin-top:-2px}
+.mst.live{color:#fecaca;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45)}
+.mst.pause{color:#f1d27a;background:rgba(241,210,122,.1);border:1px solid rgba(241,210,122,.3)}
+.mst.ft{color:var(--mute);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.mc2:has(.mst.live){border-color:rgba(239,68,68,.45)!important;box-shadow:0 0 0 1px rgba(239,68,68,.15),0 10px 30px rgba(239,68,68,.12)!important}
+#hv .hh{padding:14px;border-radius:22px;background:radial-gradient(120% 120% at 0% 0%,rgba(241,210,122,.14),transparent 60%),linear-gradient(180deg,#151d19,#101613);border:1px solid rgba(241,210,122,.18);margin-bottom:6px}
+#hv .hb{font-size:14px!important;padding:11px 14px!important;white-space:nowrap;border-radius:14px!important}
+#hv .hh{flex-wrap:nowrap!important}
+#hv .brand img{box-shadow:0 0 30px rgba(241,210,122,.3)}
 </style>
 </head>
 <body>
@@ -421,7 +438,7 @@ body.running .time{animation:tglow 2s infinite}
 <div class="card tp" id="pc" hidden><div class="lh"><h2>Match log</h2><div style="display:flex;gap:8px"><button id="shr" class="shr">Share card</button><button id="cp">Copy</button></div></div><div id="log"></div></div>
 <div class="sh" id="xs"><div class="shb"><div class="shh"><b id="xsT"></b><button id="xsX">✕</button></div><div class="seg2" id="xsTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="xsB"></div><div class="cerr" id="xsE"></div></div></div>
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
-<div id="home"><div id="hv"><div class="hh"><div class="brand"><img src="logo.png" alt="KoraLog"><div><div class="hk">KoraLog</div><h1>Matches</h1></div></div><button id="hnew" class="hb">+ Create match</button></div><div id="hl"></div></div>
+<div id="home"><div id="hv"><div class="hh"><div class="brand"><img src="logo.png" alt="KoraLog"><div><div class="hk">KoraLog</div><h1>Matches</h1><div class="hsub" id="hsub"></div></div></div><button id="hnew" class="hb">+ Create match</button></div><div id="hl"></div></div>
 <div id="cv" hidden><div class="chh"><button id="cback" class="bk">‹ Matches</button><h1>Create match</h1></div>
 <div class="stp"><span>1</span>Match</div><div class="card"><label class="lb">Match name<input id="cname" placeholder="Friday 7-a-side"></label><label class="lb">Created by<input id="cby" placeholder="Your name"></label></div>
 <div class="card"><div class="lbt">Match type</div><div class="chips fm" id="csz"></div><div class="f5h"><div class="lbt" style="margin-top:12px">Formation</div><div class="chips fm" id="cf1"></div></div><div class="f5s hint2" style="margin-top:12px">5-a-side: just write the names. Usually 6 per team (goalkeeper + 5), fewer is fine. One change every 5 minutes, 60 minutes, no half-time.</div></div>
@@ -463,7 +480,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="80",OFF=0;function now(){return Date.now()+OFF}
+var VER="81",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -496,7 +513,7 @@ var D=D0;if(LEG&&SETUP&&SETUP.lplan)D=SETUP.lplan;if(SETUP&&!LEG){POS=SETUP.pos;
 var FIVE=!!(SETUP&&SETUP.five);if(FIVE){document.body.classList.add("five");[].forEach.call(document.querySelectorAll(".htm"),function(e){e.textContent="30:00"});[].forEach.call(document.querySelectorAll(".ftm"),function(e){e.textContent="60:00"})}function L5(q){return FIVE&&q!=="GK"?"":q}function PL5(q){return FIVE&&q!=="GK"?"On pitch":q}
 var CONF=0;try{CONF=(JSON.parse(localStorage.getItem(LK)||'{}').conf)||0}catch(e){}
 var team="w",per=0,sec=0,run=false,tm=null,base=0,t0=0,ac=null,wl=null,lastP=0,warned=-1;
-function save(){try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:run,team:team,conf:CONF}))}catch(e){}if(window.rput)rput('clock',{base:base,t0:t0,run:run})}
+function save(){try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:run,team:team,conf:CONF}))}catch(e){}if(window.rput)rput('clock',{base:base,t0:t0,run:run});if(MID&&!LEG&&navigator.onLine)try{fetch(FB+"/list/"+MID+".json",{method:"PATCH",body:JSON.stringify({run:!!run,t0:t0||0,base:base||0,mt:MT})}).catch(function(){})}catch(e){}}
 function mkac(){try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}ac&&ac.resume()}catch(e){}}
 document.addEventListener('pointerdown',mkac);
 function soft(){try{if(!ac)return;var t=ac.currentTime,g=ac.createGain(),v=ac.createOscillator();v.type='sine';v.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);v.connect(g);g.connect(ac.destination);v.start(t);v.stop(t+0.4)}catch(e){}try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
@@ -814,10 +831,13 @@ if(e.target.id==="arT"){window._showArch=!window._showArch;homeList()}},true);
 function lsum(m){var st=m.setup||{},ev=Array.isArray(m.ev)?m.ev:(m.ev?Object.values(m.ev):[]);return{name:st.name,by:st.by,size:st.size||"11",f:st.f,at:st.at||0,arch:st.arch||null,sw:ev.filter(function(e){return e&&e.t==="g"&&e.k==="w"}).length,sk:ev.filter(function(e){return e&&e.t==="g"&&e.k==="b"}).length}}
 function getList(){return fetch(FB+"/list.json").then(function(r){return r.json()}).then(function(L){if(L)return L;
 return fetch(FB+"/matches.json").then(function(r){return r.json()}).then(function(all){var o={};Object.keys(all||{}).forEach(function(id){if(all[id]&&all[id].setup)o[id]=lsum(all[id])});if(Object.keys(o).length)fetch(FB+"/list.json",{method:"PUT",body:JSON.stringify(o)}).catch(function(){});return o})})}
+if(!MID)setInterval(function(){if(!document.hidden&&!$('hv').hidden)homeList()},30000);
 function homeList(){$("hl").innerHTML='<div class="hm">Loading…</div>';
-getList().then(function(all){var h='<a class="mc" href="#m=boudy"><div><b>Match 1</b><small>Created by Boudy · original</small></div><span>›</span></a>';
-var nArch=0;Object.keys(all||{}).sort(function(a,b){return(all[b].at||0)-(all[a].at||0)}).forEach(function(id){var st=all[id];if(!st)return;if(!!st.arch!==!!window._showArch){if(st.arch)nArch++;return}
-h+='<a class="mc mc2" href="#m='+esc2(id)+'"><div class="mcl"><b>'+esc2(st.name)+'</b><div class="mtags"><span>'+esc2((st.size||"11")+"-a-side")+'</span>'+(st.f&&st.f!=="5"?'<span>'+esc2(st.f)+'</span>':'')+'<span>'+new Date(st.at).toLocaleDateString(undefined,{day:"numeric",month:"short"})+'</span></div><small>by '+esc2(st.by)+'</small></div><div class="mcr"><span class="ms"><i class="td tw"></i>'+(st.sw||0)+'<em>–</em>'+(st.sk||0)+'<i class="td tb"></i></span><button class="arb" data-a="'+esc2(id)+'" data-v="'+(st.arch?0:1)+'">'+(st.arch?"Restore":"Archive")+'</button></div></a>'});
+getList().then(function(all){var h="",legH='<a class="mc" href="#m=boudy"><div><b>Match 1</b><small>Created by Boudy · original</small></div><span>›</span></a>';
+var nArch=0,nLive=0,nAll=0,liveH="",restH="";function stOf(st){var mt=(st.mt||5400)*1000,ms=st.run?(st.base||0)+Date.now()-(st.t0||Date.now()):(st.base||0);if(ms>=mt&&(st.base||0)>0)return{k:"ft",t:"Full time"};if(st.run)return{k:"live",t:"LIVE "+Math.min(Math.floor(ms/60000),mt/60000)+"'"};if(ms>0)return{k:"pause",t:"Paused "+Math.floor(ms/60000)+"'"};return null}
+Object.keys(all||{}).sort(function(a,b){return(all[b].at||0)-(all[a].at||0)}).forEach(function(id){var st=all[id];if(!st)return;if(!!st.arch!==!!window._showArch){if(st.arch)nArch++;return}nAll++;var SS=stOf(st),hh0=h;h="";
+h+='<a class="mc mc2" href="#m='+esc2(id)+'"><div class="mcl"><b>'+esc2(st.name)+'</b><div class="mtags"><span>'+esc2((st.size||"11")+"-a-side")+'</span>'+(st.f&&st.f!=="5"?'<span>'+esc2(st.f)+'</span>':'')+'<span>'+new Date(st.at).toLocaleDateString(undefined,{day:"numeric",month:"short"})+'</span></div><small>by '+esc2(st.by)+'</small></div><div class="mcr"><span class="ms"><i class="td tw"></i>'+(st.sw||0)+'<em>–</em>'+(st.sk||0)+'<i class="td tb"></i></span><button class="arb" data-a="'+esc2(id)+'" data-v="'+(st.arch?0:1)+'">'+(st.arch?"Restore":"Archive")+'</button></div>'+(SS?'<span class="mst '+SS.k+'">'+(SS.k==="live"?'<i></i>':'')+SS.t+'</span>':'')+'</a>';if(SS&&SS.k==="live"){nLive++;liveH+=h}else restH+=h;h=hh0});
+h+=(liveH?'<div class="hsec live"><i></i>Live now</div>'+liveH:'')+'<div class="hsec">'+(liveH?"Other matches":"Recent")+'</div>'+restH+(window._showArch?'':legH);try{$("hsub").textContent=nAll?nAll+" match"+(nAll>1?"es":"")+(nLive?" · "+nLive+" live now":""):""}catch(e){}
 if(window._showArch)h='<button class="arT" id="arT">‹ Back to matches</button>'+h.replace(/<a class="mc" href="#m=boudy">[\s\S]*?<\/a>/,"");else if(nArch)h+='<button class="arT" id="arT">Archived matches ('+nArch+')</button>';
 if(h.indexOf('class="mc"')<0&&!window._showArch&&!nArch)h+='<div class="hempty"><b>No matches yet</b><span>Create your first match — it takes a minute.</span></div>';$("hl").innerHTML=h}).catch(function(){$("hl").innerHTML='<div class="hm">Could not load matches</div>'})}
 function curPos(){var p=FORMS[CR.f].pos.slice();if(CR.rg)p.push("GK");return p}
