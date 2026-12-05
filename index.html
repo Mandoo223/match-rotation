@@ -340,7 +340,7 @@ if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"
 if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};try{var _y=new XMLHttpRequest();_y.open("GET",FB+"/match/setup.json",false);_y.send();var _ls=JSON.parse(_y.responseText);if(_ls){SETUP.lplan=_ls.plan;SETUP.players=_ls.players}}catch(e){}}
 var PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.round(5400/PS),LP=NPd-1,MSUB=(SETUP&&+SETUP.ms)||0,PM=PS/60;
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="41",OFF=0;function now(){return Date.now()+OFF}
+var VER="42",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -640,7 +640,7 @@ if(r){nf++;var tc=r.c+cs[ci].s*0.15;if(!bestC||tc<bestC.tc)bestC={r:r,outs:outs,
 if(!got){ok=false;break}
 got.outs.forEach(function(n){cnt[n]++;(LO[n]=LO[n]||[]).push(k)});bench.forEach(function(n){if(got.ins.indexOf(n)<0)cnt[n]++});newIn=got.ins;got.ins.forEach(function(n){ENT[n]=k});bench=bench.filter(function(n){return got.ins.indexOf(n)<0}).concat(got.outs);hist.push(got.r.a);addpp(got.r.a);cost+=got.r.c}
 if(!ok)continue;var mins=names.map(function(n){return NP-cnt[n]}),spread=Math.max.apply(null,mins)-Math.min.apply(null,mins),zero=B?names.filter(function(n){return cnt[n]===0}).length:0;
-var fxp=0;names.forEach(function(n){if(n in FX)fxp+=Math.abs(cnt[n]-FX[n])});var am=names.filter(function(n){return!(n in FX)}).map(function(n){return NP-cnt[n]});spread=am.length?Math.max.apply(null,am)-Math.min.apply(null,am):0;zero=B?names.filter(function(n){return!(n in FX)&&cnt[n]===0}).length:0;var gp=0;names.forEach(function(n){var lo=LO[n]||[];for(var gi=1;gi<lo.length;gi++){var gg=lo[gi]-lo[gi-1];if(gg<GAP)gp+=(GAP-gg)*(GAP-gg)}});var MV=0;for(var hm=1;hm<hist.length;hm++)for(var qm in hist[hm]){var pm=hist[hm][qm];if(pm!==hist[hm-1][qm]&&POSL.some(function(z){return hist[hm-1][z]===pm}))MV++}var one=0;names.forEach(function(n){if((P[n].length<2&&P[n][0]!=="ANY")||LK[n])return;var u3={},nu3=0;hist.forEach(function(h){for(var q3 in h)if(h[q3]===n&&!u3[q3]){u3[q3]=1;nu3++}});if(nu3===1)one++;if(P[n][0]==="ANY"&&nu3<3)one+=(3-nu3)*2});cost+=spread*8+zero*30+fxp*80+gp*6+one*15+MV*12;if(!best||cost<best.cost)best={cost:cost,hist:hist}}}
+var fxp=0;names.forEach(function(n){if(n in FX)fxp+=Math.abs(cnt[n]-FX[n])});var am=names.filter(function(n){return!(n in FX)}).map(function(n){return NP-cnt[n]});spread=am.length?Math.max.apply(null,am)-Math.min.apply(null,am):0;zero=B?names.filter(function(n){return!(n in FX)&&cnt[n]===0}).length:0;var gp=0;names.forEach(function(n){var lo=LO[n]||[];for(var gi=1;gi<lo.length;gi++){var gg=lo[gi]-lo[gi-1];if(gg<GAP)gp+=(GAP-gg)*(GAP-gg)}});var MV=0;for(var hm=1;hm<hist.length;hm++)for(var qm in hist[hm]){var pm=hist[hm][qm];if(pm!==hist[hm-1][qm]&&POSL.some(function(z){return hist[hm-1][z]===pm}))MV++}var one=0;names.forEach(function(n){if((P[n].length<2&&P[n][0]!=="ANY")||LK[n])return;var u3={},nu3=0;hist.forEach(function(h){for(var q3 in h)if(h[q3]===n&&!u3[q3]){u3[q3]=1;nu3++}});if(nu3===1)one++;if(P[n][0]==="ANY"&&nu3<2)one+=3});cost+=spread*8+zero*30+fxp*80+gp*6+one*15+MV*12;if(!best||cost<best.cost)best={cost:cost,hist:hist}}}
 if(!best)return{err:"Could not build a rotation — add more positions to some players"};
 var plan={all:names};POSL.forEach(function(q){plan[q]=best.hist.map(function(h){return h[q]})});return{plan:plan}}
 /* ---------- home / create UI ---------- */
