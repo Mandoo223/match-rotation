@@ -1,6 +1,10 @@
 var DB="https://match-rotation-default-rtdb.firebaseio.com/m/notify.json";
-self.addEventListener("install",function(){self.skipWaiting()});
-self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim())});
+var CN="kl-v1",SHELL=["./","index.html","manifest.json","icon-192.png","icon-512.png","logo.png"];
+self.addEventListener("install",function(e){self.skipWaiting();e.waitUntil(caches.open(CN).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(u).catch(function(){})}))}))});
+self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CN}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener("fetch",function(e){var q=e.request;if(q.method!=="GET")return;var u=new URL(q.url);
+if(u.origin===location.origin){e.respondWith(fetch(q).then(function(r){if(r&&r.ok){var c=r.clone();caches.open(CN).then(function(ca){ca.put(u.search?new Request(u.origin+u.pathname):q,c)})}return r}).catch(function(){return caches.match(q,{ignoreSearch:true}).then(function(m){return m||(q.mode==="navigate"?caches.match("index.html"):undefined)||Response.error()})}));return}
+if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(caches.match(q).then(function(m){return m||fetch(q).then(function(r){var c=r.clone();caches.open(CN).then(function(ca){ca.put(q,c)});return r})}))}});
 self.addEventListener("push",function(e){
   var p=null;try{p=e.data&&e.data.json()}catch(x){}
   e.waitUntil((p?Promise.resolve(p):fetch(DB,{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return null})).then(function(n){
