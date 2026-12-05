@@ -371,6 +371,7 @@ button{-webkit-tap-highlight-color:transparent}
 .mc2 .td{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.4)}.mc2 .td.tw{background:#fff}.mc2 .td.tb{background:#111}
 .mc2 .arb{font-size:11px!important;font-weight:700;padding:4px 10px!important;border-radius:999px!important;background:transparent!important;border:1px solid rgba(255,255,255,.12)!important;color:var(--mute)!important}
 .mc:not(.mc2){background:linear-gradient(180deg,#151d19,#111714)!important;border:1px solid rgba(241,210,122,.25)!important;border-radius:18px!important}
+.shr{background:linear-gradient(90deg,#b8902a,#f1d27a)!important;color:#1a1405!important;border:0!important}
 </style>
 </head>
 <body>
@@ -391,7 +392,7 @@ button{-webkit-tap-highlight-color:transparent}
 <div class="card tp" id="pa"><div id="all"></div></div>
 <div class="card tp" id="pb" hidden><div class="lh"><h2 id="anT"></h2><button id="edb" class="edb">Edit team</button></div><div id="an"></div>
 <div id="ed" hidden><div class="edtop"><button id="edx" class="bk">‹ Back</button><b>Edit team</b></div><div class="hint2" id="edh"></div><label class="lb" id="edgkl">Goalkeeper<input id="edgk"></label><div id="edl"></div><button id="eda" class="hb2 wide">+ Add player</button><div class="cerr" id="ede"></div><button id="eds" class="hb wide">Save & rebuild</button><button id="edc" class="hb2 wide">Cancel</button></div></div>
-<div class="card tp" id="pc" hidden><div class="lh"><h2>Match log</h2><button id="cp">Copy summary</button></div><div id="log"></div></div>
+<div class="card tp" id="pc" hidden><div class="lh"><h2>Match log</h2><div style="display:flex;gap:8px"><button id="shr" class="shr">Share card</button><button id="cp">Copy</button></div></div><div id="log"></div></div>
 <div class="sh" id="xs"><div class="shb"><div class="shh"><b id="xsT"></b><button id="xsX">✕</button></div><div class="seg2" id="xsTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="xsB"></div><div class="cerr" id="xsE"></div></div></div>
 <div class="sh" id="sh"><div class="shb"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div class="seg2" id="shTeam"><button data-k="w">White</button><button data-k="b">Black</button></div><div id="shL" class="pl2"></div></div></div>
 <div id="home"><div id="hv"><div class="hh"><div class="brand"><img src="logo.png" alt="KoraLog"><div><div class="hk">KoraLog</div><h1>Matches</h1></div></div><button id="hnew" class="hb">+ Create match</button></div><div id="hl"></div></div>
@@ -436,7 +437,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="78",OFF=0;function now(){return Date.now()+OFF}
+var VER="79",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -622,7 +623,7 @@ sinbin()}
 $("log").onclick=function(e){var b=e.target.closest(".x");if(b){var dd=EV.splice(+b.dataset.i,1)[0];sev([],dd&&dd.id);draw()}};
 $("cp").onclick=function(){var t="Match summary\nWhite "+score("w")+" - "+score("b")+" Black\n";
 logItems().forEach(function(x){var e=x.e;if(e&&e.t==="s")t+=e.m+"' Swap - "+e.a+" in, "+e.p+" out ("+tn(e.k)+")\n";else if(e&&e.t==="i")t+=e.m+"' "+(e.lt?"Light injury":"Injury")+" - "+e.p+" ("+tn(e.k)+"), "+e.a+" in"+(e.lt?", back at "+e.j+"'":"")+"\n";else if(e&&e.t==="iv")t+=e.m+"' Injury now serious - "+e.p+" ("+tn(e.k)+")\n";else if(e&&e.t==="pc")t+=e.m+"' Position change - "+e.p+" now "+e.a+" ("+tn(e.k)+")\n";else if(e&&e.t==="l")t+=e.m+"' Late arrival - "+e.p+" ("+tn(e.k)+")\n";else if(e)t+=e.m+"' "+({g:"Goal",y:"Yellow",r:"Red"})[e.t]+" - "+nm(e.k,e.p)+" ("+tn(e.k)+")"+(e.a?" assist "+e.a:"")+"\n"});
-var b=this;try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy summary"},1500)},function(){prompt0(t)})}catch(e){prompt0(t)}};
+var b=this;try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)},function(){prompt0(t)})}catch(e){prompt0(t)}};
 function prompt0(t){$("log").insertAdjacentHTML("afterbegin",'<textarea style="width:100%;height:140px">'+esc(t)+'</textarea>')}
 
 var DB=LEG?FB+"/match":FB+"/matches/"+(MID||"_none");
@@ -975,6 +976,33 @@ if(!MID){initHome();var _fromM=false;try{_fromM=sessionStorage.getItem("home")==
 var hb=document.createElement("div");hb.className="mhd";hb.innerHTML='<a href="#" id="toHome"><img src="logo.png" alt="" class="mlogo">‹ Matches</a><span><b>'+esc2(SETUP.name)+'</b> · by '+esc2(SETUP.by)+' · '+esc2(SETUP.five?"5-a-side":SETUP.f)+'</span>';
 document.body.insertBefore(hb,document.body.firstChild);$("toHome").onclick=function(e){e.preventDefault();try{sessionStorage.setItem("home","1")}catch(x){}location.hash="";location.reload()}}
 draw();upd();dueChk();
+
+function shareCard(btn){var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+var F='Inter,Cairo,system-ui,sans-serif';
+var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0d1411");g.addColorStop(1,"#070a09");x.fillStyle=g;x.fillRect(0,0,W,H);
+var rg=x.createRadialGradient(W/2,-80,40,W/2,-80,900);rg.addColorStop(0,"rgba(241,210,122,.30)");rg.addColorStop(1,"rgba(241,210,122,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
+x.strokeStyle="rgba(255,255,255,.05)";x.lineWidth=4;x.beginPath();x.arc(W/2,560,250,0,Math.PI*2);x.stroke();x.beginPath();x.moveTo(0,560);x.lineTo(W,560);x.stroke();
+x.strokeStyle="rgba(241,210,122,.35)";x.lineWidth=3;rr(x,40,40,W-80,H-80,48);x.stroke();
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function txt(t,X,Y,sz,col,al,wt){x.font=(wt||800)+" "+sz+"px "+F;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="alphabetic";x.fillText(t,X,Y)}
+function fit(t,mw,sz,wt){x.font=(wt||800)+" "+sz+"px "+F;while(sz>24&&x.measureText(t).width>mw){sz-=2;x.font=(wt||800)+" "+sz+"px "+F}return sz}
+var nmT=(SETUP&&SETUP.name)||"Match",sw=score("w"),sk=score("b"),done=!run&&sec>=MT,live=run||sec>0&&!done;
+var draw2=function(img){
+if(img){x.save();rr(x,96,96,120,120,28);x.clip();x.drawImage(img,96,96,120,120);x.restore()}
+txt("KORALOG",244,140,30,"#f1d27a","left",800);var fs=fit(nmT,W-340,58);txt(nmT,244,200,fs,"#ffffff","left",800);
+var sub=[(SETUP&&SETUP.five)?"5-a-side":(SETUP&&SETUP.size?SETUP.size+"-a-side":""),new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})].filter(Boolean).join("  ·  ");txt(sub,W/2,330,32,"rgba(255,255,255,.6)","center",600);
+var st=done?"FULL TIME":(sec>0?"LIVE · "+Math.floor(sec/60)+"'":"KICK-OFF SOON");x.font="800 30px "+F;var sw2=x.measureText(st).width+60;rr(x,W/2-sw2/2,370,sw2,58,29);x.fillStyle=done?"rgba(241,210,122,.16)":"rgba(74,222,128,.16)";x.fill();txt(st,W/2,410,30,done?"#f1d27a":"#4ade80","center",800);
+[[175,"w","#ffffff","White"],[W-175,"b","#111","Black"]].forEach(function(t){x.beginPath();x.arc(t[0],560,78,0,Math.PI*2);x.fillStyle=t[2];x.fill();x.lineWidth=6;x.strokeStyle="rgba(241,210,122,.8)";x.stroke();x.beginPath();x.arc(t[0],560,26,0,Math.PI*2);x.lineWidth=10;x.strokeStyle="#d4af37";x.stroke();txt(t[3],t[0],690,40,"#fff","center",800)});
+var gg=x.createLinearGradient(0,470,0,640);gg.addColorStop(0,"#fbe7a6");gg.addColorStop(1,"#c9a03a");txt(sw+" – "+sk,W/2,618,150,gg,"center",900);
+x.fillStyle="rgba(255,255,255,.08)";x.fillRect(110,750,W-220,2);
+function evs(k){return EV.filter(function(e){return e.k===k&&(e.t==="g"||e.t==="y"||e.t==="r")}).sort(function(a,b){return a.m-b.m})}
+[[110,"w","left"],[W-110,"b","right"]].forEach(function(t){var y=820;evs(t[1]).slice(0,9).forEach(function(e){var n=nm(e.k,e.p),lab=(e.t==="g"?"⚽ ":e.t==="y"?"🟨 ":"🟥 ")+n+"  "+e.m+"'";var fs2=fit(lab,W/2-140,38,700);txt(lab,t[0],y,fs2,e.t==="g"?"#fff":"rgba(255,255,255,.75)",t[2],700);if(e.t==="g"&&e.a){txt("assist "+e.a,t[0],y+34,24,"rgba(255,255,255,.45)",t[2],600);y+=30}y+=62});if(!evs(t[1]).length)txt("—",t[0],y,38,"rgba(255,255,255,.3)",t[2],700)});
+txt("Made with KoraLog",W/2,H-90,30,"rgba(241,210,122,.8)","center",700);
+c.toBlob(function(bl){var f=new File([bl],"koralog-"+sw+"-"+sk+".png",{type:"image/png"});btn.textContent="Share card";
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nmT,text:nmT+" "+sw+"–"+sk}).catch(function(){});return}}catch(e){}
+var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)},"image/png")};
+btn.textContent="Making…";var im=new Image();im.onload=function(){(document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){draw2(im)})};im.onerror=function(){draw2(null)};im.src="logo.png"}
+$("shr").onclick=function(){shareCard(this)};
 try{obUi();if(OB.length)obFlush()}catch(e){}
 </script>
 </body>
