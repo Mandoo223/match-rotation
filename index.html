@@ -363,7 +363,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="69",OFF=0;function now(){return Date.now()+OFF}
+var VER="70",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -505,7 +505,10 @@ var el=$("redw");if(el&&el.innerHTML!==h){el.innerHTML=h;if(el.parentNode&&el.pa
 function binWait(tk){var r=[],k=Math.min(CONF,LP,Math.floor(sec/PS));if(k<1||!D[tk])return r;var cs=chg(D[tk],k);EV.forEach(function(e){if(e.t!=="r"||e.k!==tk||e.s==null||sec<e.s)return;var left=SB-(sec-e.s);if(left<=-30)return;cs.forEach(function(c){if(c[3]==="s"&&c[0]===e.p)r.push({x:e.p,y:c[1],left:left})})});return r}
 function isWait(tk,n){return binWait(tk).some(function(w){return w.y===n&&w.left>0})}
 function inBin(k,n){return EV.some(function(e){return e.t==="r"&&e.k===k&&e.p===n&&e.s!=null&&sec-e.s<SB&&sec>=e.s})}
-function sev(){try{localStorage.setItem(LK+"ev",JSON.stringify(EV))}catch(e){}if(window.rput)rput("ev",EV.length?EV:null);if(MID&&!LEG)try{fetch(FB+"/list/"+MID+".json",{method:"PATCH",body:JSON.stringify({sw:score("w"),sk:score("b")})}).catch(function(){})}catch(e){}}
+function newId(){return now().toString(36)+Math.random().toString(36).slice(2,7)}
+function addEv(e){e.id=newId();e.ts=now();EV.push(e);sev([e.id])}
+function evObj(){var o={};EV.forEach(function(e){o[e.id]=e});return o}
+function sev(ids,delId){EV.forEach(function(e,i){if(!e.id)e.id=String(i)});try{localStorage.setItem(LK+"ev",JSON.stringify(EV))}catch(e){}if(window.rput){if(!ids)rput("ev",EV.length?evObj():null);else{ids.forEach(function(id){var e=EV.filter(function(x){return x.id===id})[0];if(e)rput("ev/"+id,e)});if(delId)rput("ev/"+delId,null)}}if(MID&&!LEG)try{fetch(FB+"/list/"+MID+".json",{method:"PATCH",body:JSON.stringify({sw:score("w"),sk:score("b")})}).catch(function(){})}catch(e){}}
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function tags(tk,n){var h="";EV.forEach(function(e){if(e.k!==tk)return;if(e.t==="g"&&e.p===n)h+='<span class="ic ball"></span>';if((e.t==="y"||e.t==="r")&&e.p===n)h+='<span class="ic '+(e.t==="y"?"yc":"rc")+'"></span>'});return h?'<span class="tags">'+h+'</span>':""}
 function onField(tk,k){var d=D[tk];return POS.map(function(p){return{n:d[p][k],p:p}})}
@@ -524,8 +527,8 @@ $("shL").innerHTML=h}
 function nm(k,n){return n==="__gk"?(D[k].gk==="GK"?"Goalkeeper":D[k].gk):n}
 $("shL").onclick=function(e){var b=e.target.closest("button");if(!b)return;var n=b.dataset.n;
 if(SH.t==="g"&&!SH.step){SH.p=n;SH.step=1;rsh();return}
-if(SH.t==="g")EV.push({t:"g",k:SH.k,p:SH.p,a:n||null,m:curMin()});else EV.push({t:SH.t,k:SH.k,p:n,m:curMin(),s:sec});
-sev();closeSh();draw()};
+if(SH.t==="g")addEv({t:"g",k:SH.k,p:SH.p,a:n||null,m:curMin()});else addEv({t:SH.t,k:SH.k,p:n,m:curMin(),s:sec});
+closeSh();draw()};
 $("shTeam").onclick=function(e){var b=e.target.closest("button");if(b){SH.k=b.dataset.k;rsh()}};
 $("shX").onclick=closeSh;$("sh").onclick=function(e){if(e.target===this)closeSh()};
 document.querySelector(".ev").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.x)openXs(b.dataset.x);else openSh(b.dataset.e)};
@@ -543,7 +546,7 @@ h+='<div class="lg"><span class="m">'+e.m+"'</span><span>"+w+" · "+esc(nm(e.k,e
 else{var c=x.s;h+='<div class="lg"><span class="m">'+x.m+"'</span><span>"+(c[3]==="m"?esc(c[0])+" "+c[1]:"⇄ "+esc(c[1])+" in, "+esc(c[0])+" out")+'<small>'+tn(x.k)+'</small></span><span></span></div>'}});
 $("log").innerHTML=h||'<div style="color:var(--mute)">Nothing yet.</div>';
 sinbin()}
-$("log").onclick=function(e){var b=e.target.closest(".x");if(b){EV.splice(+b.dataset.i,1);sev();draw()}};
+$("log").onclick=function(e){var b=e.target.closest(".x");if(b){var dd=EV.splice(+b.dataset.i,1)[0];sev([],dd&&dd.id);draw()}};
 $("cp").onclick=function(){var t="Match summary\nWhite "+score("w")+" - "+score("b")+" Black\n";
 logItems().forEach(function(x){var e=x.e;if(e&&e.t==="s")t+=e.m+"' Swap - "+e.a+" in, "+e.p+" out ("+tn(e.k)+")\n";else if(e&&e.t==="i")t+=e.m+"' Injury - "+e.p+" ("+tn(e.k)+"), "+e.a+" in\n";else if(e&&e.t==="l")t+=e.m+"' Late arrival - "+e.p+" ("+tn(e.k)+")\n";else if(e)t+=e.m+"' "+({g:"Goal",y:"Yellow",r:"Red"})[e.t]+" - "+nm(e.k,e.p)+" ("+tn(e.k)+")"+(e.a?" assist "+e.a:"")+"\n"});
 var b=this;try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy summary"},1500)},function(){prompt0(t)})}catch(e){prompt0(t)}};
@@ -552,7 +555,7 @@ function prompt0(t){$("log").insertAdjacentHTML("afterbegin",'<textarea style="w
 var DB=LEG?FB+"/match":FB+"/matches/"+(MID||"_none");
 function rput(k,v){if(!MID)return;try{fetch(DB+"/"+k+".json",{method:"PUT",body:JSON.stringify(v)}).catch(function(){})}catch(e){}}
 function apply(o){o=o||{};if(o.setup&&o.setup.plan&&o.setup.plan.w&&o.setup.plan.b){D=o.setup.plan;if(o.setup.players&&SETUP)SETUP.players=o.setup.players}var c=o.clock||{base:0,t0:0,run:false};
-EV=Array.isArray(o.ev)?o.ev:(o.ev?Object.values(o.ev):[]);try{localStorage.setItem(LK+"ev",JSON.stringify(EV))}catch(e){}
+var oe=o.ev||{};EV=Object.keys(oe).filter(function(k){return oe[k]}).map(function(k){var e=oe[k];e.id=k;return e}).sort(function(a,b){return(a.ts||0)-(b.ts||0)});try{localStorage.setItem(LK+"ev",JSON.stringify(EV))}catch(e){}
 clearInterval(tm);base=c.base||0;t0=c.t0||0;run=!!c.run;
 try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:run,team:team}))}catch(e){}
 if(run){sec=Math.floor((base+now()-t0)/1000);tm=setInterval(tick,250);lock();$("go").textContent="Pause"}
@@ -837,7 +840,7 @@ function rebuildT(t,pl,pre,ev,btn){var err=function(m){$("xsE").textContent=m};b
 genAsync(pl.map(function(p){return{n:p.n,p:p.p,off:p.off,lock:p.lock}}),POS,100,pre,{five:FIVE,np:NPd,m:MSUB,ms:Math.max(2,Math.ceil(20/PM))}).then(function(g){btn.disabled=false;if(g.err){rxs();return err(g.err)}
 var np=g.plan;np.gk=D[t].gk;np.dot=D[t].dot;var nd={w:D.w,b:D.b};nd[t]=np;D=nd;
 var players=(SETUP&&SETUP.players)?JSON.parse(JSON.stringify(SETUP.players)):{w:teamPlayers("w"),b:teamPlayers("b")};players[t]=pl.map(function(p){var o={n:p.n,p:p.p};if(p.off!=null)o.off=p.off;if(p.lock)o.lock=true;return o});if(SETUP)SETUP.players=players;
-rput("setup/plan",D);rput("setup/players",players);rput("plan",{w:D.w,b:D.b});saveRost(pl);EV.push(ev);sev();closeXs();lastP=per=xsK();draw()})}
+rput("setup/plan",D);rput("setup/players",players);rput("plan",{w:D.w,b:D.b});saveRost(pl);addEv(ev);closeXs();lastP=per=xsK();draw()})}
 $("xsB").onclick=function(e){var b=e.target.closest("button");if(!b)return;var t=XS.k,K=xsK();$("xsE").textContent="";
 if(b.dataset.n!=null){XS.p=b.dataset.n;XS.y=null;rxs();return}
 if(b.dataset.y!=null){XS.y=b.dataset.y;rxs();return}
@@ -864,7 +867,7 @@ var pre=null;if(sec>0){var K=Math.min(LP,Math.floor(sec/PS));pre=[];for(var k=0;
 this.textContent="Building…";var me=this;me.disabled=true;genAsync(pl.map(function(p){return{n:p.n,p:p.p,off:p.off,lock:p.lock}}),POS,100,pre,{five:FIVE,np:NPd,m:MSUB,ms:Math.max(2,Math.ceil(20/PM))}).then(function(g){me.disabled=false;me.textContent="Save & rebuild";if(g.err)return err(g.err);
 var np=g.plan;np.gk=POS.indexOf("GK")>=0?"":($("edgk").value.trim()||"GK");np.dot=D[t].dot;
 var nd={w:D.w,b:D.b};nd[t]=np;D=nd;
-if(Object.keys(ren).length){EV.forEach(function(e){if(e.k===t){if(ren[e.p])e.p=ren[e.p];if(e.a&&ren[e.a])e.a=ren[e.a]}});sev()}
+if(Object.keys(ren).length){EV.forEach(function(e){if(e.k===t){if(ren[e.p])e.p=ren[e.p];if(e.a&&ren[e.a])e.a=ren[e.a]}});sev(EV.filter(function(e){return e.k===t}).map(function(e){return e.id}))}
 var players=(SETUP&&SETUP.players)?JSON.parse(JSON.stringify(SETUP.players)):{w:teamPlayers("w"),b:teamPlayers("b")};players[t]=pl.map(function(p){var o={n:p.n,p:p.p};if(p.off!=null)o.off=p.off;if(p.lock)o.lock=true;return o});if(SETUP)SETUP.players=players;
 rput("setup/plan",D);rput("setup/players",players);rput("plan",{w:D.w,b:D.b});saveRost(pl);
 $("ed").hidden=true;$("an").hidden=false;$("edb").hidden=false;draw()})};
