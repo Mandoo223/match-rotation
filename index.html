@@ -480,7 +480,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="81",OFF=0;function now(){return Date.now()+OFF}
+var VER="82",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -741,7 +741,7 @@ nav.onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.datas
 ev.addEventListener("click",function(){document.body.classList.remove("evo")});
 show("m");})();
 
-function dueChk(){var np=Math.min(LP,Math.floor(sec/PS)),k=CONF+1,show=np>CONF&&k<=LP;var el=$("so");
+function dueChk(){var np=Math.min(LP,Math.floor(sec/PS));if(np>CONF&&(sec>=MT||np-CONF>1)){CONF=sec>=MT?np:np-1;try{save()}catch(e){}lastP=per=Math.min(CONF,np);try{draw()}catch(e){}}var k=CONF+1,show=np>CONF&&k<=LP;var el=$("so");
 if(!show){if(el.style.display!=="none")el.style.display="none";return}
 if(el.dataset.k==String(k)&&el.style.display==="flex")return;el.dataset.k=k;
 $("sot").textContent="Substitution — minute "+(k*PM);var h="";["w","b"].forEach(function(t){var x=chg(D[t],k);if(!x.length)return;var nb="";EV.forEach(function(e){if(e.t!=="r"||e.k!==t||e.s==null||sec<e.s)return;var left=SB-(sec-e.s);if(left<=0)return;x.forEach(function(c){if(c[3]==="s"&&c[0]===e.p)nb+='<div class="sbn"><span class="ic rc"></span><b>'+esc(c[1])+'</b> waits — comes on when '+esc(c[0])+'\'s red card ends ('+fmt(left)+' left)</div>'})});h+='<div class="sog"><div class="sogt '+t+'">'+(t==="w"?"White":"Black")+'</div>'+x.map(srow).join("")+nb+'</div>'});
