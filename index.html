@@ -344,7 +344,7 @@ if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"
 if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};try{var _y=new XMLHttpRequest();_y.open("GET",FB+"/match/setup.json",false);_y.send();var _ls=JSON.parse(_y.responseText);if(_ls){SETUP.lplan=_ls.plan;SETUP.players=_ls.players}}catch(e){}}
 var PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.round(5400/PS),LP=NPd-1,MSUB=(SETUP&&+SETUP.ms)||0,PM=PS/60;
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="45",OFF=0;function now(){return Date.now()+OFF}
+var VER="46",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -469,7 +469,7 @@ $("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;var 
 
 var EV=[];try{EV=JSON.parse(localStorage.getItem(LK+"ev")||"[]")}catch(e){}
 
-var SB=180,sbDone={};
+var SB=120,sbDone={};
 function sinbin(){var h="",WT={w:binWait("w"),b:binWait("b")};EV.forEach(function(e,i){if(e.t!=="r"||e.s==null)return;var left=SB-(sec-e.s);var wt=(WT[e.k]||[]).filter(function(w){return w.x===e.p})[0];
 if(wt&&left>0)h+='<div class="sbx"><span class="ic rc"></span><b>'+esc(nm(e.k,e.p))+'</b> ('+tn(e.k)+') red card — <b>'+esc(wt.y)+'</b> comes on in <b class="cd">'+fmt(left)+'</b></div>';
 else if(wt&&left>-30){h+='<div class="sbx ok"><b>'+esc(wt.y)+'</b> ('+tn(e.k)+') can come on now · '+esc(nm(e.k,e.p))+' to the bench</div>';if(!sbDone[i]&&run){sbDone[i]=1;soft();setTimeout(soft,400)}}
