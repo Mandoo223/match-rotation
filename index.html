@@ -344,7 +344,7 @@ if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"
 if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};try{var _y=new XMLHttpRequest();_y.open("GET",FB+"/match/setup.json",false);_y.send();var _ls=JSON.parse(_y.responseText);if(_ls){SETUP.lplan=_ls.plan;SETUP.players=_ls.players}}catch(e){}}
 var PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.round(5400/PS),LP=NPd-1,MSUB=(SETUP&&+SETUP.ms)||0,PM=PS/60;
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="46",OFF=0;function now(){return Date.now()+OFF}
+var VER="47",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -791,6 +791,10 @@ if(Object.keys(ren).length){EV.forEach(function(e){if(e.k===t){if(ren[e.p])e.p=r
 var players=(SETUP&&SETUP.players)?JSON.parse(JSON.stringify(SETUP.players)):{w:teamPlayers("w"),b:teamPlayers("b")};players[t]=pl.map(function(p){var o={n:p.n,p:p.p};if(p.off!=null)o.off=p.off;if(p.lock)o.lock=true;return o});if(SETUP)SETUP.players=players;
 rput("setup/plan",D);rput("setup/players",players);rput("plan",{w:D.w,b:D.b});saveRost(pl);
 $("ed").hidden=true;$("an").hidden=false;$("edb").hidden=false;draw()},30)};
+function anyBad(t){var pl=teamPlayers(t),bad=false;pl.forEach(function(p){if(p.p[0]!=="ANY"||D[t].all.indexOf(p.n)<0)return;var L={},us={};POS.forEach(function(q){D[t][q].forEach(function(v){if(v===p.n&&!us[q]){us[q]=1;var l=lineOf(q);if(L[l])bad=true;L[l]=1}})});if(Object.keys(L).length<2)bad=true});return bad}
+function autoFixAny(){if(window._afx||run||sec>0||!D||!D.w)return;window._afx=1;var ch=false;["w","b"].forEach(function(t){if(!anyBad(t))return;var pl=teamPlayers(t);var g=genTeam(pl.map(function(p){return{n:p.n,p:p.p,off:p.off,lock:p.lock}}),POS,100,null,{np:NPd,m:MSUB,ms:Math.max(2,Math.ceil(20/PM))});if(g.err)return;var np=g.plan;np.gk=D[t].gk;np.dot=D[t].dot;var nd={w:D.w,b:D.b};nd[t]=np;D=nd;ch=true});
+if(ch){rput("setup/plan",D);rput("plan",{w:D.w,b:D.b});draw()}}
+setTimeout(autoFixAny,2500);
 if(LEG)rput("plan",{w:D.w,b:D.b});
 if(!MID){initHome()}else{
 var hb=document.createElement("div");hb.className="mhd";hb.innerHTML='<a href="#" id="toHome"><img src="logo.png" alt="" class="mlogo">‹ Matches</a><span><b>'+esc2(SETUP.name)+'</b> · by '+esc2(SETUP.by)+' · '+esc2(SETUP.f)+'</span>';
