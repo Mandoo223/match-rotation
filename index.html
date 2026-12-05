@@ -363,7 +363,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="67",OFF=0;function now(){return Date.now()+OFF}
+var VER="68",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -751,11 +751,13 @@ function loadTess(){return new Promise(function(res,rej){if(window.Tesseract)ret
 function impMsg(t,c){var el=$("cimpm");el.textContent=t;el.className="impm"+(c?" "+c:"")}
 $("cimp").onclick=function(){$("cimpf").click()};
 $("cimpf").onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f)return;impMsg("Loading reader… (first time takes a few seconds)");
-loadTess().then(function(){impMsg("Reading the picture…");return Tesseract.recognize(f,"eng+ara")}).then(function(r){impApply(parseLineup(r.data))}).catch(function(e){impMsg("Could not read the picture. Try a clearer screenshot.","er")})};
+loadTess().then(function(){impMsg("Reading the picture…");return ocrBoth(f)}).then(function(L){impApply(L)}).catch(function(e){impMsg("Could not read the picture. Try a clearer screenshot.","er")})};
+function prepImg(f){return new Promise(function(res){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var sc=Math.max(1,Math.min(2,1600/im.width)),c=document.createElement("canvas");c.width=im.width*sc;c.height=im.height*sc;var x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);var d=x.getImageData(0,0,c.width,c.height),a=d.data;for(var i=0;i<a.length;i+=4){var m=Math.min(a[i],a[i+1],a[i+2]),v=m>170?0:255;a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0);URL.revokeObjectURL(u);c.toBlob(res)};im.onerror=function(){res(null)};im.src=u})}
+function ocrBoth(f){var W=null;return Tesseract.createWorker("eng+ara").then(function(w){W=w;return prepImg(f)}).then(function(pf){return Promise.all([pf?W.recognize(pf,{},{blocks:true,text:true}):null,W.recognize(f,{},{blocks:true,text:true})])}).then(function(rs){W.terminate();var c=rs.filter(Boolean).map(function(r){return parseLineup(r.data)}).filter(Boolean);function n(L){return L.rows.reduce(function(a,r){return a+r.length},0)}function ok(L){var t=n(L);return[4,5,6,7,10,11].indexOf(t)>=0}c.sort(function(a,b){return(ok(b)-ok(a))||(n(b)+b.bench.length-n(a)-a.bench.length)});var B=c[0];if(B&&B.rows.length&&B.rows[0].length>1)c.slice(1).forEach(function(o){if(o.rows.length&&o.rows[0].length===1&&B.rows[0].length>1)B.rows.unshift(o.rows[0])});return B||null})}
 function parseLineup(data){var W=[];(data.words||[]).forEach(function(w){W.push(w)});if(!W.length&&data.blocks)data.blocks.forEach(function(b){b.paragraphs.forEach(function(p){p.lines.forEach(function(l){l.words.forEach(function(w){W.push(w)})})})});
 var benchY=null;W.forEach(function(w){if(/^bench$|^subs$|^substitutes$|^البدلاء$|^احتياط/i.test(w.text.trim()))benchY=w.bbox.y0});
 var stop=/^(bench|subs|substitutes|yalla|hagz|vs|captain|gk|البدلاء|احتياطي?)$/i;
-var C=W.filter(function(w){var t=w.text.replace(/[‎‏]/g,"").trim();w.t=t;return w.confidence>=(/[\u0600-\u06FF]/.test(t)?40:60)&&t.length>=2&&/^[A-Za-z؀-ۿ][A-Za-z؀-ۿ.'\-]*$/.test(t)&&!stop.test(t)});
+var C=W.filter(function(w){var t=w.text.replace(/[‎‏]/g,"").trim();w.t=t;var ar=/[\u0600-\u06FF]/.test(t);return w.confidence>=(ar?60:60)&&(!ar||t.length>=3)&&(ar||/^[A-Z]/.test(t)||w.confidence>=85)&&t.length>=2&&/^[A-Za-z؀-ۿ][A-Za-z؀-ۿ.'\-]*$/.test(t)&&!stop.test(t)});
 if(!C.length)return null;var hs=C.map(function(w){return w.bbox.y1-w.bbox.y0}).sort(function(a,b){return a-b}),mh=hs[Math.floor(hs.length/2)];
 C=C.filter(function(w){var h=w.bbox.y1-w.bbox.y0;return h>mh*0.6&&h<mh*1.6});
 C.sort(function(a,b){return(a.bbox.y0+a.bbox.y1)-(b.bbox.y0+b.bbox.y1)});var rows=[];C.forEach(function(w){var yc=(w.bbox.y0+w.bbox.y1)/2,r=rows[rows.length-1];if(r&&Math.abs(r.y-yc)<mh*0.8)r.w.push(w);else rows.push({y:yc,w:[w]})});
@@ -763,11 +765,11 @@ rows.forEach(function(r){r.w.sort(function(a,b){return a.bbox.x0-b.bbox.x0});var
 var bench=[],pitch=[];rows.forEach(function(r){if(benchY!=null&&r.y>benchY-mh)bench=bench.concat(r.n.map(function(x){return x.t}));else pitch.push(r)});
 pitch.sort(function(a,b){return b.y-a.y});return{rows:pitch.map(function(r){return r.n.map(function(x){return x.t})}),bench:bench}}
 function formRows(f){var xy=FORMS[f].xy,ps=FORMS[f].pos.slice().sort(function(a,b){return xy[b][1]-xy[a][1]}),rows=[];ps.forEach(function(q){var r=rows[rows.length-1];if(r&&Math.abs(xy[r[0]][1]-xy[q][1])<8)r.push(q);else rows.push([q])});rows.forEach(function(r){r.sort(function(a,b){return xy[a][0]-xy[b][0]})});return rows}
-function impApply(L){if(!L||!L.rows.length)return impMsg("No names found. Use a screenshot that shows the names clearly.","er");
+function impApply(L){window._lastL=L;if(!L||!L.rows.length)return impMsg("No names found. Use a screenshot that shows the names clearly.","er");
 var rows=L.rows.slice(),gk=null;if(rows[0].length===1){gk=rows.shift()[0]}
 var out=rows.reduce(function(a,r){return a+r.length},0),sz=null;Object.keys(SIZES).forEach(function(z){var any=Object.keys(SIZES[z])[0];if(SIZES[z][any].pos.length===out)sz=z});
 if(!sz&&gk){var all=out+1;Object.keys(SIZES).forEach(function(z){var any=Object.keys(SIZES[z])[0];if(SIZES[z][any].pos.length===all)sz=z})}
-if(!sz)return impMsg("Found "+(out+(gk?1:0))+" players on the pitch — that doesn't match 5, 7 or 11-a-side.","er");
+var miss=!sz;if(!sz)sz=CR.sz;
 var cnt=rows.map(function(r){return r.length}).join("-"),f=null;Object.keys(SIZES[sz]).forEach(function(k){if(formRows(k).map(function(r){return r.length}).join("-")===cnt)f=f||k});
 var tm=CR.teams[CR.t],tot={},seen={};[].concat.apply([],rows).concat(L.bench).concat(gk?[gk]:[]).forEach(function(n){var k=n.toLowerCase();tot[k]=(tot[k]||0)+1});function uniq(n){var k=n.toLowerCase();if(tot[k]<2)return n;seen[k]=(seen[k]||0)+1;return n+" "+seen[k]}
 CR.sz=sz;CR.f=f||Object.keys(SIZES[sz])[0];var fr=formRows(CR.f),pl=[];
@@ -775,7 +777,7 @@ if(f){rows.forEach(function(r,i){r.forEach(function(n,j){pl.push({n:uniq(n),p:[f
 if(gk){if(CR.rg)pl.unshift({n:uniq(gk),p:["GK"]});else tm.gk=gk}
 L.bench.forEach(function(n){pl.push({n:uniq(n),p:[]})});
 tm.pl=pl;LAST=null;crRender();if(!CR.rg&&gk)$("cgk").value=gk;
-impMsg("✓ "+pl.length+" players · "+CR.f+(f?"":" (formation guessed)")+". Check the names, then tap a 2nd position for each player.","ok")}
+impMsg("✓ "+pl.length+" players · "+CR.f+(miss?" (count didn't match a match type — check the list)":f?"":" (formation guessed)")+". Check the names, then tap a 2nd position for each player.","ok")}
 
 $("cadd").onclick=function(){CR.teams[CR.t].pl.push({n:"",p:[]});crRender()};
 $("cgen").onclick=function(){crErr("");if(!$("cname").value.trim())return crErr("Enter a match name");if(!$("cby").value.trim())return crErr("Enter your name");
