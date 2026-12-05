@@ -239,8 +239,8 @@ body.evo .ev.evpop{opacity:1;pointer-events:auto;transform:translateX(-50%) tran
 .sog{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px 10px 6px;margin-bottom:10px}
 .sogt{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:8px 0 4px;color:var(--mute)}
 .eosc{text-align:center;font-size:40px;font-weight:900;color:#fff;margin:6px 0 2px;font-variant-numeric:tabular-nums}
-#eoc{width:100%;font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:15px;margin-top:4px;background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405}
-#eok{width:100%;font:inherit;font-size:15px;font-weight:700;border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:12px;margin-top:10px;background:transparent;color:#f1d27a}
+#hoc,#eoc{width:100%;font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:15px;margin-top:4px;background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405}
+#hok,#eok{width:100%;font:inherit;font-size:15px;font-weight:700;border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:12px;margin-top:10px;background:transparent;color:#f1d27a}
 #go.ended{opacity:.55}
 #soc{width:100%;font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:15px;margin-top:4px;background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405}
 .sotm{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:8px}.sotm b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums;background:rgba(212,175,55,.15);padding:2px 10px;border-radius:8px}.lvd{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.25);animation:bl 1s infinite}@keyframes bl{50%{opacity:.3}}
@@ -332,6 +332,7 @@ body.homeon>*:not(#home){display:none!important}
 <div id="cpv"></div><div class="cdock"><div id="cerr" class="cerr"></div><button id="cgen" class="hb wide">Build rotation</button><button id="csave" class="hb wide" hidden>Create match</button></div>
 </div></div>
 <div class="sov" id="so"><div class="sob"><div class="sotm"><span class="lvd"></span>Clock running <b id="sotm">00:00</b></div><div class="sot" id="sot"></div><div class="sos">Make these changes on the pitch</div><div id="sol"></div><button id="soc">Confirm — done</button></div></div>
+<div class="sov" id="ho"><div class="sob"><div class="sot">Half-time</div><div class="eosc" id="hosc"></div><div class="sos" id="hot"></div><div class="sos">End the first half when the referee blows. The 2nd half starts from 45:00.</div><button id="hoc" class="eoc2">End 1st half</button><button id="hok" class="eok2">Not yet</button></div></div>
 <div class="sov" id="eo"><div class="sob"><div class="sot">Full time · 90:00</div><div class="eosc" id="eosc"></div><div class="sos">End the match? The clock stops on every phone.</div><button id="eoc">End match</button><button id="eok">Keep playing</button></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <script>
@@ -343,7 +344,7 @@ if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"
 if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};try{var _y=new XMLHttpRequest();_y.open("GET",FB+"/match/setup.json",false);_y.send();var _ls=JSON.parse(_y.responseText);if(_ls){SETUP.lplan=_ls.plan;SETUP.players=_ls.players}}catch(e){}}
 var PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.round(5400/PS),LP=NPd-1,MSUB=(SETUP&&+SETUP.ms)||0,PM=PS/60;
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="44",OFF=0;function now(){return Date.now()+OFF}
+var VER="45",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -454,7 +455,7 @@ t0=now();run=true;tm=setInterval(tick,250);lock();$("go").textContent="Pause";sa
 upd()};
 $("rs").onclick=function(){$("cf").style.display="flex"};
 $("cno").onclick=function(){$("cf").style.display="none"};
-$("cyes").onclick=function(){$("cf").style.display="none";window._endNo=0;window._endW=0;run=false;clearInterval(tm);unlock();sec=0;base=0;per=0;lastP=0;warned=-1;EV=[];sev();CONF=0;window._due=0;if(window.rput)rput('conf',0);if(window.dueChk)dueChk();$("go").textContent="Start";save();draw();upd()};
+$("cyes").onclick=function(){$("cf").style.display="none";window._endNo=0;window._endW=0;window._htNo=0;window._htW=0;run=false;clearInterval(tm);unlock();sec=0;base=0;per=0;lastP=0;warned=-1;EV=[];sev();CONF=0;window._due=0;if(window.rput)rput('conf',0);if(window.dueChk)dueChk();$("go").textContent="Start";save();draw();upd()};
 $("tw").onclick=function(){team="w";save();draw()};
 $("tb").onclick=function(){team="b";save();draw()};
 $("strip").onclick=function(e){var b=e.target.closest("button");if(b){per=+b.dataset.i;draw()}};
@@ -591,8 +592,9 @@ $("sot").textContent="Substitution — minute "+(k*PM);var h="";["w","b"].forEac
 $("sol").innerHTML=h||'<div class="sos">No changes</div>';el.style.display="flex"}
 $("soc").onclick=function(){var k=+$("so").dataset.k;if(!k)return;CONF=k;rput("conf",k);save();$("so").style.display="none";lastP=per=Math.min(CONF,Math.min(LP,Math.floor(sec/PS)));draw();dueChk()};
 setInterval(dueChk,1000);
-function htChk(){if(run&&sec>=2700&&base<2700000&&sec-2700<20){run=false;clearInterval(tm);unlock();base=2700000;sec=2700;$("go").textContent="Start 2nd half";save();upd();
-try{ac&&whistle(ac,ac.currentTime+0.02,[[0,0.5],[0.7,1.2]])}catch(e){}try{navigator.vibrate&&navigator.vibrate([500,200,900])}catch(e){}}}
+function htChk(){var el=$("ho"),show=run&&sec>=2700&&base<2700000&&!window._htNo;if(show&&el.style.display!=="flex"){$("hosc").textContent=score("w")+" - "+score("b");el.style.display="flex";if(!window._htW){window._htW=1;try{ac&&whistle(ac,ac.currentTime+0.02,[[0,0.5],[0.7,1.2]])}catch(e){}try{navigator.vibrate&&navigator.vibrate([500,200,900])}catch(e){}}}else if(!show&&el.style.display==="flex")el.style.display="none";if(show)$("hot").textContent="45:00 · now "+fmt(sec)}
+$("hoc").onclick=function(){run=false;clearInterval(tm);unlock();base=2700000;sec=2700;$("go").textContent="Start 2nd half";$("ho").style.display="none";save();upd()};
+$("hok").onclick=function(){window._htNo=1;$("ho").style.display="none"};
 setInterval(htChk,500);
 function endChk(){var el=$("eo"),show=run&&sec>=5400&&!window._endNo;if(show&&el.style.display!=="flex"){$("eosc").textContent=score("w")+" - "+score("b");el.style.display="flex";if(!window._endW){window._endW=1;try{ac&&whistle(ac,ac.currentTime+0.02,[[0,0.5],[0.7,0.5],[1.4,1.5]])}catch(e){}try{navigator.vibrate&&navigator.vibrate([500,200,500,200,900])}catch(e){}}}else if(!show&&el.style.display==="flex")el.style.display="none";
 var g=$("go");if(g)g.classList.toggle("ended",!run&&sec>=5400)}
