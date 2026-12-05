@@ -415,6 +415,15 @@ body.running .time{animation:tglow 2s infinite}
 #hv .hb{font-size:14px!important;padding:11px 14px!important;white-space:nowrap;border-radius:14px!important}
 #hv .hh{flex-wrap:nowrap!important}
 #hv .brand img{box-shadow:0 0 30px rgba(241,210,122,.3)}
+
+/* sub animation */
+.pitch .p.ghost{animation:ghostOut 1.1s cubic-bezier(.5,0,.75,0) forwards;pointer-events:none;z-index:1}
+.pitch .p.ghost .dot{background:#ef4444!important;border-color:#ef4444!important}
+.pitch .p.ghost .nm{background:rgba(239,68,68,.85)!important}
+@keyframes ghostOut{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + 160px),-50%) scale(.6)}}
+.pitch .p.enter{animation:subIn 1s .35s cubic-bezier(.2,.9,.3,1.2) both;z-index:2}
+@keyframes subIn{0%{opacity:0;transform:translate(calc(-50% - 160px),-50%) scale(.6)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.pitch .p.enter .dot{box-shadow:0 0 0 0 rgba(74,222,128,.8),0 0 24px rgba(74,222,128,.6)!important;border-color:#4ade80!important}
 </style>
 </head>
 <body>
@@ -480,7 +489,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="82",OFF=0;function now(){return Date.now()+OFF}
+var VER="83",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -563,12 +572,12 @@ var h="";cs.forEach(function(c){h+=rowH(c,1)});
 if(!cs.length)h='<div style="color:var(--mute)">No changes, everyone stays.</div>';
 $("chg").innerHTML=h;
 var f="",on=[];
-var RGK=POS.indexOf("GK")>=0;(RGK?POS:POS.concat(["GK"])).forEach(function(p){
-var nm=(p==="GK"&&!RGK)?(d.gk==="GK"?"Goalkeeper":d.gk):d[p][per];
+var RGK=POS.indexOf("GK")>=0,LPm=window._lpm,anim=LPm&&LPm.t===team&&LPm.k!==per&&Math.abs(LPm.k-per)===1,nowM={},ghosts="";(RGK?POS:POS.concat(["GK"])).forEach(function(p){
+var nm=(p==="GK"&&!RGK)?(d.gk==="GK"?"Goalkeeper":d.gk):d[p][per];nowM[p]=nm;var mv=anim&&LPm.m[p]&&LPm.m[p]!==nm;if(mv)ghosts+='<div class="p ghost" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+'"></div><span class="nm">'+esc(LPm.m[p])+'</span></div>';
 var ch=cs.some(function(c){return c[2]===p});
 if(p!=="GK"||RGK)on.push(nm);
-f+='<div class="p'+(ch?" chg":"")+'" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+';color:'+(p==="GK"||d.dot==="#fff"?"#111":"#fff")+'">'+esc(String(nm||"").replace(/[^\p{L}\p{N}]/gu,"").slice(0,2).toUpperCase())+'</div><span class="nm'+(ch?" c":"")+(window.inBin&&(inBin(team,p==="GK"?"__gk":nm)||isWait(team,nm))?" off":"")+'">'+nm+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+L5(p)+'</div></div>'});
-$("pl").innerHTML=f;
+f+='<div class="p'+(ch?" chg":"")+(mv?" enter":"")+'" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+';color:'+(p==="GK"||d.dot==="#fff"?"#111":"#fff")+'">'+esc(String(nm||"").replace(/[^\p{L}\p{N}]/gu,"").slice(0,2).toUpperCase())+'</div><span class="nm'+(ch?" c":"")+(window.inBin&&(inBin(team,p==="GK"?"__gk":nm)||isWait(team,nm))?" off":"")+'">'+nm+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+L5(p)+'</div></div>'});
+$("pl").innerHTML=ghosts+f;window._lpm={t:team,k:per,m:nowM};
 $("bn").innerHTML="<b>Bench:</b> "+d.all.filter(function(x){return on.indexOf(x)<0}).join(", ");
 var a='<div class="tl2">',cur=CONF;for(var k=1;k<NPd;k++){var x=chg(d,k),st=k<=cur?"done":(k===cur+1?"nxt":"");
 a+='<div class="tb2 '+st+'"><div class="tmk"><b>'+tl(k)+"'</b></div><div class=\"tbody\"><div class=\"tlab\">"+(st==="done"?"Done":st==="nxt"?"Next":"Minute "+tl(k))+'</div>'+x.map(srow).join("")+'</div></div>'}a+='</div>';
