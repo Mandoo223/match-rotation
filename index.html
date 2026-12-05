@@ -352,18 +352,28 @@ var FB="https://match-rotation-default-rtdb.firebaseio.com/m";
 var MID=(location.hash.match(/m=([\w-]+)/)||[])[1]||null,SETUP=null;
 if(!MID){try{if(localStorage.getItem("rot1")&&!sessionStorage.getItem("home"))MID="boudy"}catch(e){}}
 var LEG=MID==="boudy";
+var AK="AIzaSyCMIxGN-hUd3CpuM-uv9ZJyjRMD8uYculA",AUTH="";
+(function(){var f0=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&AUTH&&u.indexOf("firebaseio.com")>=0)u+=(u.indexOf("?")>=0?"&":"?")+"auth="+encodeURIComponent(AUTH);return f0.call(window,u,o)}})();
+function authGet(force){var st=null;try{st=JSON.parse(localStorage.getItem("kl_auth")||"null")}catch(e){}
+if(st&&!force&&st.exp>Date.now()+120000){AUTH=st.id;return Promise.resolve(AUTH)}
+function keep(id,rt,ttl){AUTH=id;try{localStorage.setItem("kl_auth",JSON.stringify({id:id,rt:rt,exp:Date.now()+(+ttl||3600)*1000}))}catch(e){}return id}
+function signUp(){return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+AK,{method:"POST",headers:{"content-type":"application/json"},body:'{"returnSecureToken":true}'}).then(function(r){return r.json()}).then(function(j){if(!j.idToken)throw 0;return keep(j.idToken,j.refreshToken,j.expiresIn)})}
+var p=st&&st.rt?fetch("https://securetoken.googleapis.com/v1/token?key="+AK,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(st.rt)}).then(function(r){return r.json()}).then(function(j){if(!j.id_token)throw 0;return keep(j.id_token,j.refresh_token,j.expires_in)}).catch(signUp):signUp();
+return p.catch(function(){return""})}
+setInterval(function(){authGet()},600000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")authGet()});
 function getJ(u){var c=new AbortController(),t=setTimeout(function(){c.abort()},10000);return fetch(u,{signal:c.signal,cache:"no-store"}).then(function(r){clearTimeout(t);return r.json()}).catch(function(){clearTimeout(t);return null})}
 function bootApp(){if(document.readyState==="loading")return document.addEventListener("DOMContentLoaded",bootApp);var b=document.getElementById("boot");if(b)b.remove();var s=document.createElement("script");s.text=document.getElementById("app").textContent;document.body.appendChild(s)}
-if(MID&&!LEG)getJ(FB+"/matches/"+MID+"/setup.json").then(function(x){SETUP=x;if(!SETUP)MID=null;bootApp()});
+function _boot(){if(MID&&!LEG)getJ(FB+"/matches/"+MID+"/setup.json").then(function(x){SETUP=x;if(!SETUP)MID=null;bootApp()});
 else if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};getJ(FB+"/match/setup.json").then(function(x){if(x){SETUP.lplan=x.plan;SETUP.players=x.players}bootApp()})}
-else bootApp();
+else bootApp()}
+Promise.race([authGet(),new Promise(function(r){setTimeout(r,6000)})]).then(_boot);
 </script>
 <script type="text/plain" id="app">
 var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.round(MT/PS),LP=NPd-1,MSUB=(SETUP&&+SETUP.ms)||0,PM=PS/60;
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="70",OFF=0;function now(){return Date.now()+OFF}
+var VER="71",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
