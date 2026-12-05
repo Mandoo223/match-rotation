@@ -350,7 +350,7 @@ if(MID&&!LEG){try{var _x=new XMLHttpRequest();_x.open("GET",FB+"/matches/"+MID+"
 if(LEG){SETUP={name:"Match 1",by:"Boudy",f:"4-3-3"};try{var _y=new XMLHttpRequest();_y.open("GET",FB+"/match/setup.json",false);_y.send();var _ls=JSON.parse(_y.responseText);if(_ls){SETUP.lplan=_ls.plan;SETUP.players=_ls.players}}catch(e){}}
 var PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.round(5400/PS),LP=NPd-1,MSUB=(SETUP&&+SETUP.ms)||0,PM=PS/60;
 var LK=LEG?"rot1":"mr_"+(MID||"none");
-var VER="52",OFF=0;function now(){return Date.now()+OFF}
+var VER="53",OFF=0;function now(){return Date.now()+OFF}
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
 var D0={
@@ -410,11 +410,11 @@ function tl(i){return i*PM}
 function pad(n){return(n<10?"0":"")+n}
 function fmt(s){return pad(Math.floor(s/60))+":"+pad(s%60)}
 function analysis(){
-var d=D[team],cur=sec>0?Math.min(LP,Math.floor(sec/PS)):-1,LC={A:"#e8b64a",M:"#3fb68b",D:"#4a8fe0",G:"#b07cf0"};
+var d=D[team],cur=sec>0&&sec<5400?Math.min(LP,Math.floor(sec/PS)):-1,LC={A:"#e8b64a",M:"#3fb68b",D:"#4a8fe0",G:"#b07cf0"};
 var h='<div class="lgd"><span><i style="background:'+LC.A+'"></i>Attack</span><span><i style="background:'+LC.M+'"></i>Midfield</span><span><i style="background:'+LC.D+'"></i>Defense</span><span><i class="bn"></i>Bench</span></div>';
 d.all.map(function(n){var on=[];for(var k=0;k<NPd;k++){var p=null;POS.forEach(function(q){if(d[q][k]===n)p=q});on.push(p)}return{n:n,on:on}})
 .sort(function(a,b){return b.on.filter(Boolean).length-a.on.filter(Boolean).length})
-.forEach(function(p){var pos=[],pm={},off=[];p.on.forEach(function(q,k){if(q&&pos.indexOf(q)<0)pos.push(q);if(q)pm[q]=(pm[q]||0)+PM;else off.push(tl(k)+"–"+tl(k+1))});
+.forEach(function(p){var pos=[],pm={},off=[];p.on.forEach(function(q,k){if(q&&pos.indexOf(q)<0)pos.push(q);if(q)pm[q]=(pm[q]||0)+PM;else if(k>0&&!p.on[k-1]&&off.length)off[off.length-1]=off[off.length-1].split("–")[0]+"–"+tl(k+1);else off.push(tl(k)+"–"+tl(k+1))});
 var strip=p.on.map(function(q,k){return'<span class="sg'+(q?"":" bn")+(k===cur?" now":"")+'"'+(q?' style="background:'+LC[lineOf(q)]+'"':'')+'>'+(q||"")+'</span>'}).join("");
 h+='<div class="pcd"><div class="pch"><b>'+esc(p.n)+'</b><span class="pmin">'+p.on.filter(Boolean).length*PM+"'</span></div>"+
 '<div class="strip">'+strip+'</div><div class="scl"><span>0</span><span>45</span><span>90</span></div>'+
@@ -602,7 +602,7 @@ $("sot").textContent="Substitution — minute "+(k*PM);var h="";["w","b"].forEac
 $("sol").innerHTML=h||'<div class="sos">No changes</div>';el.style.display="flex"}
 $("soc").onclick=function(){var k=+$("so").dataset.k;if(!k)return;CONF=k;rput("conf",k);save();$("so").style.display="none";lastP=per=Math.min(CONF,Math.min(LP,Math.floor(sec/PS)));draw();dueChk()};
 setInterval(dueChk,1000);
-function htChk(){var el=$("ho"),show=run&&sec>=2700&&base<2700000&&!window._htNo;if(show&&el.style.display!=="flex"){$("hosc").textContent=score("w")+" - "+score("b");el.style.display="flex";if(!window._htW){window._htW=1;try{ac&&whistle(ac,ac.currentTime+0.02,[[0,0.5],[0.7,1.2]])}catch(e){}try{navigator.vibrate&&navigator.vibrate([500,200,900])}catch(e){}}}else if(!show&&el.style.display==="flex")el.style.display="none";if(show)$("hot").textContent="45:00 · now "+fmt(sec)}
+function htChk(){var el=$("ho"),show=run&&sec>=2700&&sec<3000&&base<2700000&&!window._htNo&&$("so").style.display!=="flex";if(show&&el.style.display!=="flex"){$("hosc").textContent=score("w")+" - "+score("b");el.style.display="flex";if(!window._htW){window._htW=1;try{ac&&whistle(ac,ac.currentTime+0.02,[[0,0.5],[0.7,1.2]])}catch(e){}try{navigator.vibrate&&navigator.vibrate([500,200,900])}catch(e){}}}else if(!show&&el.style.display==="flex")el.style.display="none";if(show)$("hot").textContent="45:00 · now "+fmt(sec)}
 $("hoc").onclick=function(){run=false;clearInterval(tm);unlock();base=2700000;sec=2700;$("go").textContent="Start 2nd half";$("ho").style.display="none";save();upd()};
 $("hok").onclick=function(){window._htNo=1;$("ho").style.display="none"};
 setInterval(htChk,500);
@@ -710,7 +710,7 @@ $("cpl").oninput=function(e){if(e.target.classList.contains("pn")){CR.teams[CR.t
 $("cpl").onclick=function(e){var b=e.target.closest("button");if(!b)return;var pl=CR.teams[CR.t].pl;
 if(b.dataset.x!=null){pl.splice(+b.dataset.x,1);LAST=null;crRender();return}if(b.dataset.l!=null){var pk=pl[+b.dataset.l];pk.lock=!pk.lock;LAST=null;crRender();return}
 var p=pl[+b.dataset.i],q=b.dataset.q,k=p.p.indexOf(q);if(q==="ANY"){p.p=k>=0?[]:["ANY"]}else{p.p=p.p.filter(function(x){return x!=="ANY"});k=p.p.indexOf(q);if(k>=0)p.p.splice(k,1);else{if(p.p.length>=3){crErr("Max 3 positions per player");return}p.p.push(q)}}crErr("");LAST=null;crRender()};
-$("cpl").onchange=function(e){if(e.target.classList.contains("pn")){var pp=CR.teams[CR.t].pl[+e.target.dataset.i],rr=ROST[rkey(e.target.value)];if(rr&&!pp.p.length){var cp=curPos();pp.n=rr.n;pp.p=(rr.p||[]).filter(function(q){return q==="ANY"||cp.indexOf(q)>=0});if(rr.lock)pp.lock=true;LAST=null;crRender()}return}if(e.target.classList.contains("offs")){CR.teams[CR.t].pl[+e.target.dataset.i].off=e.target.value===""?null:+e.target.value;LAST=null}};
+$("cpl").onchange=function(e){if(e.target.classList.contains("pn")){var pp=CR.teams[CR.t].pl[+e.target.dataset.i],rr=ROST[rkey(e.target.value)];if(rr&&!pp.p.length){var cp=curPos(),fp=(rr.p||[]).filter(function(q){return q==="ANY"||cp.indexOf(q)>=0});if(fp.length){pp.n=rr.n;pp.p=fp;if(rr.lock)pp.lock=true;LAST=null;setTimeout(crRender,0)}}return}if(e.target.classList.contains("offs")){CR.teams[CR.t].pl[+e.target.dataset.i].off=e.target.value===""?null:+e.target.value;LAST=null}};
 $("civ").onclick=function(e){var b=e.target.closest("button");if(!b)return;CR.iv=+b.dataset.v;LAST=null;crRender()};$("cms").onclick=function(e){var b=e.target.closest("button");if(!b)return;CR.ms=+b.dataset.m;LAST=null;crRender()};
 $("cadd").onclick=function(){CR.teams[CR.t].pl.push({n:"",p:[]});crRender()};
 $("cgen").onclick=function(){crErr("");if(!$("cname").value.trim())return crErr("Enter a match name");if(!$("cby").value.trim())return crErr("Enter your name");
