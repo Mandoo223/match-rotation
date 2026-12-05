@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KoraLog</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0c1210"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="KoraLog"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--bg:#f3f1ea;--card:#fff;--ink:#1b1f1c;--mute:#6a6f69;--line:#dcd9ce;--grass:#2c7a45;--amber:#f2b01e;--out:#b3402a;--in:#1f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121512;--card:#1c211d;--ink:#eef1ec;--mute:#9aa29a;--line:#2e352f;--out:#ee8b73;--in:#6fd6a0}}
@@ -336,6 +336,40 @@ body.homeon>*:not(#home){display:none!important}
 .hempty{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:48px 20px;margin-top:10px;border:1px dashed rgba(241,210,122,.3);border-radius:18px;color:var(--mute)}
 .hempty b{color:var(--ink);font-size:17px}
 #cv #cms button,#cv #civ button{font-size:13px;white-space:nowrap;padding:10px 4px}
+
+/* ---- polish v1 ---- */
+body{font-family:Inter,Cairo,system-ui,sans-serif!important;-webkit-font-smoothing:antialiased;letter-spacing:-.005em;background:radial-gradient(120% 60% at 50% -10%,rgba(212,175,55,.10),transparent 60%),#0b100e!important}
+input,button,select,textarea{font-family:inherit}
+#sw,#sk,#time,.sco,.m,.time{font-variant-numeric:tabular-nums}
+.card{background:linear-gradient(180deg,#151d19,#111714)!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:18px!important;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.25)!important}
+h2{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.nb{font-size:12px!important;padding:7px 12px!important;border-radius:999px!important;background:transparent!important;border:1px solid rgba(241,210,122,.35)!important;color:#f1d27a!important}
+.live span{animation:klpulse 2s infinite}
+@keyframes klpulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}70%{box-shadow:0 0 0 7px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.ev{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px}
+.ev button{flex-direction:column;gap:4px!important;padding:10px 4px!important;font-size:12px!important;font-weight:700!important;border-radius:14px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.07)!important;line-height:1.15}
+.ev button:active{transform:scale(.97);background:rgba(241,210,122,.12)!important}
+.ev button .ic2{font-size:16px}
+.go{box-shadow:0 10px 26px rgba(212,175,55,.28)}
+.bnav{background:rgba(14,19,17,.82)!important;border:1px solid rgba(255,255,255,.08)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.pitch{border-radius:20px!important;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.lg{padding:12px 2px!important}
+.lg .m{color:#f1d27a;font-weight:800}
+button{-webkit-tap-highlight-color:transparent}
+
+/* ---- matches list v2 ---- */
+.mc2{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:16px!important;border-radius:18px!important;background:linear-gradient(180deg,#151d19,#111714)!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.mc2:active{transform:scale(.99)}
+.mc2 .mcl b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.mc2 .mcl small{display:block;color:var(--mute);font-size:12px;margin-top:6px}
+.mtags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.mtags span{font-size:11px;font-weight:700;color:#cfd8d1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);border-radius:999px;padding:3px 8px}
+.mc2 .mcr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.mc2 .ms{display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap;font-size:20px;font-weight:800;color:#f1d27a;font-variant-numeric:tabular-nums;background:rgba(241,210,122,.08);border:1px solid rgba(241,210,122,.25);border-radius:12px;padding:6px 10px}
+.mc2 .ms em{font-style:normal;color:var(--mute);font-weight:600}
+.mc2 .td{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.4)}.mc2 .td.tw{background:#fff}.mc2 .td.tb{background:#111}
+.mc2 .arb{font-size:11px!important;font-weight:700;padding:4px 10px!important;border-radius:999px!important;background:transparent!important;border:1px solid rgba(255,255,255,.12)!important;color:var(--mute)!important}
+.mc:not(.mc2){background:linear-gradient(180deg,#151d19,#111714)!important;border:1px solid rgba(241,210,122,.25)!important;border-radius:18px!important}
 </style>
 </head>
 <body>
@@ -401,7 +435,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="75",OFF=0;function now(){return Date.now()+OFF}
+var VER="77",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -744,7 +778,7 @@ return fetch(FB+"/matches.json").then(function(r){return r.json()}).then(functio
 function homeList(){$("hl").innerHTML='<div class="hm">Loading…</div>';
 getList().then(function(all){var h='<a class="mc" href="#m=boudy"><div><b>Match 1</b><small>Created by Boudy · original</small></div><span>›</span></a>';
 var nArch=0;Object.keys(all||{}).sort(function(a,b){return(all[b].at||0)-(all[a].at||0)}).forEach(function(id){var st=all[id];if(!st)return;if(!!st.arch!==!!window._showArch){if(st.arch)nArch++;return}
-h+='<a class="mc" href="#m='+esc2(id)+'"><div><b>'+esc2(st.name)+'</b><small>Created by '+esc2(st.by)+' · '+esc2((st.size||"11")+"-a-side "+(st.f==="5"?"":st.f))+' · '+new Date(st.at).toLocaleDateString()+'</small></div><span class="ms">'+(st.sw||0)+' - '+(st.sk||0)+'</span><button class="arb" data-a="'+esc2(id)+'" data-v="'+(st.arch?0:1)+'">'+(st.arch?"Restore":"Archive")+'</button></a>'});
+h+='<a class="mc mc2" href="#m='+esc2(id)+'"><div class="mcl"><b>'+esc2(st.name)+'</b><div class="mtags"><span>'+esc2((st.size||"11")+"-a-side")+'</span>'+(st.f&&st.f!=="5"?'<span>'+esc2(st.f)+'</span>':'')+'<span>'+new Date(st.at).toLocaleDateString(undefined,{day:"numeric",month:"short"})+'</span></div><small>by '+esc2(st.by)+'</small></div><div class="mcr"><span class="ms"><i class="td tw"></i>'+(st.sw||0)+'<em>–</em>'+(st.sk||0)+'<i class="td tb"></i></span><button class="arb" data-a="'+esc2(id)+'" data-v="'+(st.arch?0:1)+'">'+(st.arch?"Restore":"Archive")+'</button></div></a>'});
 if(window._showArch)h='<button class="arT" id="arT">‹ Back to matches</button>'+h.replace(/<a class="mc" href="#m=boudy">[\s\S]*?<\/a>/,"");else if(nArch)h+='<button class="arT" id="arT">Archived matches ('+nArch+')</button>';
 if(h.indexOf('class="mc"')<0&&!window._showArch&&!nArch)h+='<div class="hempty"><b>No matches yet</b><span>Create your first match — it takes a minute.</span></div>';$("hl").innerHTML=h}).catch(function(){$("hl").innerHTML='<div class="hm">Could not load matches</div>'})}
 function curPos(){var p=FORMS[CR.f].pos.slice();if(CR.rg)p.push("GK");return p}
@@ -925,7 +959,7 @@ var ts=["w","b"].filter(function(t){return anyBad(t)});if(!ts.length)return;
 Promise.all(ts.map(function(t){var pl=teamPlayers(t);return genAsync(pl.map(function(p){return{n:p.n,p:p.p,off:p.off,lock:p.lock,ret:p.ret}}),POS,100,null,{five:FIVE,np:NPd,m:MSUB,ms:Math.max(2,Math.ceil(20/PM))})})).then(function(gs){if(run||sec>0)return;var ch=false;gs.forEach(function(g,i){if(g.err)return;var t=ts[i],np=g.plan;np.gk=D[t].gk;np.dot=D[t].dot;var nd={w:D.w,b:D.b};nd[t]=np;D=nd;ch=true});if(ch){rput("setup/plan",D);rput("plan",{w:D.w,b:D.b});draw()}})}
 setTimeout(autoFixAny,2500);
 if(LEG)rput("plan",{w:D.w,b:D.b});
-if(!MID){initHome();var _fromM=false;try{_fromM=sessionStorage.getItem("home")==="1";sessionStorage.removeItem("home")}catch(x){}if(!_fromM)$("hnew").click()}else{
+if(!MID){initHome();var _fromM=false;try{_fromM=sessionStorage.getItem("home")==="1";sessionStorage.removeItem("home")}catch(x){}}else{
 var hb=document.createElement("div");hb.className="mhd";hb.innerHTML='<a href="#" id="toHome"><img src="logo.png" alt="" class="mlogo">‹ Matches</a><span><b>'+esc2(SETUP.name)+'</b> · by '+esc2(SETUP.by)+' · '+esc2(SETUP.five?"5-a-side":SETUP.f)+'</span>';
 document.body.insertBefore(hb,document.body.firstChild);$("toHome").onclick=function(e){e.preventDefault();try{sessionStorage.setItem("home","1")}catch(x){}location.hash="";location.reload()}}
 draw();upd();dueChk();
