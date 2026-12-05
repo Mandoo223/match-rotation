@@ -351,7 +351,6 @@ body.homeon>*:not(#home){display:none!important}
 <script>
 var FB="https://match-rotation-default-rtdb.firebaseio.com/m";
 var MID=(location.hash.match(/m=([\w-]+)/)||[])[1]||null,SETUP=null;
-if(!MID){try{if(localStorage.getItem("rot1")&&!sessionStorage.getItem("home"))MID="boudy"}catch(e){}}
 var LEG=MID==="boudy";
 var AK="AIzaSyCMIxGN-hUd3CpuM-uv9ZJyjRMD8uYculA",AUTH="";
 (function(){var f0=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&AUTH&&u.indexOf("firebaseio.com")>=0)u+=(u.indexOf("?")>=0?"&":"?")+"auth="+encodeURIComponent(AUTH);return f0.call(window,u,o)}})();
@@ -374,7 +373,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="73",OFF=0;function now(){return Date.now()+OFF}
+var VER="74",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -898,7 +897,7 @@ var ts=["w","b"].filter(function(t){return anyBad(t)});if(!ts.length)return;
 Promise.all(ts.map(function(t){var pl=teamPlayers(t);return genAsync(pl.map(function(p){return{n:p.n,p:p.p,off:p.off,lock:p.lock,ret:p.ret}}),POS,100,null,{five:FIVE,np:NPd,m:MSUB,ms:Math.max(2,Math.ceil(20/PM))})})).then(function(gs){if(run||sec>0)return;var ch=false;gs.forEach(function(g,i){if(g.err)return;var t=ts[i],np=g.plan;np.gk=D[t].gk;np.dot=D[t].dot;var nd={w:D.w,b:D.b};nd[t]=np;D=nd;ch=true});if(ch){rput("setup/plan",D);rput("plan",{w:D.w,b:D.b});draw()}})}
 setTimeout(autoFixAny,2500);
 if(LEG)rput("plan",{w:D.w,b:D.b});
-if(!MID){initHome()}else{
+if(!MID){initHome();var _fromM=false;try{_fromM=sessionStorage.getItem("home")==="1";sessionStorage.removeItem("home")}catch(x){}if(!_fromM)$("hnew").click()}else{
 var hb=document.createElement("div");hb.className="mhd";hb.innerHTML='<a href="#" id="toHome"><img src="logo.png" alt="" class="mlogo">‹ Matches</a><span><b>'+esc2(SETUP.name)+'</b> · by '+esc2(SETUP.by)+' · '+esc2(SETUP.five?"5-a-side":SETUP.f)+'</span>';
 document.body.insertBefore(hb,document.body.firstChild);$("toHome").onclick=function(e){e.preventDefault();try{sessionStorage.setItem("home","1")}catch(x){}location.hash="";location.reload()}}
 draw();upd();dueChk();
