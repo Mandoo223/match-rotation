@@ -372,13 +372,39 @@ button{-webkit-tap-highlight-color:transparent}
 .mc2 .arb{font-size:11px!important;font-weight:700;padding:4px 10px!important;border-radius:999px!important;background:transparent!important;border:1px solid rgba(255,255,255,.12)!important;color:var(--mute)!important}
 .mc:not(.mc2){background:linear-gradient(180deg,#151d19,#111714)!important;border:1px solid rgba(241,210,122,.25)!important;border-radius:18px!important}
 .shr{background:linear-gradient(90deg,#b8902a,#f1d27a)!important;color:#1a1405!important;border:0!important}
+
+/* ---- wow ---- */
+@keyframes bootp{0%,100%{transform:scale(1);box-shadow:0 0 40px rgba(241,210,122,.25)}50%{transform:scale(1.05);box-shadow:0 0 80px rgba(241,210,122,.5)}}
+.pbar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);margin:14px 4px 0;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#b8902a,#f1d27a);transition:width .25s linear;box-shadow:0 0 12px rgba(241,210,122,.6)}
+.pbar i.hot{background:linear-gradient(90deg,#f97316,#ef4444);box-shadow:0 0 14px rgba(239,68,68,.7);animation:hotp 1s ease-in-out infinite}
+@keyframes hotp{50%{opacity:.6}}
+body.running .time{animation:tglow 2s infinite}
+@keyframes tglow{0%{box-shadow:0 0 0 0 rgba(241,210,122,.55)}70%{box-shadow:0 0 0 12px rgba(241,210,122,0)}100%{box-shadow:0 0 0 0 rgba(241,210,122,0)}}
+.sco b{background:linear-gradient(180deg,#fbe7a6,#c9a03a);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 4px 14px rgba(241,210,122,.25))}
+.pitch{background:radial-gradient(120% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.45)),repeating-linear-gradient(180deg,#1d6b3c 0 44px,#185f35 44px 88px)!important;border:1px solid rgba(255,255,255,.12)!important}
+.pitch>i{border-color:rgba(255,255,255,.35)!important}
+.pitch .dot{width:38px!important;height:38px!important;display:grid;place-items:center;font-size:12px;font-weight:800;letter-spacing:.02em;border:2px solid rgba(241,210,122,.85)!important;box-shadow:0 6px 14px rgba(0,0,0,.45);margin-bottom:4px!important}
+.pitch .p.chg .dot{animation:chgp 1.6s ease-in-out infinite;border-color:#4ade80!important}
+@keyframes chgp{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}70%{box-shadow:0 0 0 12px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.pitch .nm{font-size:12px!important;font-weight:700;background:rgba(0,0,0,.45);padding:1px 7px!important;border-radius:999px!important}
+.pitch .ps{font-size:9px;font-weight:800;letter-spacing:.06em;color:#f1d27a!important;opacity:.85}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card,.pitch,.mc,.strip{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.mc:nth-child(2){animation-delay:.05s}.mc:nth-child(3){animation-delay:.1s}.mc:nth-child(4){animation-delay:.15s}
+#sol>*{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}#sol>*:nth-child(2){animation-delay:.06s}#sol>*:nth-child(3){animation-delay:.12s}#sol>*:nth-child(4){animation-delay:.18s}
+.sob{border:1px solid rgba(241,210,122,.55)!important;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 80px rgba(241,210,122,.12)!important}
+.hb,.go{position:relative;overflow:hidden}
+.hb::after,.go::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 3.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="card seg" id="teams"><button id="tw" class="on">White</button><button id="tb">Black</button></div>
 <div class="card clock bc">
 <div class="mh"><div class="tm2"><span class="crest w"></span><span>White</span></div><div class="mid"><div class="sco"><b id="sw">0</b><i>-</i><b id="sk">0</b></div><div class="time" id="time">00:00</div></div><div class="tm2"><span class="crest b"></span><span>Black</span></div></div>
-<div class="tick"><span class="lv"></span><span id="next">Press Start when the match kicks off</span></div>
+<div class="pbar"><i id="pbi"></i></div><div class="tick"><span class="lv"></span><span id="next">Press Start when the match kicks off</span></div>
 <div class="ctl"><button class="go" id="go">Start</button><button id="rs">Reset</button></div>
 </div>
 <div class="card sc"><div class="live" id="live"><span></span>Live sync</div><div id="ver" class="ver"></div><button id="nb" class="nb">Enable notifications</button><div id="nh" class="ver"></div>
@@ -411,7 +437,7 @@ button{-webkit-tap-highlight-color:transparent}
 <div class="sov" id="ho"><div class="sob"><div class="sot">Half-time</div><div class="eosc" id="hosc"></div><div class="sos" id="hot"></div><div class="sos">End the first half when the referee blows. The 2nd half starts from <span class="htm">45:00</span>.</div><button id="hoc" class="eoc2">End 1st half</button><button id="hok" class="eok2">Not yet</button></div></div>
 <div class="sov" id="eo"><div class="sob"><div class="sot">Full time · <span class="ftm">90:00</span></div><div class="eosc" id="eosc"></div><div class="sos">End the match? The clock stops on every phone.</div><button id="eoc">End match</button><button id="eok">Keep playing</button></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
-<div id="boot" style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#0c1210;color:#f1d27a;font-weight:800;font-size:18px">Loading…</div>
+<div id="boot" style="position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:radial-gradient(60% 40% at 50% 45%,rgba(241,210,122,.18),transparent 70%),#080c0a;color:#f1d27a;font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.3em;font-size:13px"><img src="logo.png" alt="" style="width:110px;height:110px;border-radius:26px;animation:bootp 1.6s ease-in-out infinite"><span>KORALOG</span></div>
 <script>
 var FB="https://match-rotation-default-rtdb.firebaseio.com/m";
 var MID=(location.hash.match(/m=([\w-]+)/)||[])[1]||null,SETUP=null;
@@ -437,7 +463,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="79",OFF=0;function now(){return Date.now()+OFF}
+var VER="80",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -524,7 +550,7 @@ var RGK=POS.indexOf("GK")>=0;(RGK?POS:POS.concat(["GK"])).forEach(function(p){
 var nm=(p==="GK"&&!RGK)?(d.gk==="GK"?"Goalkeeper":d.gk):d[p][per];
 var ch=cs.some(function(c){return c[2]===p});
 if(p!=="GK"||RGK)on.push(nm);
-f+='<div class="p" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+'"></div><span class="nm'+(ch?" c":"")+(window.inBin&&(inBin(team,p==="GK"?"__gk":nm)||isWait(team,nm))?" off":"")+'">'+nm+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+L5(p)+'</div></div>'});
+f+='<div class="p'+(ch?" chg":"")+'" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+';color:'+(p==="GK"||d.dot==="#fff"?"#111":"#fff")+'">'+esc(String(nm||"").replace(/[^\p{L}\p{N}]/gu,"").slice(0,2).toUpperCase())+'</div><span class="nm'+(ch?" c":"")+(window.inBin&&(inBin(team,p==="GK"?"__gk":nm)||isWait(team,nm))?" off":"")+'">'+nm+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+L5(p)+'</div></div>'});
 $("pl").innerHTML=f;
 $("bn").innerHTML="<b>Bench:</b> "+d.all.filter(function(x){return on.indexOf(x)<0}).join(", ");
 var a='<div class="tl2">',cur=CONF;for(var k=1;k<NPd;k++){var x=chg(d,k),st=k<=cur?"done":(k===cur+1?"nxt":"");
@@ -541,7 +567,7 @@ upd();
 function upd(){
 var sm=document.getElementById('sotm');if(sm)sm.textContent=fmt(sec);
 if(window.sinbin)sinbin();
-$("time").textContent=fmt(sec);
+$("time").textContent=fmt(sec);try{var pf=sec>=MT?1:(sec%PS)/PS,lft=PS-(sec%PS),pb=$("pbi");pb.style.width=(pf*100)+"%";pb.className=run&&lft<=60&&sec<PS*LP?"hot":"";document.body.classList.toggle("running",!!run)}catch(e){}
 if(run&&sec<MT){var l=PS*(Math.floor(sec/PS)+1)-sec;$("next").textContent=sec>=PS*LP?"No more substitutions, play to the end":"Next substitution in "+fmt(l)}
 else if(sec>=MT)$("next").textContent=run?"Full time — tap End match":"Full time · "+score("w")+" - "+score("b");
 else $("next").textContent=!FIVE&&sec===(MT/2)?"Half-time · "+score("w")+" - "+score("b")+" — tap Start 2nd half":sec?"Paused":"Press Start when the match kicks off";
