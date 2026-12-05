@@ -363,7 +363,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="68",OFF=0;function now(){return Date.now()+OFF}
+var VER="69",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -756,8 +756,8 @@ function prepImg(f){return new Promise(function(res){var u=URL.createObjectURL(f
 function ocrBoth(f){var W=null;return Tesseract.createWorker("eng+ara").then(function(w){W=w;return prepImg(f)}).then(function(pf){return Promise.all([pf?W.recognize(pf,{},{blocks:true,text:true}):null,W.recognize(f,{},{blocks:true,text:true})])}).then(function(rs){W.terminate();var c=rs.filter(Boolean).map(function(r){return parseLineup(r.data)}).filter(Boolean);function n(L){return L.rows.reduce(function(a,r){return a+r.length},0)}function ok(L){var t=n(L);return[4,5,6,7,10,11].indexOf(t)>=0}c.sort(function(a,b){return(ok(b)-ok(a))||(n(b)+b.bench.length-n(a)-a.bench.length)});var B=c[0];if(B&&B.rows.length&&B.rows[0].length>1)c.slice(1).forEach(function(o){if(o.rows.length&&o.rows[0].length===1&&B.rows[0].length>1)B.rows.unshift(o.rows[0])});return B||null})}
 function parseLineup(data){var W=[];(data.words||[]).forEach(function(w){W.push(w)});if(!W.length&&data.blocks)data.blocks.forEach(function(b){b.paragraphs.forEach(function(p){p.lines.forEach(function(l){l.words.forEach(function(w){W.push(w)})})})});
 var benchY=null;W.forEach(function(w){if(/^bench$|^subs$|^substitutes$|^البدلاء$|^احتياط/i.test(w.text.trim()))benchY=w.bbox.y0});
-var stop=/^(bench|subs|substitutes|yalla|hagz|vs|captain|gk|البدلاء|احتياطي?)$/i;
-var C=W.filter(function(w){var t=w.text.replace(/[‎‏]/g,"").trim();w.t=t;var ar=/[\u0600-\u06FF]/.test(t);return w.confidence>=(ar?60:60)&&(!ar||t.length>=3)&&(ar||/^[A-Z]/.test(t)||w.confidence>=85)&&t.length>=2&&/^[A-Za-z؀-ۿ][A-Za-z؀-ۿ.'\-]*$/.test(t)&&!stop.test(t)});
+var logoB=-1;W.forEach(function(w){if(/hagz|yalla/i.test(w.text))logoB=Math.max(logoB,w.bbox.y1)});W=W.filter(function(w){return w.bbox.y0>logoB});var stop=/^(bench|subs|substitutes|yalla|hagz|vs|captain|gk|البدلاء|احتياطي?)$/i;
+var C=W.filter(function(w){var t=w.text.replace(/[‎‏]/g,"").trim();w.t=t;var ar=/[\u0600-\u06FF]/.test(t);return w.confidence>=(ar?60:60)&&(!ar||t.length>=3)&&(ar||/^[A-Z]/.test(t)||w.confidence>=85)&&(ar||t.length>3||w.confidence>=80)&&t.length>=2&&/^[A-Za-z؀-ۿ][A-Za-z؀-ۿ.'\-]*$/.test(t)&&!stop.test(t)});
 if(!C.length)return null;var hs=C.map(function(w){return w.bbox.y1-w.bbox.y0}).sort(function(a,b){return a-b}),mh=hs[Math.floor(hs.length/2)];
 C=C.filter(function(w){var h=w.bbox.y1-w.bbox.y0;return h>mh*0.6&&h<mh*1.6});
 C.sort(function(a,b){return(a.bbox.y0+a.bbox.y1)-(b.bbox.y0+b.bbox.y1)});var rows=[];C.forEach(function(w){var yc=(w.bbox.y0+w.bbox.y1)/2,r=rows[rows.length-1];if(r&&Math.abs(r.y-yc)<mh*0.8)r.w.push(w);else rows.push({y:yc,w:[w]})});
@@ -765,7 +765,7 @@ rows.forEach(function(r){r.w.sort(function(a,b){return a.bbox.x0-b.bbox.x0});var
 var bench=[],pitch=[];rows.forEach(function(r){if(benchY!=null&&r.y>benchY-mh)bench=bench.concat(r.n.map(function(x){return x.t}));else pitch.push(r)});
 pitch.sort(function(a,b){return b.y-a.y});return{rows:pitch.map(function(r){return r.n.map(function(x){return x.t})}),bench:bench}}
 function formRows(f){var xy=FORMS[f].xy,ps=FORMS[f].pos.slice().sort(function(a,b){return xy[b][1]-xy[a][1]}),rows=[];ps.forEach(function(q){var r=rows[rows.length-1];if(r&&Math.abs(xy[r[0]][1]-xy[q][1])<8)r.push(q);else rows.push([q])});rows.forEach(function(r){r.sort(function(a,b){return xy[a][0]-xy[b][0]})});return rows}
-function impApply(L){window._lastL=L;if(!L||!L.rows.length)return impMsg("No names found. Use a screenshot that shows the names clearly.","er");
+window._imp=function(L){impApply(L)};function impApply(L){window._lastL=L;if(!L||!L.rows.length)return impMsg("No names found. Use a screenshot that shows the names clearly.","er");
 var rows=L.rows.slice(),gk=null;if(rows[0].length===1){gk=rows.shift()[0]}
 var out=rows.reduce(function(a,r){return a+r.length},0),sz=null;Object.keys(SIZES).forEach(function(z){var any=Object.keys(SIZES[z])[0];if(SIZES[z][any].pos.length===out)sz=z});
 if(!sz&&gk){var all=out+1;Object.keys(SIZES).forEach(function(z){var any=Object.keys(SIZES[z])[0];if(SIZES[z][any].pos.length===all)sz=z})}
@@ -777,7 +777,7 @@ if(f){rows.forEach(function(r,i){r.forEach(function(n,j){pl.push({n:uniq(n),p:[f
 if(gk){if(CR.rg)pl.unshift({n:uniq(gk),p:["GK"]});else tm.gk=gk}
 L.bench.forEach(function(n){pl.push({n:uniq(n),p:[]})});
 tm.pl=pl;LAST=null;crRender();if(!CR.rg&&gk)$("cgk").value=gk;
-impMsg("✓ "+pl.length+" players · "+CR.f+(miss?" (count didn't match a match type — check the list)":f?"":" (formation guessed)")+". Check the names, then tap a 2nd position for each player.","ok")}
+impMsg(CR.sz==="5"?"✓ "+pl.length+" players"+(gk?" · goalkeeper "+gk:"")+(miss?" (check the list)":"")+". Check the names, then Build rotation.":"✓ "+pl.length+" players · "+CR.f+(miss?" (count didn't match a match type — check the list)":f?"":" (formation guessed)")+". Check the names, then tap a 2nd position for each player.","ok")}
 
 $("cadd").onclick=function(){CR.teams[CR.t].pl.push({n:"",p:[]});crRender()};
 $("cgen").onclick=function(){crErr("");if(!$("cname").value.trim())return crErr("Enter a match name");if(!$("cby").value.trim())return crErr("Enter your name");
