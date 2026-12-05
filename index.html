@@ -363,7 +363,7 @@ var PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.round(5400/PS),LP=NPd-1,MSUB=(SETUP&
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="63",OFF=0;function now(){return Date.now()+OFF}
+var VER="64",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -660,7 +660,7 @@ var free=names.filter(function(n){return!POSL.some(function(q){return hist[hist.
 hist.forEach(rec);
 for(var k=hist.length;k<NP;k++){var prev=hist[k-1],nx={};POSL.forEach(function(q){nx[q]=prev[q]});var onN=POSL.map(function(q){return nx[q]}),bench=names.filter(function(n){return onN.indexOf(n)<0});
 if(bench.length){var cand=POSL.filter(function(q){return q!=="GK"});var oq=cand.sort(function(a,b){return(orun[nx[b]]-orun[nx[a]])||(pl[nx[b]]-pl[nx[a]])||(a<b?-1:1)})[0];var inn=bench.sort(function(a,b){return(wait[b]-wait[a])||(pl[a]-pl[b])})[0];nx[oq]=inn}
-if(hasGK&&k%2===0){var cur=nx.GK,oc=POSL.filter(function(q){return q!=="GK"}).sort(function(a,b){return(gkc[nx[a]]-gkc[nx[b]])||(pl[nx[b]]-pl[nx[a]])})[0];if(oc&&nx[oc]!==cur&&gkc[nx[oc]]<=gkc[cur]){nx.GK=nx[oc];nx[oc]=cur}}
+if(hasGK){var cur=nx.GK,oc=POSL.filter(function(q){return q!=="GK"}).sort(function(a,b){return(gkc[nx[a]]-gkc[nx[b]])||(pl[nx[b]]-pl[nx[a]])})[0];if(oc&&nx[oc]!==cur&&gkc[nx[oc]]<=gkc[cur]){nx.GK=nx[oc];nx[oc]=cur}}
 hist.push(nx);rec(nx)}
 var plan={all:names};POSL.forEach(function(q){plan[q]=hist.map(function(h){return h[q]})});return{plan:plan}}
 var NP=opt.np||9,S=POSL.length,N=players.length,B=N-S,MS=opt.m?Math.min(opt.m,B):B;if(N<S)return{err:"Need at least "+S+" players"};
