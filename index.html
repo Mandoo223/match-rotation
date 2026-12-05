@@ -424,6 +424,23 @@ body.running .time{animation:tglow 2s infinite}
 .pitch .p.enter{animation:subIn 1s .35s cubic-bezier(.2,.9,.3,1.2) both;z-index:2}
 @keyframes subIn{0%{opacity:0;transform:translate(calc(-50% - 160px),-50%) scale(.6)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .pitch .p.enter .dot{box-shadow:0 0 0 0 rgba(74,222,128,.8),0 0 24px rgba(74,222,128,.6)!important;border-color:#4ade80!important}
+
+/* touch lock */
+.lkb{flex:0 0 52px!important;font-size:20px!important}
+.lko{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:radial-gradient(60% 40% at 50% 40%,rgba(241,210,122,.12),transparent 70%),rgba(4,6,5,.985);touch-action:none;user-select:none;-webkit-user-select:none}
+.lko.on{display:flex}
+.lkc{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px}
+.lkt{font-size:84px;font-weight:900;font-variant-numeric:tabular-nums;color:#f1d27a;letter-spacing:-.02em;text-shadow:0 0 40px rgba(241,210,122,.35)}
+.lkn{font-size:16px;font-weight:700;color:#cfd8d1;min-height:22px}
+.lko.due .lkn{color:#fca5a5;animation:hotp 1s infinite}
+.lko.due .lkt{color:#f87171}
+.lkh{position:relative;width:110px;height:110px;margin-top:30px;display:grid;place-items:center;cursor:pointer;-webkit-touch-callout:none}
+.lkh svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.lkh circle{fill:none;stroke-width:6}
+.lkr0{stroke:rgba(255,255,255,.12)}
+.lkr{stroke:#f1d27a;stroke-linecap:round;stroke-dasharray:277;stroke-dashoffset:277}
+.lkh span{font-size:38px}
+.lks{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 </head>
 <body>
@@ -431,7 +448,7 @@ body.running .time{animation:tglow 2s infinite}
 <div class="card clock bc">
 <div class="mh"><div class="tm2"><span class="crest w"></span><span>White</span></div><div class="mid"><div class="sco"><b id="sw">0</b><i>-</i><b id="sk">0</b></div><div class="time" id="time">00:00</div></div><div class="tm2"><span class="crest b"></span><span>Black</span></div></div>
 <div class="pbar"><i id="pbi"></i></div><div class="tick"><span class="lv"></span><span id="next">Press Start when the match kicks off</span></div>
-<div class="ctl"><button class="go" id="go">Start</button><button id="rs">Reset</button></div>
+<div class="ctl"><button class="go" id="go">Start</button><button id="lkb" class="lkb" aria-label="Lock screen">🔒</button><button id="rs">Reset</button></div>
 </div>
 <div class="card sc"><div class="live" id="live"><span></span>Live sync</div><div id="ver" class="ver"></div><button id="nb" class="nb">Enable notifications</button><div id="nh" class="ver"></div>
 <div class="ev"><button data-e="g"><span class="ic ball"></span>Goal</button><button data-e="y"><span class="ic yc"></span>Yellow</button><button data-e="r"><span class="ic rc"></span>Red</button><button data-x="swap"><span class="ic2">⇄</span>Swap</button><button data-x="inj"><span class="ic2">✚</span>Injury</button><button data-x="pos" class="nf5"><span class="ic2">↕</span>Position change</button><button data-x="late"><span class="ic2">⏱</span>Late</button></div>
@@ -459,7 +476,7 @@ body.running .time{animation:tglow 2s infinite}
 <div id="cpl"></div><datalist id="rost"></datalist><button id="cadd" class="hb2 wide">+ Add player</button></div>
 <div id="cpv"></div><div class="cdock"><div id="cerr" class="cerr"></div><button id="cgen" class="hb wide">Build rotation</button><button id="csave" class="hb wide" hidden>Create match</button></div>
 </div></div>
-<div class="sov" id="so"><div class="sob"><div class="sotm"><span class="lvd"></span>Clock running <b id="sotm">00:00</b></div><div class="sot" id="sot"></div><div class="sos">Make these changes on the pitch</div><div id="sol"></div><button id="soc">Confirm — done</button></div></div>
+<div id="lko" class="lko"><div class="lkc"><div class="lkt" id="lkt">00:00</div><div class="lkn" id="lkn"></div><div class="lkh" id="lkh"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="lkr0"/><circle cx="50" cy="50" r="44" class="lkr" id="lkr"/></svg><span>🔒</span></div><div class="lks">Hold the lock to unlock</div></div></div><div class="sov" id="so"><div class="sob"><div class="sotm"><span class="lvd"></span>Clock running <b id="sotm">00:00</b></div><div class="sot" id="sot"></div><div class="sos">Make these changes on the pitch</div><div id="sol"></div><button id="soc">Confirm — done</button></div></div>
 <div class="sov" id="ho"><div class="sob"><div class="sot">Half-time</div><div class="eosc" id="hosc"></div><div class="sos" id="hot"></div><div class="sos">End the first half when the referee blows. The 2nd half starts from <span class="htm">45:00</span>.</div><button id="hoc" class="eoc2">End 1st half</button><button id="hok" class="eok2">Not yet</button></div></div>
 <div class="sov" id="eo"><div class="sob"><div class="sot">Full time · <span class="ftm">90:00</span></div><div class="eosc" id="eosc"></div><div class="sos">End the match? The clock stops on every phone.</div><button id="eoc">End match</button><button id="eok">Keep playing</button></div></div>
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
@@ -489,7 +506,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="83",OFF=0;function now(){return Date.now()+OFF}
+var VER="84",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -534,9 +551,10 @@ o.connect(bp);o2.connect(g2);g2.connect(bp);bp.connect(am);am.connect(g);g.conne
 g.gain.setValueAtTime(0.0001,s0);g.gain.exponentialRampToValueAtTime(1,s0+0.015);g.gain.setValueAtTime(1,s0+d-0.04);g.gain.exponentialRampToValueAtTime(0.0001,s0+d);
 [o,o2,lf].forEach(function(x){x.start(s0);x.stop(s0+d+0.02)})})}
 function beep(){try{if(!ac)return;ac.resume&&ac.resume();whistle(ac,ac.currentTime+0.02)}catch(e){}}
-function lock(){try{if(run&&navigator.wakeLock&&document.visibilityState==="visible")navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
-function unlock(){try{wl&&wl.release();wl=null}catch(e){}}
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){if(run){tick();lock()}}});
+var _nsv=null;function nsv(on){try{if(!_nsv){_nsv=document.createElement("video");_nsv.setAttribute("playsinline","");_nsv.setAttribute("muted","");_nsv.muted=true;_nsv.loop=true;_nsv.src="awake.mp4";_nsv.style.cssText="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0";document.body.appendChild(_nsv)}if(on){var pp=_nsv.play();pp&&pp.catch&&pp.catch(function(){})}else _nsv.pause()}catch(e){}}
+function lock(){if(!MID||document.visibilityState!=="visible")return;try{if(navigator.wakeLock){if(wl&&!wl.released)return;navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener&&l.addEventListener("release",function(){wl=null;setTimeout(lock,500)})}).catch(function(){nsv(true)})}else nsv(true)}catch(e){nsv(true)}}
+function unlock(){}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){if(run)tick();lock()}});document.addEventListener("pointerdown",function(){lock();if(!navigator.wakeLock)nsv(true)},{passive:true});setTimeout(lock,800);
 function $(i){return document.getElementById(i)}
 function chg(d,k){var r=[];if(k<1)return r;
 var was={},now={};POS.forEach(function(p){was[d[p][k-1]]=p;now[d[p][k]]=p});
@@ -1058,6 +1076,14 @@ try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({fil
 var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)},"image/png")};
 btn.textContent="Making…";var im=new Image();im.onload=function(){(document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){draw2(im)})};im.onerror=function(){draw2(null)};im.src="logo.png"}
 $("shr").onclick=function(){shareCard(this)};
+
+(function(){var o=$("lko"),hT=null,st=0,raf=0;function show(){o.classList.add("on");sync();lock()}function hide(){o.classList.remove("on");$("lkr").style.strokeDashoffset=277}
+function sync(){if(!o.classList.contains("on"))return;$("lkt").textContent=fmt(sec);var due=$("so").style.display==="flex";$("lkn").textContent=due?"⚠ Substitution now — unlock":($("next").textContent||"");o.classList.toggle("due",due)}
+setInterval(sync,500);$("lkb").onclick=show;
+function anim(){var p=Math.min(1,(Date.now()-st)/1200);$("lkr").style.strokeDashoffset=277*(1-p);if(p>=1){hide();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}return}raf=requestAnimationFrame(anim)}
+var h=$("lkh");h.addEventListener("pointerdown",function(e){e.preventDefault();st=Date.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(anim)});
+["pointerup","pointerleave","pointercancel"].forEach(function(ev){h.addEventListener(ev,function(){cancelAnimationFrame(raf);if(o.classList.contains("on"))$("lkr").style.strokeDashoffset=277})});
+o.addEventListener("touchmove",function(e){e.preventDefault()},{passive:false});o.addEventListener("contextmenu",function(e){e.preventDefault()})})();
 try{obUi();if(OB.length)obFlush()}catch(e){}
 </script>
 </body>
