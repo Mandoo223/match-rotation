@@ -165,7 +165,7 @@
   help.textContent = "? Tutorial";
   help.onclick = function () { window.klTour(true); };
   var mh = document.querySelector(".mhd");
-  if (mh) { help.textContent = "?"; help.classList.add("tr-inh"); var q = document.getElementById("qrb"); mh.insertBefore(help, q || null); }
+  if (mh) { help.textContent = "? Tutorial"; help.classList.add("tr-inh"); var q = document.getElementById("qrb"); mh.insertBefore(help, q || null); }
   else document.body.appendChild(help);
 
   setTimeout(function () {
