@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>KoraLog</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0c1210"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="KoraLog"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Inter:wght@400;500;600;700;800&display=swap">
@@ -424,6 +424,26 @@ body.running .time{animation:tglow 2s infinite}
 .pitch .p.enter{animation:subIn 1s .35s cubic-bezier(.2,.9,.3,1.2) both;z-index:2}
 @keyframes subIn{0%{opacity:0;transform:translate(calc(-50% - 160px),-50%) scale(.6)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .pitch .p.enter .dot{box-shadow:0 0 0 0 rgba(74,222,128,.8),0 0 24px rgba(74,222,128,.6)!important;border-color:#4ade80!important}
+
+/* fairness */
+.fair{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:12px;margin:0 0 14px}
+.fairh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.fairh b{font-size:15px}.fairh small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.fairb{font:inherit;font-weight:800;font-size:13px;border:0;border-radius:12px;padding:9px 12px;background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405;white-space:nowrap}
+.frow{display:grid;grid-template-columns:86px 1fr 44px;align-items:center;gap:8px;padding:5px 0}
+.fn{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbar{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:visible}
+.fbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:rgba(74,222,128,.35)}
+.fbar u{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#4ade80}
+.fbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#f1d27a;border-radius:2px}
+.frow.lo .fbar i{background:rgba(248,113,113,.35)}.frow.lo .fbar u{background:#f87171}
+.frow.hi .fbar i{background:rgba(241,210,122,.35)}.frow.hi .fbar u{background:#f1d27a}
+.fd{font-size:13px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.frow.lo .fd{color:#f87171}.frow.hi .fd{color:#f1d27a}.frow.ok .fd{color:#4ade80}
+.flg{display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--mute)}
+.flg span{display:flex;align-items:center;gap:5px}.flg u,.flg i,.flg em{display:inline-block;width:12px;height:6px;border-radius:9px}
+.flg u{background:#4ade80}.flg i{background:rgba(74,222,128,.35)}.flg em{width:2px;height:10px;background:#f1d27a}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}*{touch-action:manipulation}input,select,textarea{font-size:16px!important}
 </style>
 </head>
 <body>
@@ -465,6 +485,7 @@ body.running .time{animation:tglow 2s infinite}
 <div class="cf" id="cf"><div class="cfb"><p>Reset the clock, score and log?</p><button class="yes" id="cyes">Confirm reset</button><button id="cno">No, go back</button></div></div>
 <div id="boot" style="position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:radial-gradient(60% 40% at 50% 45%,rgba(241,210,122,.18),transparent 70%),#080c0a;color:#f1d27a;font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.3em;font-size:13px"><img src="logo.png" alt="" style="width:110px;height:110px;border-radius:26px;animation:bootp 1.6s ease-in-out infinite"><span>KORALOG</span></div>
 <script>
+["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 var FB="https://match-rotation-default-rtdb.firebaseio.com/m";
 var MID=(location.hash.match(/m=([\w-]+)/)||[])[1]||null,SETUP=null;
 var LEG=MID==="boudy";
@@ -489,7 +510,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="85",OFF=0;function now(){return Date.now()+OFF}
+var VER="86",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -560,7 +581,7 @@ var strip=p.on.map(function(q,k){return'<span class="sg'+(q?"":" bn")+(k===cur?"
 h+='<div class="pcd"><div class="pch"><b>'+esc(p.n)+'</b><span class="pmin">'+p.on.filter(Boolean).length*PM+"'</span></div>"+
 '<div class="strip">'+strip+'</div><div class="scl"><span>0</span><span>'+MT/120+'</span><span>'+MT/60+'</span></div>'+
 '<div class="pcf">'+pos.sort(function(a,b){return pm[b]-pm[a]}).map(function(q){return'<span class="chp"><i style="background:'+LC[lineOf(q)]+'"></i>'+q+' <b>'+pm[q]+"'</b></span>"}).join("")+(off.length?'<span class="chp off">Bench '+off.join(", ")+'</span>':'')+'</div></div>'});
-$("anT").textContent="Player summary — "+(team==="w"?"White":"Black");$("an").innerHTML=h}
+$("anT").textContent="Player summary — "+(team==="w"?"White":"Black");$("an").innerHTML=fairH()+h}
 function draw(){
 var d=D[team];
 $("tw").className=team==="w"?"on":"";$("tb").className=team==="b"?"on":"";
@@ -1058,6 +1079,12 @@ try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({fil
 var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)},"image/png")};
 btn.textContent="Making…";var im=new Image();im.onload=function(){(document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){draw2(im)})};im.onerror=function(){draw2(null)};im.src="logo.png"}
 $("shr").onclick=function(){shareCard(this)};
+
+function fairData(t){var d=D[t],names=d.all.slice(),S=POS.length,K=Math.min(NPd,Math.floor(sec/PS)+(sec>0?1:0)),rows=names.map(function(n){var pl=0,tot=0;for(var k=0;k<NPd;k++){var on=POS.some(function(q){return d[q][k]===n});if(on){tot++;if(k<K)pl++}}return{n:n,pl:pl*PM,tot:tot*PM}});var fair=names.length?NPd*S*PM/names.length:0;rows.forEach(function(r){r.d=Math.round(r.tot-fair)});return{rows:rows.sort(function(a,b){return a.d-b.d}),fair:Math.round(fair),S:S}}
+function fairH(){if(!D||!D[team]||!D[team].all)return"";var F=fairData(team),bad=F.rows.filter(function(r){return Math.abs(r.d)>PM}).length,h='<div class="fair"><div class="fairh"><div><b>Fairness</b><small>Fair share ≈ '+F.fair+"' each · "+(bad?bad+" player"+(bad>1?"s":"")+" off balance":"everyone balanced ✓")+'</small></div>'+(bad&&sec<MT?'<button class="fairb" id="fairb">Balance now</button>':'')+'</div>';
+var mx=Math.max.apply(null,F.rows.map(function(r){return r.tot}).concat([F.fair]))||1;F.rows.forEach(function(r){var cl=r.d<-PM?"lo":r.d>PM?"hi":"ok";h+='<div class="frow '+cl+'"><span class="fn">'+esc(r.n)+'</span><span class="fbar"><i style="width:'+(r.tot/mx*100)+'%"></i><em style="left:'+(F.fair/mx*100)+'%"></em><u style="width:'+(r.pl/mx*100)+'%"></u></span><span class="fd">'+(r.d>0?"+":"")+r.d+"'</span></div>"});return h+'<div class="flg"><span><u></u>played</span><span><i></i>planned</span><span><em></em>fair share</span></div></div>'}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#fairb");if(!b)return;var t=team,K=Math.min(LP,Math.floor(sec/PS)),pre=null;if(sec>0){pre=[];for(var k=0;k<=K;k++){var a={};POS.forEach(function(q){a[q]=D[t][q][k]});pre.push(a)}}var pl=teamPlayers(t).filter(function(p){return D[t].all.indexOf(p.n)>=0}).map(function(p){return{n:p.n,p:p.p,lock:p.lock,ret:p.ret}});b.textContent="Balancing…";b.disabled=true;
+genAsync(pl,POS,100,pre,{five:FIVE,np:NPd,m:MSUB,ms:Math.max(2,Math.ceil(20/PM))}).then(function(g){if(g.err){b.textContent=g.err;return}var np=g.plan;np.gk=D[t].gk;np.dot=D[t].dot;var nd={w:D.w,b:D.b};nd[t]=np;D=nd;rput("setup/plan",D);rput("plan",{w:D.w,b:D.b});draw()})});
 try{obUi();if(OB.length)obFlush()}catch(e){}
 </script>
 </body>
