@@ -3,36 +3,19 @@
 (function () {
   var TOURS = {
     home: [
-      { el: null, t: "Welcome to KoraLog", d: "KoraLog runs your casual football matches: it builds a fair substitution rotation, runs the clock and tells you exactly who goes on and off. This quick tour shows you around." },
-      { el: "#hnew", t: "Create a match", d: "Start here. You set the match size, the players and their positions, and KoraLog builds the whole rotation for you." },
-      { el: "#hl", t: "Your matches", d: "Every match you create is listed here. Live matches show a red LIVE badge with the current minute. Tap a match to open it, or Archive it when you're done." },
-      { el: null, t: "Tip", d: "Tap the ? button at the top any time to see this tour again." },
+      { el: "#hnew", t: "Create a match", d: "Add players and positions. KoraLog builds a fair rotation for you." },
+      { el: "#hl", t: "Your matches", d: "Tap a match to run it. LIVE = clock running." },
     ],
     create: [
-      { el: "#cname", t: "Name the match", d: "Give the match a name and write who's organising it, so everyone recognises it in the list." },
-      { el: "#csz", t: "Match size", d: "Pick 5, 7 or 11-a-side. 5-a-side is names only: no positions, one change every 5 minutes, 60 minutes, no half-time." },
-      { el: "#civ", t: "How often to sub", d: "Choose how often substitutions happen: every 5, 10 or 15 minutes." },
-      { el: "#cms", t: "How many change each time", d: "How many players swap at each substitution. 'Whole bench' brings every bench player on at once." },
-      { el: "#gkt", t: "Goalkeeper", d: "Fixed: one keeper plays the whole match. Rotating: the keeper is part of the rotation too." },
-      { el: "#ctm", t: "White and Black", d: "Fill in both teams. Switch between them here." },
-      { el: "#cimp", t: "Import from a screenshot", d: "Have a lineup screenshot (for example from Yalla Hagz)? Import it and the names are read for you." },
-      { el: "#cpl", t: "Players and positions", d: "Write each name, then tap the positions he can play. The first one you tap is his main position. 'Any position' means he can play anywhere. Under ⚙ More you can fix how many times he sits on the bench, lock him to his main position, or choose how his time is split." },
-      { el: "#cgen", t: "Build the rotation", d: "KoraLog builds a fair plan: everyone gets similar minutes, mostly in their own positions, and in 11-a-side everyone plays at least 70 minutes. Check the preview, then save the match." },
+      { el: "#csz", t: "Match size", d: "5, 7 or 11-a-side." },
+      { el: "#cpl", t: "Players", d: "Write the name, tap his positions. First tap = main position." },
+      { el: "#cgen", t: "Build", d: "Builds the rotation. Check it, then save." },
     ],
     match: [
-      { el: null, t: "Running a match", d: "This is the match screen. Keep it open on the touchline; it tells you what to do and when." },
-      { el: "#go", t: "Start the clock", d: "Press Start at kick-off. Pause and continue whenever you need. Every phone viewing this match shows the same clock." },
-      { el: ".pbar", t: "Countdown to the next change", d: "The bar fills up until the next substitution and turns red in the last minute." },
-      { el: "#strip", t: "Substitution moments", d: "Each number is a substitution minute. Tap one to preview who will be on the pitch then." },
-      { el: "#chg", t: "Who changes", d: "Shows who goes off (red) and who comes on (green) at the selected moment, and in which position." },
-      { el: "#teams", t: "White or Black", d: "Switch the team you're looking at." },
-      { el: "#pitch", t: "The pitch", d: "The current lineup with each player's position. A green ring means that player is coming on at this change." },
-      { el: null, t: "When it's time to sub", d: "A window pops up listing every change. Make the swaps on the pitch, then tap 'Confirm — done'. Your phone also vibrates if notifications are on." },
-      { el: ".bnav .fab", t: "Match events", d: "The + button: goals, yellow and red cards, injuries (serious = out for the match, light = back at the next change), position change, and late arrivals. The rotation is rebuilt automatically when needed." },
-      { el: ".bnav button[data-v=pa]", t: "Subs", d: "The full substitution schedule for the whole match." },
-      { el: ".bnav button[data-v=pb]", t: "Players", d: "Each player's minutes and positions, a fairness meter, and Edit team to change players or positions mid-match." },
-      { el: ".bnav button[data-v=pc]", t: "Log", d: "Everything that happened in the match, ready to copy or share." },
-      { el: null, t: "Turn your phone sideways", d: "In landscape you get a big pitch-side screen: huge clock, countdown and the next changes for both teams. Tap ? any time to replay this tour." },
+      { el: "#go", t: "Start", d: "Start the clock at kick-off." },
+      { el: "#chg", t: "Who changes", d: "Red goes off, green comes on." },
+      { el: ".bnav .fab", t: "Events", d: "Goals, cards, injuries, position change, late players." },
+      { el: null, t: "Tip", d: "Turn your phone sideways for a big pitch-side screen." },
     ],
   };
 
@@ -53,6 +36,7 @@
       if (!b) return;
       if (b.dataset.t === "next") go(i + 1);
       else if (b.dataset.t === "back") go(i - 1);
+      else if (b.dataset.t === "skip") skipAll();
       else end();
     });
   }
@@ -68,7 +52,7 @@
     if (s.el && !visible(el)) return go(n > i ? n + 1 : i + 1);
     card.innerHTML =
       '<div class="tr-k">' + (i + 1) + " / " + steps.length + "</div><b>" + s.t + "</b><p>" + s.d + "</p>" +
-      '<div class="tr-a"><button data-t="skip" class="tr-s">' + (i === steps.length - 1 ? "" : "Skip") + "</button>" +
+      '<div class="tr-a"><button data-t="skip" class="tr-s">' + (i === steps.length - 1 ? "" : "Skip tutorial") + "</button>" +
       (i ? '<button data-t="back">Back</button>' : "") +
       '<button data-t="next" class="tr-n">' + (i === steps.length - 1 ? "Got it" : "Next") + "</button></div>";
     ov.classList.add("on");
@@ -92,6 +76,10 @@
   function end() {
     ov.classList.remove("on");
     try { localStorage.setItem("kl_tour_" + key, "1"); } catch (e) {}
+  }
+  function skipAll() {
+    ov.classList.remove("on");
+    try { ["home", "create", "match"].forEach(function (k) { localStorage.setItem("kl_tour_" + k, "1"); }); } catch (e) {}
   }
   function start(k, force) {
     key = k;
