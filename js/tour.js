@@ -14,6 +14,7 @@
     match: [
       { el: "#go", t: "Start", d: "Dous Start awel ma el match yebda2." },
       { el: "#chg", t: "Meen tale3 w meen dakhel", d: "El a7mar tale3, w el akhdar dakhel." },
+      { el: "#qrb", t: "Link el ta7akom", d: "Dous QR w eb3at el link lel monazemeen bas, elly yefta7o yet7akem fel match. Law fat7 men icon el home screen: yedous 👁 View w yekteb el PIN marra wa7da." },
       { el: ".bnav .fab", t: "Zorar el +", d: "Goal, kerout, esabat, taghyeer markaz, w el le3iba elly etakharo." },
       { el: null, t: "Naseeha", d: "E2leb el mobile bel 3ard 3ashan tetla3lak shasha kebira gamb el mal3ab." },
     ],
