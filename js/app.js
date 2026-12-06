@@ -4569,6 +4569,7 @@ if (!MID) {
     sessionStorage.removeItem("home");
   } catch (x) {}
 } else {
+  document.body.classList.add("mview");
   var hb = document.createElement("div");
   hb.className = "mhd";
   hb.innerHTML =
@@ -5012,3 +5013,35 @@ try {
   obUi();
   if (OB.length) obFlush();
 } catch (e) {}
+
+
+/* ---------- landscape pitch-side screen ---------- */
+(function () {
+  var el = document.getElementById("land");
+  if (!el || !MID) return;
+  function rows(t, k) {
+    var c = chg(D[t], k);
+    if (!c.length) return '<div class="lnn">No changes</div>';
+    return c.map(function (x) {
+      if (x[3] === "m") return '<div class="lnrw"><span class="lnp">' + esc(L5(x[2])) + '</span><span class="lnm">' + esc(x[0]) + " · " + esc(x[1]) + "</span></div>";
+      return '<div class="lnrw"><span class="lnp">' + esc(L5(x[2])) + '</span><span class="lno">▼ ' + esc(x[0]) + '</span><span class="lni">▲ ' + esc(x[1]) + "</span></div>";
+    }).join("");
+  }
+  function upd2() {
+    if (!window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches) return;
+    if (!D || !D.w) return;
+    var np = Math.min(LP, Math.floor(sec / PS)), due = np > CONF && np >= 1, k = due ? CONF + 1 : np + 1;
+    var left = PS - (sec % PS), done = sec >= MT;
+    document.getElementById("lnt").textContent = fmt(sec);
+    document.getElementById("lnbi").style.width = (done ? 100 : ((sec % PS) / PS) * 100) + "%";
+    el.classList.toggle("due", due);
+    el.classList.toggle("soon", !due && run && left <= 60 && k <= LP);
+    document.getElementById("lns").textContent = done ? "Full time" : due ? "SUBSTITUTION NOW" : k > LP ? "No more changes" : "Next change in " + fmt(left);
+    document.getElementById("lnsc").textContent = score("w") + " – " + score("b");
+    document.getElementById("lnh").textContent = done || k > LP ? "" : (due ? "Now · minute " : "At minute ") + k * PM;
+    document.getElementById("lnc").innerHTML = done || k > LP ? "" : '<div class="lng"><b>White</b>' + rows("w", k) + '</div><div class="lng"><b>Black</b>' + rows("b", k) + "</div>";
+  }
+  setInterval(upd2, 500);
+  window.addEventListener("orientationchange", function () { setTimeout(upd2, 300); });
+  window.addEventListener("resize", upd2);
+})();
