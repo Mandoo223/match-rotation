@@ -32,6 +32,11 @@
     ov.appendChild(spot);
     ov.appendChild(card);
     document.body.appendChild(ov);
+    ov.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+    ov.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
+    function re() { if (ov.classList.contains("on") && steps && steps[i] && steps[i].el) { var el = document.querySelector(steps[i].el); if (el) place(el); } }
+    window.addEventListener("resize", re);
+    window.addEventListener("scroll", re, { passive: true });
     ov.addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (!b) return;
@@ -77,11 +82,13 @@
   }
   function end() {
     ov.classList.remove("on");
+    document.body.classList.remove("touring");
     window.scrollTo({ top: 0, behavior: "smooth" });
     try { localStorage.setItem("kl_tour_" + key, "1"); } catch (e) {}
   }
   function skipAll() {
     ov.classList.remove("on");
+    document.body.classList.remove("touring");
     window.scrollTo({ top: 0, behavior: "smooth" });
     try { ["home", "create", "match"].forEach(function (k) { localStorage.setItem("kl_tour_" + k, "1"); }); } catch (e) {}
   }
@@ -90,6 +97,8 @@
     try { if (!force && localStorage.getItem("kl_tour_" + k)) return; } catch (e) {}
     if (!ov) build();
     steps = TOURS[k];
+    try { localStorage.setItem("kl_tour_" + k, "1"); } catch (e) {}
+    document.body.classList.add("touring");
     go(0);
   }
   function current() {
