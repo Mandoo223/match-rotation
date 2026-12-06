@@ -3,19 +3,19 @@
 (function () {
   var TOURS = {
     home: [
-      { el: "#hnew", t: "Create a match", d: "Add players and positions. KoraLog builds a fair rotation for you." },
-      { el: "#hl", t: "Your matches", d: "Tap a match to run it. LIVE = clock running." },
+      { el: "#hnew", t: "E3mel match", d: "Ekteb el le3iba w marakezhom, w el app ye3mel rotation 3adel lewa7do." },
+      { el: "#hl", t: "El matchat", d: "Dous 3ala ay match 3ashan teshaghalo. LIVE ya3ni el wa2t shaghal." },
     ],
     create: [
-      { el: "#csz", t: "Match size", d: "5, 7 or 11-a-side." },
-      { el: "#cpl", t: "Players", d: "Write the name, tap his positions. First tap = main position." },
-      { el: "#cgen", t: "Build", d: "Builds the rotation. Check it, then save." },
+      { el: "#csz", t: "No3 el match", d: "5 aw 7 aw 11." },
+      { el: "#cpl", t: "El le3iba", d: "Ekteb el esm w dous 3ala marakzo. Awel markaz tedous 3aleh howa el asasy." },
+      { el: "#cgen", t: "Build", d: "Byebny el rotation. Bos 3aleh w ba3daha save." },
     ],
     match: [
-      { el: "#go", t: "Start", d: "Start the clock at kick-off." },
-      { el: "#chg", t: "Who changes", d: "Red goes off, green comes on." },
-      { el: ".bnav .fab", t: "Events", d: "Goals, cards, injuries, position change, late players." },
-      { el: null, t: "Tip", d: "Turn your phone sideways for a big pitch-side screen." },
+      { el: "#go", t: "Start", d: "Dous Start awel ma el match yebda2." },
+      { el: "#chg", t: "Meen tale3 w meen dakhel", d: "El a7mar tale3, w el akhdar dakhel." },
+      { el: ".bnav .fab", t: "El a7das", d: "Goal, karot, esabat, taghyeer markaz, w el le3iba elly etakharo." },
+      { el: null, t: "Naseeha", d: "E2leb el mobile bel 3ard 3ashan tetla3lak shasha kebira gamb el mal3ab." },
     ],
   };
 
@@ -52,9 +52,9 @@
     if (s.el && !visible(el)) return go(n > i ? n + 1 : i + 1);
     card.innerHTML =
       '<div class="tr-k">' + (i + 1) + " / " + steps.length + "</div><b>" + s.t + "</b><p>" + s.d + "</p>" +
-      '<div class="tr-a"><button data-t="skip" class="tr-s">' + (i === steps.length - 1 ? "" : "Skip tutorial") + "</button>" +
-      (i ? '<button data-t="back">Back</button>' : "") +
-      '<button data-t="next" class="tr-n">' + (i === steps.length - 1 ? "Got it" : "Next") + "</button></div>";
+      '<div class="tr-a"><button data-t="skip" class="tr-s">' + (i === steps.length - 1 ? "" : "Skip el tutorial") + "</button>" +
+      (i ? '<button data-t="back">Rage3</button>' : "") +
+      '<button data-t="next" class="tr-n">' + (i === steps.length - 1 ? "Tamam" : "Ba3do") + "</button></div>";
     ov.classList.add("on");
     if (!el) {
       spot.style.cssText = "left:50%;top:50%;width:0;height:0";
