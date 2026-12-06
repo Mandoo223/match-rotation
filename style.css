@@ -3674,3 +3674,54 @@ body.touring{overflow:hidden;touch-action:none}
 .ljo button{padding:6px 12px!important;font-size:13px!important}
 .tr-spot{transition:opacity .25s ease!important}
 .tr-card{animation:none!important;transition:opacity .25s ease}
+
+/* ---- welcome screen ---- */
+body.welcoming{overflow:hidden}
+.welc{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(80% 50% at 50% 0%,rgba(241,210,122,.22),transparent 70%),radial-gradient(60% 40% at 50% 100%,rgba(29,107,60,.35),transparent 70%),#070a09;color:#fff;overflow:hidden;animation:wIn .6s ease both}
+.welc.bye{animation:wOut .45s ease forwards}
+@keyframes wIn{from{opacity:0}to{opacity:1}}
+@keyframes wOut{to{opacity:0;transform:scale(1.06)}}
+.wskip{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:18px;font:inherit;font-weight:700;font-size:14px;color:var(--mute);background:none;border:0;padding:8px}
+.wtop{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px;animation:wDrop .8s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes wDrop{from{opacity:0;transform:translateY(-30px) scale(.8)}to{opacity:1;transform:none}}
+.wlogo{width:84px;height:84px;border-radius:22px;animation:bootp 2.4s ease-in-out infinite}
+.wbrand{font-weight:900;letter-spacing:.35em;font-size:13px;color:#f1d27a}
+.wtrack{position:relative;flex:1;width:100%;max-width:440px}
+.wslide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transform:translateX(60px);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.wslide.past{transform:translateX(-60px)}
+.wslide.on{opacity:1;transform:none;pointer-events:auto}
+.wslide h1{font-size:28px;line-height:1.15;font-weight:900;margin:26px 0 10px;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#f1d27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wslide p{font-size:16px;line-height:1.55;color:#cfd8d1;margin:0;max-width:330px}
+.wv{position:relative;width:230px;height:200px}
+.wv-pitch{border-radius:22px;background:repeating-linear-gradient(180deg,#1d6b3c 0 25px,#185f35 25px 50px);border:2px solid rgba(255,255,255,.25);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 60px rgba(29,107,60,.4)}
+.wl{position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.3)}
+.wc{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;border:2px solid rgba(255,255,255,.3)}
+.wp{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;background:#fff;border:2px solid #f1d27a;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.wp.a{left:25%;top:28%}.wp.b{left:75%;top:28%}.wp.c{left:50%;top:72%}
+.wp.d{left:30%;top:68%;animation:wOutP 3s ease-in-out infinite}
+.wp.e{left:30%;top:68%;background:#4ade80;border-color:#4ade80;animation:wInP 3s ease-in-out infinite}
+@keyframes wOutP{0%,30%{opacity:1;transform:none}55%,100%{opacity:0;transform:translateX(-130px)}}
+@keyframes wInP{0%,45%{opacity:0;transform:translateX(150px)}75%,100%{opacity:1;transform:none;box-shadow:0 0 0 8px rgba(74,222,128,.25)}}
+.wv-clock{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wv-clock svg{position:absolute;inset:0;margin:auto;width:200px;height:200px;transform:rotate(-90deg)}
+.wr0{fill:none;stroke:rgba(255,255,255,.08);stroke-width:8}
+.wr1{fill:none;stroke:#f1d27a;stroke-width:8;stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:327;animation:wRing 3s linear infinite;filter:drop-shadow(0 0 8px rgba(241,210,122,.7))}
+@keyframes wRing{0%{stroke-dashoffset:327;stroke:#f1d27a}85%{stroke:#f1d27a}90%,100%{stroke-dashoffset:0;stroke:#ef4444}}
+.wv-clock b{position:relative;font-size:44px;font-weight:900;color:#f1d27a;font-variant-numeric:tabular-nums}
+.wv-clock small{position:relative;font-weight:800;color:#f87171;opacity:0;animation:wSub 3s linear infinite}
+@keyframes wSub{0%,85%{opacity:0}90%,100%{opacity:1}}
+.wv-qr{display:flex;align-items:center;justify-content:center;gap:26px}
+.wqr{display:grid;grid-template-columns:repeat(3,26px);gap:6px;padding:14px;background:#fff;border-radius:16px;box-shadow:0 0 50px rgba(241,210,122,.35)}
+.wqr i{width:26px;height:26px;background:#111;border-radius:4px;animation:wQr 2.4s ease-in-out infinite}
+.wqr i:nth-child(2n){animation-delay:.3s;background:#333}.wqr i:nth-child(3n){animation-delay:.6s}
+@keyframes wQr{50%{transform:scale(.7);opacity:.6}}
+.wph{width:70px;height:120px;border-radius:16px;border:3px solid #f1d27a;position:relative;animation:wPh 2.4s ease-in-out infinite}
+.wph::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;background:#4ade80;box-shadow:0 0 12px #4ade80;animation:wScan 1.2s ease-in-out infinite alternate}
+@keyframes wPh{50%{transform:translateX(-8px) rotate(-6deg)}}
+@keyframes wScan{from{top:20%}to{top:80%}}
+.wdots{display:flex;gap:8px;margin:12px 0 18px}
+.wdots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.2);transition:all .3s}
+.wdots i.on{width:26px;background:#f1d27a}
+.wgo{width:100%;max-width:440px;font:inherit;font-weight:900;font-size:18px;border:0;border-radius:18px;padding:17px;background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405;box-shadow:0 12px 40px rgba(212,175,55,.35);position:relative;overflow:hidden}
+.wgo::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3s ease-in-out infinite}
+body.homeon > #welc{display:flex!important}

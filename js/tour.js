@@ -194,6 +194,7 @@
   setTimeout(function () {
     var cont = false;
     try { cont = sessionStorage.getItem("kl_tour_cont") === "1"; sessionStorage.removeItem("kl_tour_cont"); } catch (e) {}
+    if (document.getElementById("welc")) return;
     window.klTour(cont);
   }, 1200);
   document.addEventListener("click", function (e) {
