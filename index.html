@@ -488,7 +488,7 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 <div class="ctl"><button class="go" id="go">Start</button><button id="rs">Reset</button></div>
 </div>
 <div class="card sc"><div class="live" id="live"><span></span>Live sync</div><div id="ver" class="ver"></div><button id="nb" class="nb">Enable notifications</button><div id="nh" class="ver"></div>
-<div class="ev"><button data-e="g"><span class="ic ball"></span>Goal</button><button data-e="y"><span class="ic yc"></span>Yellow</button><button data-e="r"><span class="ic rc"></span>Red</button><button data-x="swap"><span class="ic2">⇄</span>Swap</button><button data-x="inj"><span class="ic2">✚</span>Injury</button><button data-x="pos" class="nf5"><span class="ic2">↕</span>Position change</button><button data-x="late"><span class="ic2">⏱</span>Late</button></div>
+<div class="ev"><button data-e="g"><span class="ic ball"></span>Goal</button><button data-e="y"><span class="ic yc"></span>Yellow</button><button data-e="r"><span class="ic rc"></span>Red</button><button data-x="inj"><span class="ic2">✚</span>Injury</button><button data-x="pos" class="nf5"><span class="ic2">↕</span>Position change</button><button data-x="late"><span class="ic2">⏱</span>Late</button></div>
 <div id="redw"></div></div>
 <div class="strip" id="strip"></div>
 <div class="card"><h2 id="ttl"></h2><div id="chg"></div></div>
@@ -544,7 +544,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="97",OFF=0;function now(){return Date.now()+OFF}
+var VER="98",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
