@@ -165,8 +165,6 @@
     try { if (!force && localStorage.getItem("kl_tour_" + k)) return; } catch (e) {}
     if (!ov) build();
     steps = TOURS[k];
-    if (k === "match" && force === "cont")
-      steps = [{ el: null, last: 1, t: "Gowa el match", d: "Da a7dath match 3andak. Ay match te3melo save haykoon shaklo keda" }].concat(steps);
     try { localStorage.setItem("kl_tour_" + k, "1"); } catch (e) {}
     document.body.classList.add("touring");
     go(0);
