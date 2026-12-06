@@ -130,7 +130,7 @@ function bootApp() {
       L(f.slice(1));
     };
     document.body.appendChild(s);
-  })(["js/rotation.js", "js/app.js"]);
+  })(["js/rotation.js", "js/app.js", "js/tour.js"]);
 }
 function _boot() {
   if (MID && !LEG)
