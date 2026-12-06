@@ -544,7 +544,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="99",OFF=0;function now(){return Date.now()+OFF}
+var VER="100",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -599,10 +599,10 @@ var was={},now={};POS.forEach(function(p){was[d[p][k-1]]=p;now[d[p][k]]=p});
 var outs=Object.keys(was).filter(function(n){return !(n in now)}),ins=Object.keys(now).filter(function(n){return !(n in was)});
 ins.forEach(function(n){var j=outs.findIndex(function(o){return was[o]===now[n]});if(j<0)j=0;var o=outs.splice(j,1)[0];r.push([o,n,now[n],"s"])});
 Object.keys(now).forEach(function(n){if(n in was&&was[n]!==now[n])r.push([n,FIVE?(now[n]==="GK"?"Goes in goal":"Comes out of goal"):was[n]+" → "+now[n],now[n],"m"])});return r}
-function rowH(c,lab){if(c[3]==="m")return '<div class="row mv"><div>'+(lab?'<small>In-pitch change</small>':'')+c[0]+'</div><div>'+(lab?'<small>Moves</small>':'')+'<span dir="ltr">'+c[1]+'</span></div><div class="pos">'+L5(c[2])+'</div></div>';
-return '<div class="row"><div class="o">'+(lab?'<small>Out</small>':'')+c[0]+'</div><div class="i">'+(lab?'<small>In</small>':'')+c[1]+'</div><div class="pos">'+L5(c[2])+'</div></div>'}
-function srow(c){if(c[3]==="m")return '<div class="sr mv2"><span class="pb">'+L5(c[2])+'</span><span class="sn">'+c[0]+'</span><span class="sv">'+c[1]+'</span></div>';
-return '<div class="sr"><span class="pb">'+L5(c[2])+'</span><span class="so"><i>▼</i>'+c[0]+'</span><span class="si"><i>▲</i>'+c[1]+'</span></div>'}
+function rowH(c,lab){if(c[3]==="m")return '<div class="row mv"><div>'+(lab?'<small>In-pitch change</small>':'')+esc(c[0])+'</div><div>'+(lab?'<small>Moves</small>':'')+'<span dir="ltr">'+esc(c[1])+'</span></div><div class="pos">'+L5(c[2])+'</div></div>';
+return '<div class="row"><div class="o">'+(lab?'<small>Out</small>':'')+esc(c[0])+'</div><div class="i">'+(lab?'<small>In</small>':'')+esc(c[1])+'</div><div class="pos">'+L5(c[2])+'</div></div>'}
+function srow(c){if(c[3]==="m")return '<div class="sr mv2"><span class="pb">'+L5(c[2])+'</span><span class="sn">'+esc(c[0])+'</span><span class="sv">'+esc(c[1])+'</span></div>';
+return '<div class="sr"><span class="pb">'+L5(c[2])+'</span><span class="so"><i>▼</i>'+esc(c[0])+'</span><span class="si"><i>▲</i>'+esc(c[1])+'</span></div>'}
 function tl(i){return i*PM}
 function pad(n){return(n<10?"0":"")+n}
 function fmt(s){return pad(Math.floor(s/60))+":"+pad(s%60)}
@@ -632,7 +632,7 @@ var RGK=POS.indexOf("GK")>=0,LPm=window._lpm,anim=LPm&&LPm.t===team&&LPm.k!==per
 var nm=(p==="GK"&&!RGK)?(d.gk==="GK"?"Goalkeeper":d.gk):d[p][per];nowM[p]=nm;var mv=anim&&LPm.m[p]&&LPm.m[p]!==nm;if(mv)ghosts+='<div class="p ghost" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+'"></div><span class="nm">'+esc(LPm.m[p])+'</span></div>';
 var ch=cs.some(function(c){return c[2]===p});
 if(p!=="GK"||RGK)on.push(nm);
-f+='<div class="p'+(ch?" chg":"")+(mv?" enter":"")+'" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+';color:'+(p==="GK"||d.dot==="#fff"?"#111":"#fff")+'">'+esc(String(nm||"").replace(/[^\p{L}\p{N}]/gu,"").slice(0,2).toUpperCase())+'</div><span class="nm'+(ch?" c":"")+(window.inBin&&(inBin(team,p==="GK"?"__gk":nm)||isWait(team,nm))?" off":"")+'">'+nm+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+L5(p)+'</div></div>'});
+f+='<div class="p'+(ch?" chg":"")+(mv?" enter":"")+'" style="left:'+XY[p][0]+'%;top:'+XY[p][1]+'%"><div class="dot" style="background:'+(p==="GK"?"#f2b01e":d.dot)+';color:'+(p==="GK"||d.dot==="#fff"?"#111":"#fff")+'">'+esc(String(nm||"").replace(/[^\p{L}\p{N}]/gu,"").slice(0,2).toUpperCase())+'</div><span class="nm'+(ch?" c":"")+(window.inBin&&(inBin(team,p==="GK"?"__gk":nm)||isWait(team,nm))?" off":"")+'">'+esc(nm)+tags(team,p==="GK"?"__gk":nm)+'</span><div class="ps">'+L5(p)+'</div></div>'});
 $("pl").innerHTML=ghosts+f;window._lpm={t:team,k:per,m:nowM};
 $("bn").innerHTML="<b>Bench:</b> "+d.all.filter(function(x){return on.indexOf(x)<0}).join(", ");
 var a='<div class="tl2">',cur=CONF;for(var k=1;k<NPd;k++){var x=chg(d,k),st=k<=cur?"done":(k===cur+1?"nxt":"");
