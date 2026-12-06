@@ -53,7 +53,10 @@ with sync_playwright() as p:
         if not page.evaluate("!!document.querySelector('.tr-ov.on')"):
             page.wait_for_timeout(2500)
             if not page.evaluate("!!document.querySelector('.tr-ov.on')"):
-                break
+                if "#m=" in page.url:
+                    break
+                page.evaluate("location.hash='#m=boudy'")
+                page.wait_for_timeout(2500)
         page.evaluate("var so=document.getElementById('so'); if(so) so.style.display='none'")
         page.wait_for_timeout(900)
         r = page.evaluate(CHECK)

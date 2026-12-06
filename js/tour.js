@@ -77,7 +77,7 @@
       '<div class="tr-k">' + (s.last ? "" : OFF[key] + i + 1 + " / " + TOT) + "</div><b>" + s.t + "</b><p>" + s.d + "</p>" +
       '<div class="tr-a"><button data-t="skip" class="tr-s">' + (i === steps.length - 1 ? "" : "Skip el tutorial") + "</button>" +
       (i ? '<button data-t="back">Rage3</button>' : "") +
-      '<button data-t="next" class="tr-n">' + (i === steps.length - 1 && key !== "home" && !(key === "create" && document.querySelector("#hl a.mc")) ? "Tamam" : "Ba3do") + "</button></div>";
+      '<button data-t="next" class="tr-n">' + (i === steps.length - 1 && key !== "home" && !(key === "create" && !steps[i].last) ? "Tamam" : "Ba3do") + "</button></div>";
     ov.classList.add("on");
     spot.style.opacity = 0;
     card.style.opacity = 0;
@@ -126,14 +126,10 @@
       if (b) { wait(); b.click(); return setTimeout(function () { start("create", true); }, 450); }
     }
     if (key === "create") {
-      var a = document.querySelector("#hl a.mc");
-      if (a) {
-        wait();
-        try { sessionStorage.setItem("kl_tour_cont", "1"); localStorage.setItem("kl_tour_create", "1"); } catch (e) {}
-        location.href = a.href;
-        return;
+      if (steps[i].last) {
+        try { localStorage.removeItem("kl_tour_match"); } catch (e) {}
+        return end();
       }
-      if (steps[i].last) return end();
       steps = steps.concat([{ el: null, last: 1, t: "Kamel gowa el match", d: "E3mel Build w save, w awel ma tefta7 el match el tutorial hayekamel hnak" }]);
       return go(i + 1);
     }
