@@ -3643,3 +3643,26 @@ body.touring{overflow:hidden;touch-action:none}
 .tr-help.tr-home{margin:8px 0 0!important;display:inline-flex!important;align-items:center}
 .chh .tr-help.tr-cr{margin-left:auto!important;display:inline-flex!important;align-items:center}
 #cv .chh{display:flex;align-items:center;gap:10px}
+
+/* ---- match log v2 ---- */
+#log .lgm{display:flex;align-items:center;gap:10px;margin:16px 0 6px}
+#log .lgm:first-child{margin-top:4px}
+#log .lgm span{font-size:12px;font-weight:900;color:#1a1405;background:linear-gradient(90deg,#b8902a,#f1d27a);border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums}
+#log .lgm::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.08)}
+#log .lg .m{display:none}
+#log .lg{padding:9px 2px!important;font-size:15px}
+#log .lgs{display:grid;grid-template-columns:12px 1fr 1fr auto;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.05)}
+#log .lgd{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.4)}
+#log .lgd.tw{background:#fff}#log .lgd.tb{background:#111}
+#log .lgi{color:#4ade80;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#log .lgo{color:#f87171;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#log .lgn{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#log .lgmv{color:#93c5fd;font-weight:700}
+#log .lgp{font-size:11px;font-weight:800;color:#f1d27a;background:rgba(241,210,122,.1);border-radius:8px;padding:3px 7px}
+#pc .lh button{font:inherit!important;font-size:13px!important;font-weight:800!important;border-radius:999px!important;padding:8px 14px!important;border:1px solid rgba(241,210,122,.45)!important;background:transparent!important;color:#f1d27a!important}
+#pc .lh button#cp{background:linear-gradient(90deg,#b8902a,#f1d27a)!important;color:#1a1405!important;border:0!important}
+#log .lg:not(.lgs){display:flex!important;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.05)}
+#log .lg:not(.lgs)>span:nth-child(2){flex:1;min-width:0;font-weight:700}
+#log .lg:not(.lgs) small{display:block;font-weight:500}
+#log .lg:not(.lgs) .x{flex:none}
+#log .lgd{display:block;align-self:center}
