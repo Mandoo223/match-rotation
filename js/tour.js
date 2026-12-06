@@ -16,7 +16,10 @@
       { el: "#chg", t: "Meen tale3 w meen dakhel", d: "El a7mar tale3, w el akhdar dakhel." },
       { el: "#qrb", t: "Link el ta7akom", d: "Dous QR w eb3at el link lel monazemeen bas, elly yefta7o yet7akem fel match. Law fat7 men icon el home screen: yedous 👁 View w yekteb el PIN marra wa7da." },
       { el: ".bnav .fab", t: "Zorar el +", d: "Goal, kerout, esabat, taghyeer markaz, w el le3iba elly etakharo." },
-      { el: null, t: "Naseeha", d: "E2leb el mobile bel 3ard 3ashan tetla3lak shasha kebira gamb el mal3ab." },
+      { el: "#pa", go: "pa", t: "Subs", d: "Kol el tabdeelat bta3et el match kollo, meen tale3 w meen dakhel fe kol wa2t." },
+      { el: "#pb", go: "pb", t: "Players", d: "Kam di2i2a le3eb kol wa7ed w fe anhy markaz. Men hena Edit team." },
+      { el: "#pc", go: "pc", t: "Log", d: "Kol elly 7asal fel match, w te2dar tenso5o aw teb3ato." },
+      { el: null, go: "m", t: "Naseeha", d: "E2leb el mobile bel 3ard 3ashan tetla3lak shasha kebira gamb el mal3ab." },
     ],
   };
 
@@ -36,6 +39,7 @@
     ov.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
     function re() { if (ov.classList.contains("on") && steps && steps[i] && steps[i].el) { var el = document.querySelector(steps[i].el); if (el) place(el); } }
     window.addEventListener("resize", re);
+    setInterval(re, 400);
     window.addEventListener("scroll", re, { passive: true });
     ov.addEventListener("click", function (e) {
       var b = e.target.closest("button");
@@ -52,15 +56,20 @@
     return r.width > 0 && r.height > 0;
   }
   function go(n) {
-    if (n >= steps.length) return end();
+    if (n >= steps.length) return chain();
     i = Math.max(0, n);
-    var s = steps[i], el = s.el ? document.querySelector(s.el) : null;
+    var s = steps[i];
+    if (s.go) {
+      var nb = document.querySelector('.bnav button[data-v="' + s.go + '"]');
+      if (nb && document.body.dataset.v !== s.go) nb.click();
+    }
+    var el = s.el ? document.querySelector(s.el) : null;
     if (s.el && !visible(el)) return go(n > i ? n + 1 : i + 1);
     card.innerHTML =
       '<div class="tr-k">' + (i + 1) + " / " + steps.length + "</div><b>" + s.t + "</b><p>" + s.d + "</p>" +
       '<div class="tr-a"><button data-t="skip" class="tr-s">' + (i === steps.length - 1 ? "" : "Skip el tutorial") + "</button>" +
       (i ? '<button data-t="back">Rage3</button>' : "") +
-      '<button data-t="next" class="tr-n">' + (i === steps.length - 1 ? "Tamam" : "Ba3do") + "</button></div>";
+      '<button data-t="next" class="tr-n">' + (i === steps.length - 1 && key === "match" ? "Tamam" : "Ba3do") + "</button></div>";
     ov.classList.add("on");
     if (!el) {
       spot.style.cssText = "left:50%;top:50%;width:0;height:0";
@@ -80,13 +89,43 @@
     if (below + ch < vh - 10) card.style.cssText = "left:16px;right:16px;top:" + below + "px";
     else card.style.cssText = "left:16px;right:16px;top:" + Math.max(10, top - ch - 12) + "px";
   }
+  function chain() {
+    if (key === "home") {
+      ov.classList.remove("on");
+      var b = document.getElementById("hnew");
+      if (b) { b.click(); return setTimeout(function () { start("create", true); }, 450); }
+    }
+    if (key === "create") {
+      var cb = document.getElementById("cback");
+      if (cb) cb.click();
+      setTimeout(function () {
+        var a = document.querySelector("#hl a.mc");
+        if (a) {
+          try { sessionStorage.setItem("kl_tour_cont", "1"); } catch (e) {}
+          end();
+          location.href = a.href;
+          return;
+        }
+        end();
+      }, 1200);
+      ov.classList.remove("on");
+      return;
+    }
+    end();
+  }
+  function home() {
+    var nb = document.querySelector('.bnav button[data-v="m"]');
+    if (nb && document.body.dataset.v && document.body.dataset.v !== "m") nb.click();
+  }
   function end() {
+    home();
     ov.classList.remove("on");
     document.body.classList.remove("touring");
     window.scrollTo({ top: 0, behavior: "smooth" });
     try { localStorage.setItem("kl_tour_" + key, "1"); } catch (e) {}
   }
   function skipAll() {
+    home();
     ov.classList.remove("on");
     document.body.classList.remove("touring");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -116,7 +155,11 @@
   help.onclick = function () { window.klTour(true); };
   document.body.appendChild(help);
 
-  setTimeout(function () { window.klTour(false); }, 1200);
+  setTimeout(function () {
+    var cont = false;
+    try { cont = sessionStorage.getItem("kl_tour_cont") === "1"; sessionStorage.removeItem("kl_tour_cont"); } catch (e) {}
+    window.klTour(cont);
+  }, 1200);
   document.addEventListener("click", function (e) {
     if (e.target.closest && (e.target.closest("#hnew") || e.target.closest("#cback")))
       setTimeout(function () { window.klTour(false); }, 500);
