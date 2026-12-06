@@ -530,7 +530,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="92",OFF=0;function now(){return Date.now()+OFF}
+var VER="93",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -564,7 +564,7 @@ var FIVE=!!(SETUP&&SETUP.five);if(FIVE){document.body.classList.add("five");[].f
 function MBX(){return POS.filter(function(q){return q!=="GK"}).length>=10?Math.floor((NPd*PM-70)/PM):null}
 var CONF=0;try{CONF=(JSON.parse(localStorage.getItem(LK)||'{}').conf)||0}catch(e){}
 var team="w",per=0,sec=0,run=false,tm=null,base=0,t0=0,ac=null,wl=null,lastP=0,warned=-1;
-function save(){try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:run,team:team,conf:CONF}))}catch(e){}if(window.rput)rput('clock',{base:base,t0:t0,run:run});if(MID&&!LEG&&navigator.onLine)try{fetch(FB+"/list/"+MID+".json",{method:"PATCH",body:JSON.stringify({run:!!run,t0:t0||0,base:base||0,mt:MT})}).catch(function(){})}catch(e){}}
+function save(){try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:run,team:team,conf:CONF}))}catch(e){}if(window.rput)rput('clock',{base:base,t0:t0,run:run});if(MID&&navigator.onLine)try{fetch(FB+"/list/"+MID+".json",{method:"PATCH",body:JSON.stringify({run:!!run,t0:t0||0,base:base||0,mt:MT})}).catch(function(){})}catch(e){}}
 function mkac(){try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}ac&&ac.resume()}catch(e){}}
 document.addEventListener('pointerdown',mkac);
 function soft(){try{if(!ac)return;var t=ac.currentTime,g=ac.createGain(),v=ac.createOscillator();v.type='sine';v.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);v.connect(g);g.connect(ac.destination);v.start(t);v.stop(t+0.4)}catch(e){}try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
@@ -676,7 +676,7 @@ function inBin(k,n){return EV.some(function(e){return e.t==="r"&&e.k===k&&e.p===
 function newId(){return now().toString(36)+Math.random().toString(36).slice(2,7)}
 function addEv(e){e.id=newId();e.ts=now();EV.push(e);sev([e.id])}
 function evObj(){var o={};EV.forEach(function(e){o[e.id]=e});return o}
-function sev(ids,delId){EV.forEach(function(e,i){if(!e.id)e.id=String(i)});try{localStorage.setItem(LK+"ev",JSON.stringify(EV))}catch(e){}if(window.rput){if(!ids)rput("ev",EV.length?evObj():null);else{ids.forEach(function(id){var e=EV.filter(function(x){return x.id===id})[0];if(e)rput("ev/"+id,e)});if(delId)rput("ev/"+delId,null)}}if(MID&&!LEG)try{fetch(FB+"/list/"+MID+".json",{method:"PATCH",body:JSON.stringify({sw:score("w"),sk:score("b")})}).catch(function(){})}catch(e){}}
+function sev(ids,delId){EV.forEach(function(e,i){if(!e.id)e.id=String(i)});try{localStorage.setItem(LK+"ev",JSON.stringify(EV))}catch(e){}if(window.rput){if(!ids)rput("ev",EV.length?evObj():null);else{ids.forEach(function(id){var e=EV.filter(function(x){return x.id===id})[0];if(e)rput("ev/"+id,e)});if(delId)rput("ev/"+delId,null)}}if(MID)try{fetch(FB+"/list/"+MID+".json",{method:"PATCH",body:JSON.stringify({sw:score("w"),sk:score("b")})}).catch(function(){})}catch(e){}}
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function tags(tk,n){var h="";EV.forEach(function(e){if(e.k!==tk)return;if(e.t==="g"&&e.p===n)h+='<span class="ic ball"></span>';if((e.t==="y"||e.t==="r")&&e.p===n)h+='<span class="ic '+(e.t==="y"?"yc":"rc")+'"></span>'});return h?'<span class="tags">'+h+'</span>':""}
 function onField(tk,k){var d=D[tk];return POS.map(function(p){return{n:d[p][k],p:p}})}
@@ -884,7 +884,7 @@ function getList(){return fetch(FB+"/list.json").then(function(r){return r.json(
 return fetch(FB+"/matches.json").then(function(r){return r.json()}).then(function(all){var o={};Object.keys(all||{}).forEach(function(id){if(all[id]&&all[id].setup)o[id]=lsum(all[id])});if(Object.keys(o).length)fetch(FB+"/list.json",{method:"PUT",body:JSON.stringify(o)}).catch(function(){});return o})})}
 if(!MID)setInterval(function(){if(!document.hidden&&!$('hv').hidden)homeList()},30000);
 function homeList(){$("hl").innerHTML='<div class="hm">Loading…</div>';
-getList().then(function(all){var h="",legH='<a class="mc" href="#m=boudy"><div><b>Match 1</b><small>Created by Boudy · original</small></div><span>›</span></a>';
+getList().then(function(all){all=all||{};if(!all.boudy){all.boudy={name:"Match 1",by:"Boudy",size:"11",f:"4-3-3",at:1764547200000};try{fetch(FB+"/list/boudy.json",{method:"PUT",body:JSON.stringify(all.boudy)}).catch(function(){})}catch(e){}}var h="",legH="";
 var nArch=0,nLive=0,nAll=0,liveH="",restH="";function stOf(st){var mt=(st.mt||5400)*1000,ms=st.run?(st.base||0)+Date.now()-(st.t0||Date.now()):(st.base||0);if(ms>=mt&&(st.base||0)>0)return{k:"ft",t:"Full time"};if(st.run)return{k:"live",t:"LIVE "+Math.min(Math.floor(ms/60000),mt/60000)+"'"};if(ms>0)return{k:"pause",t:"Paused "+Math.floor(ms/60000)+"'"};return null}
 Object.keys(all||{}).sort(function(a,b){return(all[b].at||0)-(all[a].at||0)}).forEach(function(id){var st=all[id];if(!st)return;if(!!st.arch!==!!window._showArch){if(st.arch)nArch++;return}nAll++;var SS=stOf(st),hh0=h;h="";
 h+='<a class="mc mc2" href="#m='+esc2(id)+'"><div class="mcl"><b>'+esc2(st.name)+'</b><div class="mtags"><span>'+esc2((st.size||"11")+"-a-side")+'</span>'+(st.f&&st.f!=="5"?'<span>'+esc2(st.f)+'</span>':'')+'<span>'+new Date(st.at).toLocaleDateString(undefined,{day:"numeric",month:"short"})+'</span></div><small>by '+esc2(st.by)+'</small></div><div class="mcr"><span class="ms"><i class="td tw"></i>'+(st.sw||0)+'<em>–</em>'+(st.sk||0)+'<i class="td tb"></i></span><button class="arb" data-a="'+esc2(id)+'" data-v="'+(st.arch?0:1)+'">'+(st.arch?"Restore":"Archive")+'</button></div>'+(SS?'<span class="mst '+SS.k+'">'+(SS.k==="live"?'<i></i>':'')+SS.t+'</span>':'')+'</a>';if(SS&&SS.k==="live"){nLive++;liveH+=h}else restH+=h;h=hh0});
