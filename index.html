@@ -544,7 +544,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="98",OFF=0;function now(){return Date.now()+OFF}
+var VER="99",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -709,7 +709,7 @@ $("shL").innerHTML=h}
 function nm(k,n){return n==="__gk"?(D[k].gk==="GK"?"Goalkeeper":D[k].gk):n}
 $("shL").onclick=function(e){var b=e.target.closest("button");if(!b)return;var n=b.dataset.n;
 if(SH.t==="g"&&!SH.step){SH.p=n;SH.step=1;rsh();return}
-if(SH.t==="g")addEv({t:"g",k:SH.k,p:SH.p,a:n||null,m:curMin()});else addEv({t:SH.t,k:SH.k,p:n,m:curMin(),s:sec});
+if(SH.t==="g")addEv({t:"g",k:SH.k,p:SH.p,a:n||null,m:curMin()});else{addEv({t:SH.t,k:SH.k,p:n,m:curMin(),s:sec});if(SH.t==="y"&&EV.filter(function(e){return e.t==="y"&&e.k===SH.k&&e.p===n}).length%2===0)addEv({t:"r",k:SH.k,p:n,m:curMin(),s:sec,y2:1})}
 closeSh();draw()};
 $("shTeam").onclick=function(e){var b=e.target.closest("button");if(b){SH.k=b.dataset.k;rsh()}};
 $("shX").onclick=closeSh;$("sh").onclick=function(e){if(e.target===this)closeSh()};
