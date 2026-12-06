@@ -465,6 +465,19 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 .tpop{animation:tpop .6s cubic-bezier(.2,.9,.3,1.6)!important}
 @keyframes tpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 .xh{margin:14px 0 8px;font-size:14px;color:var(--mute)}
+
+/* sheet polish */
+.injt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.injt button{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--ink);text-align:left}
+.injt button i{font-style:normal;font-size:22px;margin-bottom:4px}
+.injt button b{font-size:16px}.injt button small{font-size:12px;color:var(--mute)}
+.injt button.on{border-color:#f1d27a;background:linear-gradient(180deg,rgba(241,210,122,.18),rgba(241,210,122,.06));box-shadow:0 0 0 1px rgba(241,210,122,.35) inset}
+.injt button.on small{color:#f1d27a}
+#xs .pl2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#xs .pl2 button{padding:10px 10px!important;border-radius:14px!important;font-size:14px!important;min-height:0!important;text-align:left;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08)!important;overflow:hidden;text-overflow:ellipsis}
+#xs .pl2 button small{font-size:11px!important;color:#f1d27a!important;opacity:.85;display:block;margin-top:2px}
+#xs .pl2 button.sel{border-color:#f1d27a!important;background:rgba(241,210,122,.15)!important}
+#xs .xnote{font-size:13px!important;margin:6px 0 10px!important}
 </style>
 </head>
 <body>
@@ -531,7 +544,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="95",OFF=0;function now(){return Date.now()+OFF}
+var VER="96",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -1011,7 +1024,7 @@ h+='<p class="xnote">Who goes off?</p><div class="pl2">';on.forEach(function(x){
 if(XS.p){var pq=on.filter(function(x){return x.n===XS.p})[0].p;h+='<h3 style="margin:14px 0 8px;font-size:14px;color:var(--mute)">Who comes on ('+pq+')?</h3>';if(!bn.length)h+='<p class="xnote">No one on the bench.</p>';else{h+='<div class="pl2">';bn.forEach(function(n){h+='<button data-y="'+esc(n)+'" class="'+(XS.y===n?"sel":"")+'">'+esc(n)+'<small>'+minsOf(t,n,K+1)+' min played</small></button>'});h+='</div>';if(XS.y)h+='<button class="xgo" id="xgo">Confirm — '+esc(XS.p)+' off, '+esc(XS.y)+' on</button>'}}}
 else if(XS.m==="inj"){$("xsT").textContent="Injury — minute "+curMin();var on=onField(t,K),onN=on.map(function(x){return x.n});
 var canL=K+1<NPd,onNs=onField(t,K).map(function(x){return x.n}),lts=teamPlayers(t).filter(function(p){return p.ret!=null&&D[t].all.indexOf(p.n)>=0&&onNs.indexOf(p.n)<0});
-if(lts.length){h+='<p class="xnote">Light injury turned serious? He won\'t come back and the rotation is rebuilt without him.</p><div class="pl2" style="margin-bottom:12px">';lts.forEach(function(p){h+='<button data-sv="'+esc(p.n)+'">'+esc(p.n)+'<small>Make serious — out for the match</small></button>'});h+='</div>'}h+='<div class="xch" style="margin-bottom:10px"><button data-lt="0" class="'+(XS.lt?"":"on")+'">Serious — out for the match</button>'+(canL?'<button data-lt="1" class="'+(XS.lt?"on":"")+'">Light — back at next change ('+((K+1)*PM)+"')</button>":"")+'</div>';
+if(lts.length){h+='<p class="xnote">Light injury turned serious? He won\'t come back and the rotation is rebuilt without him.</p><div class="pl2" style="margin-bottom:12px">';lts.forEach(function(p){h+='<button data-sv="'+esc(p.n)+'">'+esc(p.n)+'<small>Make serious — out for the match</small></button>'});h+='</div>'}h+='<div class="injt"><button data-lt="0" class="'+(XS.lt?"":"on")+'"><i>🚑</i><b>Serious</b><small>Out for the match</small></button>'+(canL?'<button data-lt="1" class="'+(XS.lt?"on":"")+'"><i>🩹</i><b>Light</b><small>Back at '+((K+1)*PM)+"'</small></button>":"")+'</div>';
 h+='<p class="xnote">'+(XS.lt?"Who got a knock? He leaves now and comes back on at minute "+((K+1)*PM)+". The rotation is rebuilt around it.":"Who got injured? He leaves now and the rest of the match is rebuilt without him.")+'</p><div class="pl2">';on.forEach(function(x){h+='<button data-n="'+esc(x.n)+'" class="'+(XS.p===x.n?"sel":"")+'">'+esc(x.n)+'<small>'+PL5(x.p)+'</small></button>'});h+='</div>';
 if(XS.p){var pq=on.filter(function(x){return x.n===XS.p})[0].p,pl=teamPlayers(t),PP={};pl.forEach(function(p){PP[p.n]=p.p});
 var bn=d.all.filter(function(n){return onN.indexOf(n)<0}).map(function(n){var ps=PP[n]||[];return{n:n,fit:ps.indexOf(pq)>=0||ps[0]==="ANY",m:minsOf(t,n,K+1)}}).sort(function(a,b){return(b.fit-a.fit)||(a.m-b.m)});
