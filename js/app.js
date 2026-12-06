@@ -1307,6 +1307,12 @@ function drawEv() {
         "'</small></span><span></span></div>";
       return;
     }
+    if (e && e.t === "le") {
+      h +=
+        '<div class="lg"><span class="m">' + e.m + "'</span><span>" +
+        '<span class="ic2">⏱</span> Still late · ' + esc(e.p) + "<small>" + tn(e.k) + " · now joins at " + e.j + "'</small></span><span></span></div>";
+      return;
+    }
     if (e && e.t === "iv") {
       h +=
         '<div class="lg"><span class="m">' +
@@ -3520,6 +3526,7 @@ function teamPlayers(t) {
         lock: p.lock,
         ret: p.ret,
         mp: p.mp,
+        from: p.from,
       };
     });
   if (LEG)
@@ -4021,10 +4028,19 @@ function rxs() {
     if (K >= LP) {
       h = '<p class="xnote">No more substitutions left in this match.</p>';
     } else {
-      h +=
-        '<p class="xnote">He joins at the next substitution (minute ' +
-        (K + 1) * PM +
-        '). Minutes already played stay as they are.</p>' + lateRoster() + '<input class="xin" id="xnm" placeholder="Or type a new name" value="' +
+      var J = XS.j && XS.j > K ? XS.j : K + 1, pend = teamPlayers(t).filter(function (p) { return p.from != null && p.from > K; });
+      if (pend.length) {
+        h += '<h3 class="xh">Still not here?</h3>';
+        pend.forEach(function (p) {
+          h += '<div class="lrow"><b>' + esc(p.n) + "</b><span>joins at " + p.from * PM + "'</span>" +
+            (p.from < LP ? '<button data-lx="' + esc(p.n) + '" data-nj="' + (p.from + 1) + '">+' + PM + "'</button>" : "") +
+            '<button data-lx="' + esc(p.n) + '" data-nj="' + (K + 1) + '" class="lnow">' + (p.from === K + 1 ? "Next change" : "Arrived") + "</button></div>";
+        });
+        h += '<h3 class="xh">New late player</h3>';
+      }
+      h += '<p class="xnote">Joins at:</p><div class="xch ljo">';
+      for (var jj = K + 1; jj <= LP; jj++) h += '<button data-lj="' + jj + '" class="' + (jj === J ? "on" : "") + '">' + jj * PM + "'</button>";
+      h += "</div>" + lateRoster() + '<input class="xin" id="xnm" placeholder="Or type a new name" value="' +
         esc(XS.n) +
         '"><div class="xch">';
       POS.concat(["ANY"]).forEach(function (q) {
@@ -4088,7 +4104,7 @@ function rebuildT(t, pl, pre, ev, btn) {
   btn.disabled = true;
   genAsync(
     pl.map(function (p) {
-      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp };
+      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     }),
     POS,
     100,
@@ -4124,6 +4140,7 @@ function rebuildT(t, pl, pre, ev, btn) {
       if (p.lock) o.lock = true;
       if (p.ret != null) o.ret = p.ret;
       if (p.mp) o.mp = p.mp;
+      if (p.from != null) o.from = p.from;
       return o;
     });
     if (SETUP) SETUP.players = players;
@@ -4259,7 +4276,11 @@ $("xsB").onclick = function (e) {
     rxs();
     return;
   }
-  if (b.id !== "xgo") return;
+  if (XS.m === "late" && b.dataset.lj != null) {
+    XS.j = +b.dataset.lj;
+    return rxs();
+  }
+  if (b.id !== "xgo" && !(XS.m === "late" && b.dataset.lx != null)) return;
   var pre = [];
   for (var k = 0; k <= K; k++) {
     var a = {};
@@ -4341,6 +4362,12 @@ $("xsB").onclick = function (e) {
     if (pl.length < POS.length)
       return ($("xsE").textContent = "Not enough players left");
     rebuildT(t, pl, pre, { t: "i", k: t, p: XS.p, a: XS.y, m: curMin() }, b);
+  } else if (b.dataset.lx != null) {
+    var who = b.dataset.lx, nj = +b.dataset.nj;
+    pl.forEach(function (p) {
+      if (p.n === who) p.from = nj;
+    });
+    rebuildT(t, pl, pre, { t: "le", k: t, p: who, m: curMin(), j: nj * PM }, b);
   } else {
     var n = (XS.n || "").trim();
     if (!n) return ($("xsE").textContent = "Write the player's name");
@@ -4350,14 +4377,15 @@ $("xsB").onclick = function (e) {
       })
     )
       return ($("xsE").textContent = "This name is already used");
-    if (!XS.ps.length || (XS.ps[0] !== "ANY" && XS.ps.length < 2))
-      return ($("xsE").textContent = "Pick 2 or 3 positions, or Any position");
-    pl.push({ n: n, p: XS.ps.slice() });
+    if (!XS.ps.length)
+      return ($("xsE").textContent = "Pick his positions, or Any position");
+    var J = XS.j && XS.j > K ? XS.j : K + 1;
+    pl.push({ n: n, p: XS.ps.slice(), from: J });
     rebuildT(
       t,
       pl,
       pre,
-      { t: "l", k: t, p: n, m: curMin(), j: (K + 1) * PM },
+      { t: "l", k: t, p: n, m: curMin(), j: J * PM },
       b,
     );
   }
@@ -4381,6 +4409,7 @@ $("eds").onclick = function () {
         lock: p.lock,
         ret: p.ret,
         mp: p.mp,
+        from: p.from,
       };
     });
   if (pl.length < POS.length)
@@ -4419,7 +4448,7 @@ $("eds").onclick = function () {
   me.disabled = true;
   genAsync(
     pl.map(function (p) {
-      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp };
+      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     }),
     POS,
     100,
@@ -4468,6 +4497,7 @@ $("eds").onclick = function () {
       if (p.lock) o.lock = true;
       if (p.ret != null) o.ret = p.ret;
       if (p.mp) o.mp = p.mp;
+      if (p.from != null) o.from = p.from;
       return o;
     });
     if (SETUP) SETUP.players = players;
@@ -4962,7 +4992,7 @@ document.addEventListener("click", function (e) {
       return D[t].all.indexOf(p.n) >= 0;
     })
     .map(function (p) {
-      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp };
+      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     });
   b.textContent = "Balancing…";
   b.disabled = true;
