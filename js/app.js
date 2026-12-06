@@ -1,0 +1,5014 @@
+var MT = SETUP && SETUP.five ? 3600 : 5400,
+  PS = ((SETUP && +SETUP.iv) || 10) * 60,
+  NPd = Math.round(MT / PS),
+  LP = NPd - 1,
+  MSUB = (SETUP && +SETUP.ms) || 0,
+  PM = PS / 60;
+var LK = LEG ? "rot1" : "mr_" + (MID || "none");
+
+var OFF = 0;
+function now() {
+  return Date.now() + OFF;
+}
+
+var XY = {
+  LW: [16, 15],
+  ST: [50, 10],
+  RW: [84, 15],
+  LCM: [24, 40],
+  CM: [50, 46],
+  RCM: [76, 40],
+  LB: [12, 63],
+  LCB: [37, 67],
+  RCB: [63, 67],
+  RB: [88, 63],
+  GK: [50, 88],
+};
+var POS = ["LW", "ST", "RW", "LCM", "CM", "RCM", "LB", "LCB", "RCB", "RB"];
+var D0 = {
+  w: {
+    gk: "Ali",
+    dot: "#fff",
+    LW: [
+      "Adam",
+      "Amr",
+      "Amr",
+      "Adam",
+      "Adam",
+      "Adam",
+      "Bature",
+      "Bature",
+      "Amr",
+    ],
+    ST: [
+      "Farouk",
+      "Farouk",
+      "Iannis",
+      "Iannis",
+      "Iannis",
+      "Mo",
+      "Mo",
+      "Mo",
+      "Farouk",
+    ],
+    RW: ["Abdo", "Abdo", "Abdo", "Abdo", "Amr", "Amr", "Amr", "Amr", "Oti"],
+    LCM: [
+      "Saeed",
+      "Saeed",
+      "Saeed",
+      "Farouk",
+      "Farouk",
+      "Farouk",
+      "Farouk",
+      "Saeed",
+      "Saeed",
+    ],
+    CM: ["Mo", "Mo", "Adam", "Mo", "Mo", "Oti", "Oti", "Yamen", "Yamen"],
+    RCM: [
+      "Aly",
+      "Iannis",
+      "Aly",
+      "Aly",
+      "Saeed",
+      "Saeed",
+      "Iannis",
+      "Iannis",
+      "Iannis",
+    ],
+    LB: [
+      "Ibrahim",
+      "Ibrahim",
+      "Ibrahim",
+      "Ibrahim",
+      "Ibrahim",
+      "Aly",
+      "Aly",
+      "Aly",
+      "Aly",
+    ],
+    LCB: [
+      "Bature",
+      "Bature",
+      "Bature",
+      "Bature",
+      "Bature",
+      "Ibrahim",
+      "Ibrahim",
+      "Ibrahim",
+      "Bature",
+    ],
+    RCB: [
+      "Yamen",
+      "Yamen",
+      "Yamen",
+      "Yamen",
+      "Yamen",
+      "Yamen",
+      "Adam",
+      "Adam",
+      "Adam",
+    ],
+    RB: ["Oti", "Oti", "Oti", "Oti", "Oti", "Abdo", "Abdo", "Abdo", "Abdo"],
+    all: [
+      "Oti",
+      "Yamen",
+      "Bature",
+      "Ibrahim",
+      "Aly",
+      "Mo",
+      "Saeed",
+      "Abdo",
+      "Farouk",
+      "Adam",
+      "Iannis",
+      "Amr",
+    ],
+  },
+  b: {
+    gk: "GK",
+    dot: "#25282a",
+    LW: [
+      "Abdelrahman",
+      "Abdelrahman",
+      "Abdelrahman",
+      "Nasr",
+      "Abdelrahman",
+      "Mohamed-S",
+      "Mohamed-S",
+      "Mohamed-S",
+      "Nasr",
+    ],
+    ST: [
+      "Marwan",
+      "Adham",
+      "Adham",
+      "Abdelrahman",
+      "Marwan",
+      "Abdelrahman",
+      "Abdelrahman",
+      "Abdelrahman",
+      "Adham",
+    ],
+    RW: [
+      "Aly",
+      "Aly",
+      "Ahmed",
+      "Ahmed",
+      "Adham",
+      "Adham",
+      "Adham",
+      "Adham",
+      "Mohamed",
+    ],
+    LCM: [
+      "Ahmed",
+      "Mohamed-S",
+      "Mohamed-S",
+      "Mohamed-S",
+      "Mohamed-S",
+      "Ahmed",
+      "Ahmed",
+      "Ahmed",
+      "Ahmed",
+    ],
+    CM: [
+      "Mohamed",
+      "Mohamed",
+      "Mohamed",
+      "Aly",
+      "Aly",
+      "Aly",
+      "Mohamed",
+      "Omar",
+      "Omar",
+    ],
+    RCM: [
+      "Nasr",
+      "Nasr",
+      "Marwan",
+      "Marwan",
+      "Nasr",
+      "Nasr",
+      "Nasr",
+      "Marwan",
+      "Marwan",
+    ],
+    LB: [
+      "Elholandy",
+      "Elholandy",
+      "Elholandy",
+      "Elholandy",
+      "Elholandy",
+      "Doula",
+      "Doula",
+      "Doula",
+      "Doula",
+    ],
+    LCB: [
+      "Omar",
+      "Omar",
+      "Omar",
+      "Omar",
+      "Omar",
+      "Omar",
+      "Elholandy",
+      "Elholandy",
+      "Elholandy",
+    ],
+    RCB: [
+      "Doula",
+      "Doula",
+      "Doula",
+      "Doula",
+      "Mohamed",
+      "Mohamed",
+      "Marwan",
+      "Aly",
+      "Aly",
+    ],
+    RB: [
+      "Refay",
+      "Refay",
+      "Refay",
+      "Refay",
+      "Refay",
+      "Refay",
+      "Refay",
+      "Refay",
+      "Refay",
+    ],
+    all: [
+      "Abdelrahman",
+      "Marwan",
+      "Aly",
+      "Ahmed",
+      "Mohamed",
+      "Nasr",
+      "Elholandy",
+      "Omar",
+      "Doula",
+      "Refay",
+      "Adham",
+      "Mohamed-S",
+    ],
+  },
+};
+var D = D0;
+if (LEG && SETUP && SETUP.lplan) D = SETUP.lplan;
+if (SETUP && !LEG) {
+  POS = SETUP.pos;
+  XY = SETUP.xy;
+  D = SETUP.plan;
+}
+var FIVE = !!(SETUP && SETUP.five);
+if (FIVE) {
+  document.body.classList.add("five");
+  [].forEach.call(document.querySelectorAll(".htm"), function (e) {
+    e.textContent = "30:00";
+  });
+  [].forEach.call(document.querySelectorAll(".ftm"), function (e) {
+    e.textContent = "60:00";
+  });
+}
+function L5(q) {
+  return FIVE && q !== "GK" ? "" : q;
+}
+function PL5(q) {
+  return FIVE && q !== "GK" ? "On pitch" : q;
+}
+function MBX() {
+  return POS.filter(function (q) {
+    return q !== "GK";
+  }).length >= 10
+    ? Math.floor((NPd * PM - 70) / PM)
+    : null;
+}
+var CONF = 0;
+try {
+  CONF = JSON.parse(localStorage.getItem(LK) || "{}").conf || 0;
+} catch (e) {}
+var team = "w",
+  per = 0,
+  sec = 0,
+  run = false,
+  tm = null,
+  base = 0,
+  t0 = 0,
+  ac = null,
+  wl = null,
+  lastP = 0,
+  warned = -1;
+function save() {
+  try {
+    localStorage.setItem(
+      LK,
+      JSON.stringify({ base: base, t0: t0, run: run, team: team, conf: CONF }),
+    );
+  } catch (e) {}
+  if (window.rput) rput("clock", { base: base, t0: t0, run: run });
+  if (MID && navigator.onLine)
+    try {
+      fetch(FB + "/list/" + MID + ".json", {
+        method: "PATCH",
+        body: JSON.stringify({
+          run: !!run,
+          t0: t0 || 0,
+          base: base || 0,
+          mt: MT,
+        }),
+      }).catch(function () {});
+    } catch (e) {}
+}
+function mkac() {
+  try {
+    if (!ac) {
+      var A = window.AudioContext || window.webkitAudioContext;
+      if (A) ac = new A();
+    }
+    ac && ac.resume();
+  } catch (e) {}
+}
+document.addEventListener("pointerdown", mkac);
+function soft() {
+  try {
+    if (!ac) return;
+    var t = ac.currentTime,
+      g = ac.createGain(),
+      v = ac.createOscillator();
+    v.type = "sine";
+    v.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    v.connect(g);
+    g.connect(ac.destination);
+    v.start(t);
+    v.stop(t + 0.4);
+  } catch (e) {}
+  try {
+    navigator.vibrate && navigator.vibrate(150);
+  } catch (e) {}
+}
+function whistle(C, t, pat) {
+  var out = C.createDynamicsCompressor();
+  out.threshold.value = -30;
+  out.ratio.value = 20;
+  out.attack.value = 0.001;
+  out.release.value = 0.05;
+  var mg = C.createGain();
+  mg.gain.value = 4;
+  var ws = C.createWaveShaper(),
+    cv = new Float32Array(1024);
+  for (var ci = 0; ci < 1024; ci++) {
+    var xx = ci / 511.5 - 1;
+    cv[ci] = (Math.tanh(xx * 2.2) / Math.tanh(2.2)) * 0.98;
+  }
+  ws.curve = cv;
+  out.connect(mg);
+  mg.connect(ws);
+  ws.connect(C.destination);
+  (
+    pat || [
+      [0, 0.22],
+      [0.34, 0.22],
+      [0.68, 1.0],
+    ]
+  ).forEach(function (b) {
+    var s0 = t + b[0],
+      d = b[1],
+      g = C.createGain(),
+      o = C.createOscillator(),
+      o2 = C.createOscillator(),
+      g2 = C.createGain(),
+      lf = C.createOscillator(),
+      lg = C.createGain(),
+      la = C.createGain();
+    o.type = "sawtooth";
+    o.frequency.value = 2900;
+    o2.type = "sine";
+    o2.frequency.value = 5800;
+    g2.gain.value = 0.25;
+    lf.type = "sine";
+    lf.frequency.value = 38;
+    lg.gain.value = 160;
+    lf.connect(lg);
+    lg.connect(o.frequency);
+    lg.connect(o2.frequency);
+    var bp = C.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 3000;
+    bp.Q.value = 2.5;
+    var am = C.createGain();
+    am.gain.value = 0.75;
+    la.gain.value = 0.25;
+    lf.connect(la);
+    la.connect(am.gain);
+    o.connect(bp);
+    o2.connect(g2);
+    g2.connect(bp);
+    bp.connect(am);
+    am.connect(g);
+    g.connect(out);
+    g.gain.setValueAtTime(0.0001, s0);
+    g.gain.exponentialRampToValueAtTime(1, s0 + 0.015);
+    g.gain.setValueAtTime(1, s0 + d - 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, s0 + d);
+    [o, o2, lf].forEach(function (x) {
+      x.start(s0);
+      x.stop(s0 + d + 0.02);
+    });
+  });
+}
+function beep() {
+  try {
+    if (!ac) return;
+    ac.resume && ac.resume();
+    whistle(ac, ac.currentTime + 0.02);
+  } catch (e) {}
+}
+function lock() {
+  try {
+    if (run && navigator.wakeLock && document.visibilityState === "visible")
+      navigator.wakeLock
+        .request("screen")
+        .then(function (l) {
+          wl = l;
+        })
+        .catch(function () {});
+  } catch (e) {}
+}
+function unlock() {
+  try {
+    wl && wl.release();
+    wl = null;
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible") {
+    if (run) {
+      tick();
+      lock();
+    }
+  }
+});
+function $(i) {
+  return document.getElementById(i);
+}
+function chg(d, k) {
+  var r = [];
+  if (k < 1) return r;
+  var was = {},
+    now = {};
+  POS.forEach(function (p) {
+    was[d[p][k - 1]] = p;
+    now[d[p][k]] = p;
+  });
+  var outs = Object.keys(was).filter(function (n) {
+      return !(n in now);
+    }),
+    ins = Object.keys(now).filter(function (n) {
+      return !(n in was);
+    });
+  ins.forEach(function (n) {
+    var j = outs.findIndex(function (o) {
+      return was[o] === now[n];
+    });
+    if (j < 0) j = 0;
+    var o = outs.splice(j, 1)[0];
+    r.push([o, n, now[n], "s"]);
+  });
+  Object.keys(now).forEach(function (n) {
+    if (n in was && was[n] !== now[n])
+      r.push([
+        n,
+        FIVE
+          ? now[n] === "GK"
+            ? "Goes in goal"
+            : "Comes out of goal"
+          : was[n] + " → " + now[n],
+        now[n],
+        "m",
+      ]);
+  });
+  return r;
+}
+function rowH(c, lab) {
+  if (c[3] === "m")
+    return (
+      '<div class="row mv"><div>' +
+      (lab ? "<small>In-pitch change</small>" : "") +
+      esc(c[0]) +
+      "</div><div>" +
+      (lab ? "<small>Moves</small>" : "") +
+      '<span dir="ltr">' +
+      esc(c[1]) +
+      '</span></div><div class="pos">' +
+      L5(c[2]) +
+      "</div></div>"
+    );
+  return (
+    '<div class="row"><div class="o">' +
+    (lab ? "<small>Out</small>" : "") +
+    esc(c[0]) +
+    '</div><div class="i">' +
+    (lab ? "<small>In</small>" : "") +
+    esc(c[1]) +
+    '</div><div class="pos">' +
+    L5(c[2]) +
+    "</div></div>"
+  );
+}
+function srow(c) {
+  if (c[3] === "m")
+    return (
+      '<div class="sr mv2"><span class="pb">' +
+      L5(c[2]) +
+      '</span><span class="sn">' +
+      esc(c[0]) +
+      '</span><span class="sv">' +
+      esc(c[1]) +
+      "</span></div>"
+    );
+  return (
+    '<div class="sr"><span class="pb">' +
+    L5(c[2]) +
+    '</span><span class="so"><i>▼</i>' +
+    esc(c[0]) +
+    '</span><span class="si"><i>▲</i>' +
+    esc(c[1]) +
+    "</span></div>"
+  );
+}
+function tl(i) {
+  return i * PM;
+}
+function pad(n) {
+  return (n < 10 ? "0" : "") + n;
+}
+function fmt(s) {
+  return pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+}
+function analysis() {
+  var d = D[team],
+    cur = sec > 0 && sec < MT ? Math.min(LP, Math.floor(sec / PS)) : -1,
+    LC = { A: "#e8b64a", M: "#3fb68b", D: "#4a8fe0", G: "#b07cf0" };
+  var h =
+    '<div class="lgd"><span><i style="background:' +
+    LC.A +
+    '"></i>Attack</span><span><i style="background:' +
+    LC.M +
+    '"></i>Midfield</span><span><i style="background:' +
+    LC.D +
+    '"></i>Defense</span><span><i class="bn"></i>Bench</span></div>';
+  d.all
+    .map(function (n) {
+      var on = [];
+      for (var k = 0; k < NPd; k++) {
+        var p = null;
+        POS.forEach(function (q) {
+          if (d[q][k] === n) p = FIVE && q !== "GK" ? "On" : q;
+        });
+        on.push(p);
+      }
+      return { n: n, on: on };
+    })
+    .sort(function (a, b) {
+      return b.on.filter(Boolean).length - a.on.filter(Boolean).length;
+    })
+    .forEach(function (p) {
+      var pos = [],
+        pm = {},
+        off = [];
+      p.on.forEach(function (q, k) {
+        if (q && pos.indexOf(q) < 0) pos.push(q);
+        if (q) pm[q] = (pm[q] || 0) + PM;
+        else if (k > 0 && !p.on[k - 1] && off.length)
+          off[off.length - 1] =
+            off[off.length - 1].split("–")[0] + "–" + tl(k + 1);
+        else off.push(tl(k) + "–" + tl(k + 1));
+      });
+      var strip = p.on
+        .map(function (q, k) {
+          return (
+            '<span class="sg' +
+            (q ? "" : " bn") +
+            (k === cur ? " now" : "") +
+            '"' +
+            (q ? ' style="background:' + LC[lineOf(q)] + '"' : "") +
+            ">" +
+            (q || "") +
+            "</span>"
+          );
+        })
+        .join("");
+      h +=
+        '<div class="pcd"><div class="pch"><b>' +
+        esc(p.n) +
+        '</b><span class="pmin">' +
+        p.on.filter(Boolean).length * PM +
+        "'</span></div>" +
+        '<div class="strip">' +
+        strip +
+        '</div><div class="scl"><span>0</span><span>' +
+        MT / 120 +
+        "</span><span>" +
+        MT / 60 +
+        "</span></div>" +
+        '<div class="pcf">' +
+        pos
+          .sort(function (a, b) {
+            return pm[b] - pm[a];
+          })
+          .map(function (q) {
+            return (
+              '<span class="chp"><i style="background:' +
+              LC[lineOf(q)] +
+              '"></i>' +
+              q +
+              " <b>" +
+              pm[q] +
+              "'</b></span>"
+            );
+          })
+          .join("") +
+        (off.length
+          ? '<span class="chp off">Bench ' + off.join(", ") + "</span>"
+          : "") +
+        "</div></div>";
+    });
+  $("anT").textContent =
+    "Player summary — " + (team === "w" ? "White" : "Black");
+  $("an").innerHTML = fairH() + h;
+}
+function draw() {
+  var d = D[team];
+  $("tw").className = team === "w" ? "on" : "";
+  $("tb").className = team === "b" ? "on" : "";
+  var s = "";
+  for (var i = 0; i < NPd; i++) {
+    s +=
+      '<button class="' +
+      (i === per ? "on" : "") +
+      '" data-i="' +
+      i +
+      '">' +
+      tl(i) +
+      "</button>";
+  }
+  $("strip").innerHTML = s;
+  var cs = chg(d, per);
+  $("ttl").textContent =
+    per === 0
+      ? "Starting lineup (0 - " + PM + ")"
+      : "Substitutions at minute " + tl(per);
+  var h = "";
+  cs.forEach(function (c) {
+    h += rowH(c, 1);
+  });
+  if (!cs.length)
+    h = '<div style="color:var(--mute)">No changes, everyone stays.</div>';
+  $("chg").innerHTML = h;
+  var f = "",
+    on = [];
+  var RGK = POS.indexOf("GK") >= 0,
+    LPm = window._lpm,
+    anim =
+      LPm && LPm.t === team && LPm.k !== per && Math.abs(LPm.k - per) === 1,
+    nowM = {},
+    ghosts = "";
+  (RGK ? POS : POS.concat(["GK"])).forEach(function (p) {
+    var nm =
+      p === "GK" && !RGK ? (d.gk === "GK" ? "Goalkeeper" : d.gk) : d[p][per];
+    nowM[p] = nm;
+    var mv = anim && LPm.m[p] && LPm.m[p] !== nm;
+    if (mv)
+      ghosts +=
+        '<div class="p ghost" style="left:' +
+        XY[p][0] +
+        "%;top:" +
+        XY[p][1] +
+        '%"><div class="dot" style="background:' +
+        (p === "GK" ? "#f2b01e" : d.dot) +
+        '"></div><span class="nm">' +
+        esc(LPm.m[p]) +
+        "</span></div>";
+    var ch = cs.some(function (c) {
+      return c[2] === p;
+    });
+    if (p !== "GK" || RGK) on.push(nm);
+    f +=
+      '<div class="p' +
+      (ch ? " chg" : "") +
+      (mv ? " enter" : "") +
+      '" style="left:' +
+      XY[p][0] +
+      "%;top:" +
+      XY[p][1] +
+      '%"><div class="dot" style="background:' +
+      (p === "GK" ? "#f2b01e" : d.dot) +
+      ";color:" +
+      (p === "GK" || d.dot === "#fff" ? "#111" : "#fff") +
+      '">' +
+      esc(
+        String(nm || "")
+          .replace(/[^\p{L}\p{N}]/gu, "")
+          .slice(0, 2)
+          .toUpperCase(),
+      ) +
+      '</div><span class="nm' +
+      (ch ? " c" : "") +
+      (window.inBin &&
+      (inBin(team, p === "GK" ? "__gk" : nm) || isWait(team, nm))
+        ? " off"
+        : "") +
+      '">' +
+      esc(nm) +
+      tags(team, p === "GK" ? "__gk" : nm) +
+      '</span><div class="ps">' +
+      L5(p) +
+      "</div></div>";
+  });
+  $("pl").innerHTML = ghosts + f;
+  window._lpm = { t: team, k: per, m: nowM };
+  $("bn").innerHTML =
+    "<b>Bench:</b> " +
+    d.all
+      .filter(function (x) {
+        return on.indexOf(x) < 0;
+      })
+      .join(", ");
+  var a = '<div class="tl2">',
+    cur = CONF;
+  for (var k = 1; k < NPd; k++) {
+    var x = chg(d, k),
+      st = k <= cur ? "done" : k === cur + 1 ? "nxt" : "";
+    a +=
+      '<div class="tb2 ' +
+      st +
+      '"><div class="tmk"><b>' +
+      tl(k) +
+      '\'</b></div><div class="tbody"><div class="tlab">' +
+      (st === "done" ? "Done" : st === "nxt" ? "Next" : "Minute " + tl(k)) +
+      "</div>" +
+      x.map(srow).join("") +
+      "</div></div>";
+  }
+  a += "</div>";
+  window._drew = 1;
+  $("all").innerHTML = a;
+  analysis();
+  if (window.drawEv) drawEv();
+}
+function tick() {
+  sec = Math.floor((base + (run ? now() - t0 : 0)) / 1000);
+  var np = Math.min(LP, Math.floor(sec / PS));
+  if (run && sec % PS >= PS - 60 && np < LP && warned !== np) {
+    warned = np;
+    soft();
+  }
+  var tg = Math.min(np, CONF);
+  if (np > CONF && window._due !== np) {
+    window._due = np;
+    beep();
+    try {
+      navigator.vibrate && navigator.vibrate([300, 150, 300]);
+    } catch (e) {}
+  }
+  if (tg !== lastP) {
+    lastP = tg;
+    per = tg;
+    draw();
+  }
+  if (window.dueChk) dueChk();
+  upd();
+}
+function upd() {
+  var sm = document.getElementById("sotm");
+  if (sm) sm.textContent = fmt(sec);
+  if (window.sinbin) sinbin();
+  $("time").textContent = fmt(sec);
+  try {
+    var pf = sec >= MT ? 1 : (sec % PS) / PS,
+      lft = PS - (sec % PS),
+      pb = $("pbi");
+    pb.style.width = pf * 100 + "%";
+    pb.className = run && lft <= 60 && sec < PS * LP ? "hot" : "";
+    document.body.classList.toggle("running", !!run);
+  } catch (e) {}
+  if (run && sec < MT) {
+    var l = PS * (Math.floor(sec / PS) + 1) - sec;
+    $("next").textContent =
+      sec >= PS * LP
+        ? "No more substitutions, play to the end"
+        : "Next substitution in " + fmt(l);
+  } else if (sec >= MT)
+    $("next").textContent = run
+      ? "Full time — tap End match"
+      : "Full time · " + score("w") + " - " + score("b");
+  else
+    $("next").textContent =
+      !FIVE && sec === MT / 2
+        ? "Half-time · " +
+          score("w") +
+          " - " +
+          score("b") +
+          " — tap Start 2nd half"
+        : sec
+          ? "Paused"
+          : "Press Start when the match kicks off";
+}
+$("go").onclick = function () {
+  if (!run && sec >= MT) return;
+  if (run) {
+    base += now() - t0;
+    run = false;
+    clearInterval(tm);
+    unlock();
+    $("go").textContent = "Resume";
+    save();
+  } else {
+    try {
+      if (!ac) {
+        var A = window.AudioContext || window.webkitAudioContext;
+        if (A) ac = new A();
+      }
+      ac && ac.resume();
+    } catch (e) {}
+    t0 = now();
+    run = true;
+    tm = setInterval(tick, 250);
+    lock();
+    $("go").textContent = "Pause";
+    save();
+    if (window.rput)
+      rput("clock", { base: base, t0: { ".sv": "timestamp" }, run: true });
+  }
+  upd();
+};
+$("rs").onclick = function () {
+  $("cf").style.display = "flex";
+};
+$("cno").onclick = function () {
+  $("cf").style.display = "none";
+};
+$("cyes").onclick = function () {
+  $("cf").style.display = "none";
+  window._endNo = 0;
+  window._endW = 0;
+  window._htNo = 0;
+  window._htW = 0;
+  run = false;
+  clearInterval(tm);
+  unlock();
+  sec = 0;
+  base = 0;
+  per = 0;
+  lastP = 0;
+  warned = -1;
+  EV = [];
+  sev();
+  CONF = 0;
+  window._due = 0;
+  if (window.rput) rput("conf", 0);
+  if (window.dueChk) dueChk();
+  $("go").textContent = "Start";
+  save();
+  draw();
+  upd();
+};
+$("tw").onclick = function () {
+  if (team !== "w") flipP(-1);
+  team = "w";
+  save();
+  draw();
+};
+$("tb").onclick = function () {
+  if (team !== "b") flipP(1);
+  team = "b";
+  save();
+  draw();
+};
+$("strip").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (b) {
+    per = +b.dataset.i;
+    draw();
+  }
+};
+try {
+  var S = JSON.parse(localStorage.getItem(LK) || "null");
+  if (S) {
+    team = S.team || "w";
+    base = S.base || 0;
+    if (S.run) {
+      t0 = S.t0;
+      run = true;
+      sec = Math.floor((base + now() - t0) / 1000);
+      tm = setInterval(tick, 250);
+      lock();
+      $("go").textContent = "Pause";
+    } else {
+      sec = Math.floor(base / 1000);
+      if (sec)
+        $("go").textContent =
+          sec >= MT
+            ? "Match ended"
+            : !FIVE && sec === MT / 2
+              ? "Start 2nd half"
+              : "Resume";
+    }
+    lastP = per = Math.min(CONF, Math.min(LP, Math.floor(sec / PS)));
+    window._due = Math.min(LP, Math.floor(sec / PS));
+    warned = sec % PS >= PS - 60 ? lastP : -1;
+  }
+} catch (e) {}
+(function () {
+  var g = $("go");
+  function f() {
+    g.dataset.s = g.textContent;
+  }
+  new MutationObserver(f).observe(g, { childList: true });
+  f();
+})();
+$("tabs").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  var t = b.dataset.t;
+  if (b.classList.contains("on") && t) t = "";
+  [].forEach.call(this.children, function (x) {
+    x.classList.toggle("on", x.dataset.t === t && !!t);
+  });
+  $("pa").hidden = t !== "pa";
+  $("pb").hidden = t !== "pb";
+  $("pc").hidden = t !== "pc";
+};
+
+var EV = [];
+try {
+  EV = JSON.parse(localStorage.getItem(LK + "ev") || "[]");
+} catch (e) {}
+
+var SB = 120,
+  sbDone = {};
+function sinbin() {
+  var h = "",
+    WT = { w: binWait("w"), b: binWait("b") };
+  EV.forEach(function (e, i) {
+    if (e.t !== "r" || e.s == null) return;
+    var left = SB - (sec - e.s);
+    var wt = (WT[e.k] || []).filter(function (w) {
+      return w.x === e.p;
+    })[0];
+    if (wt && left > 0)
+      h +=
+        '<div class="sbx"><span class="ic rc"></span><b>' +
+        esc(nm(e.k, e.p)) +
+        "</b> (" +
+        tn(e.k) +
+        ") red card — <b>" +
+        esc(wt.y) +
+        '</b> comes on in <b class="cd">' +
+        fmt(left) +
+        "</b></div>";
+    else if (wt && left > -30) {
+      h +=
+        '<div class="sbx ok"><b>' +
+        esc(wt.y) +
+        "</b> (" +
+        tn(e.k) +
+        ") can come on now · " +
+        esc(nm(e.k, e.p)) +
+        " to the bench</div>";
+      if (!sbDone[i] && run) {
+        sbDone[i] = 1;
+        soft();
+        setTimeout(soft, 400);
+      }
+    } else if (left > 0)
+      h +=
+        '<div class="sbx"><span class="ic rc"></span><b>' +
+        esc(nm(e.k, e.p)) +
+        "</b> (" +
+        tn(e.k) +
+        ') off — back in <b class="cd">' +
+        fmt(left) +
+        "</b></div>";
+    else if (left > -30) {
+      h +=
+        '<div class="sbx ok"><b>' +
+        esc(nm(e.k, e.p)) +
+        "</b> (" +
+        tn(e.k) +
+        ") can come back now</div>";
+      if (!sbDone[i] && run) {
+        sbDone[i] = 1;
+        soft();
+        setTimeout(soft, 400);
+      }
+    }
+  });
+  var el = $("redw");
+  if (el && el.innerHTML !== h) {
+    el.innerHTML = h;
+    if (el.parentNode && el.parentNode.classList)
+      el.parentNode.classList.toggle("empty", !h);
+  }
+  var ak =
+    EV.filter(function (e) {
+      return e.t === "r" && e.s != null && sec >= e.s && sec - e.s < SB;
+    }).length +
+    ":" +
+    CONF;
+  if (ak !== window._ak) {
+    window._ak = ak;
+    if (window._drew) draw();
+  }
+}
+function binWait(tk) {
+  var r = [],
+    k = Math.min(CONF, LP, Math.floor(sec / PS));
+  if (k < 1 || !D[tk]) return r;
+  var cs = chg(D[tk], k);
+  EV.forEach(function (e) {
+    if (e.t !== "r" || e.k !== tk || e.s == null || sec < e.s) return;
+    var left = SB - (sec - e.s);
+    if (left <= -30) return;
+    cs.forEach(function (c) {
+      if (c[3] === "s" && c[0] === e.p) r.push({ x: e.p, y: c[1], left: left });
+    });
+  });
+  return r;
+}
+function isWait(tk, n) {
+  return binWait(tk).some(function (w) {
+    return w.y === n && w.left > 0;
+  });
+}
+function inBin(k, n) {
+  return EV.some(function (e) {
+    return (
+      e.t === "r" &&
+      e.k === k &&
+      e.p === n &&
+      e.s != null &&
+      sec - e.s < SB &&
+      sec >= e.s
+    );
+  });
+}
+function newId() {
+  return now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function addEv(e) {
+  e.id = newId();
+  e.ts = now();
+  EV.push(e);
+  sev([e.id]);
+}
+function evObj() {
+  var o = {};
+  EV.forEach(function (e) {
+    o[e.id] = e;
+  });
+  return o;
+}
+function sev(ids, delId) {
+  EV.forEach(function (e, i) {
+    if (!e.id) e.id = String(i);
+  });
+  try {
+    localStorage.setItem(LK + "ev", JSON.stringify(EV));
+  } catch (e) {}
+  if (window.rput) {
+    if (!ids) rput("ev", EV.length ? evObj() : null);
+    else {
+      ids.forEach(function (id) {
+        var e = EV.filter(function (x) {
+          return x.id === id;
+        })[0];
+        if (e) rput("ev/" + id, e);
+      });
+      if (delId) rput("ev/" + delId, null);
+    }
+  }
+  if (MID)
+    try {
+      fetch(FB + "/list/" + MID + ".json", {
+        method: "PATCH",
+        body: JSON.stringify({ sw: score("w"), sk: score("b") }),
+      }).catch(function () {});
+    } catch (e) {}
+}
+function esc(x) {
+  return String(x).replace(/[&<>"']/g, function (c) {
+    return "&#" + c.charCodeAt(0) + ";";
+  });
+}
+function tags(tk, n) {
+  var h = "";
+  EV.forEach(function (e) {
+    if (e.k !== tk) return;
+    if (e.t === "g" && e.p === n) h += '<span class="ic ball"></span>';
+    if ((e.t === "y" || e.t === "r") && e.p === n)
+      h += '<span class="ic ' + (e.t === "y" ? "yc" : "rc") + '"></span>';
+  });
+  return h ? '<span class="tags">' + h + "</span>" : "";
+}
+function onField(tk, k) {
+  var d = D[tk];
+  return POS.map(function (p) {
+    return { n: d[p][k], p: p };
+  });
+}
+function curMin() {
+  return Math.min(MT / 60, Math.floor(sec / 60) + 1);
+}
+var SH = { t: "g", k: "w", step: 0, p: null };
+function openSh(t) {
+  SH = { t: t, k: team, step: 0, p: null };
+  $("sh").style.display = "flex";
+  rsh();
+}
+function closeSh() {
+  $("sh").style.display = "none";
+}
+function rsh() {
+  var T = { g: "Goal", y: "Yellow card", r: "Red card" }[SH.t];
+  $("shT").textContent = SH.step
+    ? "Assist for " + SH.p
+    : T + " — minute " + curMin();
+  [].forEach.call($("shTeam").children, function (b) {
+    b.className = b.dataset.k === SH.k ? "on" : "";
+  });
+  $("shTeam").style.display = SH.step ? "none" : "flex";
+  var k = Math.min(LP, Math.floor(sec / PS)),
+    on = onField(SH.k, k),
+    d = D[SH.k],
+    h = "";
+  if (SH.step) {
+    h = '<button class="no" data-n="">No assist</button>';
+    on.forEach(function (x) {
+      if (x.n !== SH.p)
+        h +=
+          '<button data-n="' +
+          esc(x.n) +
+          '">' +
+          esc(x.n) +
+          "<small>" +
+          PL5(x.p) +
+          "</small></button>";
+    });
+  } else {
+    h = "<h3>On the pitch</h3>";
+    on.forEach(function (x) {
+      h +=
+        '<button data-n="' +
+        esc(x.n) +
+        '">' +
+        esc(x.n) +
+        "<small>" +
+        PL5(x.p) +
+        "</small></button>";
+    });
+    if (SH.t !== "g") {
+      if (POS.indexOf("GK") < 0)
+        h +=
+          '<button data-n="__gk">' +
+          esc(d.gk === "GK" ? "Goalkeeper" : d.gk) +
+          "<small>GK</small></button>";
+      h += "<h3>Bench</h3>";
+      d.all
+        .filter(function (n) {
+          return !on.some(function (x) {
+            return x.n === n;
+          });
+        })
+        .forEach(function (n) {
+          h +=
+            '<button data-n="' +
+            esc(n) +
+            '">' +
+            esc(n) +
+            "<small>Bench</small></button>";
+        });
+    }
+  }
+  $("shL").innerHTML = h;
+}
+function nm(k, n) {
+  return n === "__gk" ? (D[k].gk === "GK" ? "Goalkeeper" : D[k].gk) : n;
+}
+$("shL").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  var n = b.dataset.n;
+  if (SH.t === "g" && !SH.step) {
+    SH.p = n;
+    SH.step = 1;
+    rsh();
+    return;
+  }
+  if (SH.t === "g")
+    addEv({ t: "g", k: SH.k, p: SH.p, a: n || null, m: curMin() });
+  else {
+    addEv({ t: SH.t, k: SH.k, p: n, m: curMin(), s: sec });
+    if (
+      SH.t === "y" &&
+      EV.filter(function (e) {
+        return e.t === "y" && e.k === SH.k && e.p === n;
+      }).length %
+        2 ===
+        0
+    )
+      addEv({ t: "r", k: SH.k, p: n, m: curMin(), s: sec, y2: 1 });
+  }
+  closeSh();
+  draw();
+};
+$("shTeam").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (b) {
+    SH.k = b.dataset.k;
+    rsh();
+  }
+};
+$("shX").onclick = closeSh;
+$("sh").onclick = function (e) {
+  if (e.target === this) closeSh();
+};
+document.querySelector(".ev").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.x) openXs(b.dataset.x);
+  else openSh(b.dataset.e);
+};
+function score(k) {
+  return EV.filter(function (e) {
+    return e.t === "g" && e.k === k;
+  }).length;
+}
+function logItems() {
+  var L = EV.map(function (e, i) {
+    return { m: e.m, e: e, i: i };
+  });
+  for (var k = 1; k < NPd; k++) {
+    if (sec >= k * PS)
+      ["w", "b"].forEach(function (tk) {
+        chg(D[tk], k).forEach(function (c) {
+          L.push({ m: k * PM, s: c, k: tk });
+        });
+      });
+  }
+  return L.sort(function (a, b) {
+    return a.m - b.m;
+  });
+}
+function tn(k) {
+  return k === "w" ? "White" : "Black";
+}
+function drawEv() {
+  $("sw").textContent = score("w");
+  $("sk").textContent = score("b");
+  var h = "";
+  logItems().forEach(function (x) {
+    var e = x.e;
+    if (e && e.t === "s") {
+      h +=
+        '<div class="lg"><span class="m">' +
+        e.m +
+        "'</span><span>⇄ " +
+        esc(e.a) +
+        " in, " +
+        esc(e.p) +
+        " out<small>" +
+        tn(e.k) +
+        " · manual swap</small></span><span></span></div>";
+      return;
+    }
+    if (e && e.t === "tr") {
+      h +=
+        '<div class="lg"><span class="m">' +
+        e.m +
+        "'</span><span>" +
+        '<span class="ic2">🤝</span> Trade · ' +
+        esc(e.p) +
+        " ⇄ " +
+        esc(e.a) +
+        "<small>" +
+        tn(e.k) +
+        " · " +
+        e.x +
+        "' and " +
+        e.j +
+        "'</small></span><span></span></div>";
+      return;
+    }
+    if (e && e.t === "iv") {
+      h +=
+        '<div class="lg"><span class="m">' +
+        e.m +
+        "'</span><span>" +
+        '<span class="ic2">✚</span> Injury now serious · ' +
+        esc(e.p) +
+        "<small>" +
+        tn(e.k) +
+        " · out for the match</small></span><span></span></div>";
+      return;
+    }
+    if (e && e.t === "pc") {
+      h +=
+        '<div class="lg"><span class="m">' +
+        e.m +
+        "'</span><span>" +
+        '<span class="ic2">↕</span> Position change · ' +
+        esc(e.p) +
+        "<small>" +
+        tn(e.k) +
+        " · now " +
+        esc(e.a) +
+        "</small></span><span></span></div>";
+      return;
+    }
+    if (e && (e.t === "i" || e.t === "l")) {
+      h +=
+        '<div class="lg"><span class="m">' +
+        e.m +
+        "'</span><span>" +
+        (e.t === "i"
+          ? '<span class="ic2">✚</span> ' +
+            (e.lt ? "Light injury" : "Injury") +
+            " · " +
+            esc(e.p) +
+            "<small>" +
+            tn(e.k) +
+            " · " +
+            esc(e.a) +
+            " came on" +
+            (e.lt ? " · back at " + e.j + "'" : "") +
+            "</small>"
+          : '<span class="ic2">⏱</span> Late arrival · ' +
+            esc(e.p) +
+            "<small>" +
+            tn(e.k) +
+            " · joins at " +
+            e.j +
+            "'</small>") +
+        "</span><span></span></div>";
+      return;
+    }
+    if (e) {
+      var w = {
+        g: '<span class="ic ball"></span> Goal',
+        y: '<span class="ic yc"></span> Yellow',
+        r: '<span class="ic rc"></span> Red',
+      }[e.t];
+      h +=
+        '<div class="lg"><span class="m">' +
+        e.m +
+        "'</span><span>" +
+        w +
+        " · " +
+        esc(nm(e.k, e.p)) +
+        "<small>" +
+        tn(e.k) +
+        (e.a ? " · assist " + esc(e.a) : "") +
+        '</small></span><button class="x" data-i="' +
+        x.i +
+        '" aria-label="Delete">✕</button></div>';
+    } else {
+      var c = x.s;
+      h +=
+        '<div class="lg"><span class="m">' +
+        x.m +
+        "'</span><span>" +
+        (c[3] === "m"
+          ? esc(c[0]) + " " + c[1]
+          : "⇄ " + esc(c[1]) + " in, " + esc(c[0]) + " out") +
+        "<small>" +
+        tn(x.k) +
+        "</small></span><span></span></div>";
+    }
+  });
+  $("log").innerHTML = h || '<div style="color:var(--mute)">Nothing yet.</div>';
+  sinbin();
+}
+$("log").onclick = function (e) {
+  var b = e.target.closest(".x");
+  if (b) {
+    var dd = EV.splice(+b.dataset.i, 1)[0];
+    sev([], dd && dd.id);
+    draw();
+  }
+};
+$("cp").onclick = function () {
+  var t =
+    "Match summary\nWhite " + score("w") + " - " + score("b") + " Black\n";
+  logItems().forEach(function (x) {
+    var e = x.e;
+    if (e && e.t === "s")
+      t += e.m + "' Swap - " + e.a + " in, " + e.p + " out (" + tn(e.k) + ")\n";
+    else if (e && e.t === "i")
+      t +=
+        e.m +
+        "' " +
+        (e.lt ? "Light injury" : "Injury") +
+        " - " +
+        e.p +
+        " (" +
+        tn(e.k) +
+        "), " +
+        e.a +
+        " in" +
+        (e.lt ? ", back at " + e.j + "'" : "") +
+        "\n";
+    else if (e && e.t === "tr")
+      t +=
+        e.m +
+        "' Trade - " +
+        e.p +
+        " <-> " +
+        e.a +
+        " at " +
+        e.x +
+        "' and " +
+        e.j +
+        "'\n";
+    else if (e && e.t === "iv")
+      t += e.m + "' Injury now serious - " + e.p + " (" + tn(e.k) + ")\n";
+    else if (e && e.t === "pc")
+      t +=
+        e.m +
+        "' Position change - " +
+        e.p +
+        " now " +
+        e.a +
+        " (" +
+        tn(e.k) +
+        ")\n";
+    else if (e && e.t === "l")
+      t += e.m + "' Late arrival - " + e.p + " (" + tn(e.k) + ")\n";
+    else if (e)
+      t +=
+        e.m +
+        "' " +
+        { g: "Goal", y: "Yellow", r: "Red" }[e.t] +
+        " - " +
+        nm(e.k, e.p) +
+        " (" +
+        tn(e.k) +
+        ")" +
+        (e.a ? " assist " + e.a : "") +
+        "\n";
+  });
+  var b = this;
+  try {
+    navigator.clipboard.writeText(t).then(
+      function () {
+        b.textContent = "Copied";
+        setTimeout(function () {
+          b.textContent = "Copy";
+        }, 1500);
+      },
+      function () {
+        prompt0(t);
+      },
+    );
+  } catch (e) {
+    prompt0(t);
+  }
+};
+function prompt0(t) {
+  $("log").insertAdjacentHTML(
+    "afterbegin",
+    '<textarea style="width:100%;height:140px">' + esc(t) + "</textarea>",
+  );
+}
+
+var DB = LEG ? FB + "/match" : FB + "/matches/" + (MID || "_none");
+var OB = [];
+try {
+  OB = JSON.parse(localStorage.getItem("kl_ob") || "[]");
+} catch (e) {
+  OB = [];
+}
+function obSave() {
+  try {
+    localStorage.setItem("kl_ob", JSON.stringify(OB));
+  } catch (e) {}
+  obUi();
+}
+function obUi() {
+  var l = document.getElementById("live");
+  if (!l) return;
+  var t = l.lastChild;
+  if (t && t.nodeType === 3)
+    t.nodeValue = OB.length
+      ? navigator.onLine
+        ? " Syncing… " + OB.length
+        : " Offline · " + OB.length + " saved on phone"
+      : " Live sync";
+  l.classList.toggle("pend", !!OB.length);
+}
+function obAdd(u, body, tn) {
+  body = body.replace(/\{"\.sv":"timestamp"\}/g, String(tn));
+  OB = OB.filter(function (x) {
+    return x.u !== u;
+  });
+  OB.push({ u: u, b: body });
+  obSave();
+}
+var _obBusy = false;
+function obFlush() {
+  if (_obBusy || !OB.length) return Promise.resolve(!OB.length);
+  _obBusy = true;
+  function step() {
+    if (!OB.length) {
+      _obBusy = false;
+      obSave();
+      return true;
+    }
+    var it = OB[0];
+    return fetch(it.u, { method: "PUT", body: it.b })
+      .then(function (r) {
+        if (!r.ok) throw 0;
+        OB.shift();
+        obSave();
+        return step();
+      })
+      .catch(function () {
+        _obBusy = false;
+        obSave();
+        return false;
+      });
+  }
+  return step();
+}
+window.addEventListener("online", function () {
+  obFlush().then(function (ok) {
+    if (ok && window.pull) pull();
+  });
+});
+window.addEventListener("offline", obUi);
+setInterval(function () {
+  if (OB.length) obFlush();
+}, 10000);
+function rput(k, v) {
+  if (!MID) return;
+  var body = JSON.stringify(v),
+    tn = Math.round(now()),
+    u = DB + "/" + k + ".json";
+  if (k.indexOf("setup/") === 0) {
+    try {
+      var ck = "klc_" + DB + "/setup.json",
+        cs = JSON.parse(localStorage.getItem(ck) || "null");
+      if (cs) {
+        cs[k.slice(6)] = v;
+        localStorage.setItem(ck, JSON.stringify(cs));
+      }
+    } catch (e) {}
+  }
+  if (OB.length || !navigator.onLine) {
+    obAdd(u, body, tn);
+    obFlush();
+    return;
+  }
+  try {
+    fetch(u, { method: "PUT", body: body })
+      .then(function (r) {
+        if (!r.ok) throw 0;
+      })
+      .catch(function () {
+        obAdd(u, body, tn);
+      });
+  } catch (e) {
+    obAdd(u, body, tn);
+  }
+}
+function apply(o) {
+  o = o || {};
+  if (o.setup && o.setup.plan && o.setup.plan.w && o.setup.plan.b) {
+    D = o.setup.plan;
+    if (o.setup.players && SETUP) SETUP.players = o.setup.players;
+  }
+  var c = o.clock || { base: 0, t0: 0, run: false };
+  var oe = o.ev || {};
+  EV = Object.keys(oe)
+    .filter(function (k) {
+      return oe[k];
+    })
+    .map(function (k) {
+      var e = oe[k];
+      e.id = k;
+      return e;
+    })
+    .sort(function (a, b) {
+      return (a.ts || 0) - (b.ts || 0);
+    });
+  try {
+    localStorage.setItem(LK + "ev", JSON.stringify(EV));
+  } catch (e) {}
+  clearInterval(tm);
+  base = c.base || 0;
+  t0 = c.t0 || 0;
+  run = !!c.run;
+  try {
+    localStorage.setItem(
+      LK,
+      JSON.stringify({ base: base, t0: t0, run: run, team: team }),
+    );
+  } catch (e) {}
+  if (run) {
+    sec = Math.floor((base + now() - t0) / 1000);
+    tm = setInterval(tick, 250);
+    lock();
+    $("go").textContent = "Pause";
+  } else {
+    unlock();
+    sec = Math.floor(base / 1000);
+    $("go").textContent =
+      sec >= MT
+        ? "Match ended"
+        : !FIVE && sec === MT / 2
+          ? "Start 2nd half"
+          : sec
+            ? "Resume"
+            : "Start";
+  }
+  CONF = o.conf || 0;
+  window._due = Math.min(LP, Math.floor(sec / PS));
+  var np = Math.min(CONF, window._due);
+  if (np !== lastP) {
+    lastP = per = np;
+  }
+  warned = sec % PS >= PS - 60 ? np : -1;
+  draw();
+  upd();
+}
+var bestRTT = 1e9;
+function syncT(n) {
+  n = n || 4;
+  var a = Date.now();
+  fetch("https://match-rotation-default-rtdb.firebaseio.com/m/ts.json", {
+    method: "PUT",
+    body: '{".sv":"timestamp"}',
+  })
+    .then(function (r) {
+      return r.json();
+    })
+    .then(function (t) {
+      var b = Date.now(),
+        rt = b - a;
+      if (typeof t === "number" && rt < 3000 && rt <= bestRTT * 1.5) {
+        if (rt < bestRTT) bestRTT = rt;
+        OFF = t - (a + b) / 2;
+        if (run) {
+          sec = Math.floor((base + now() - t0) / 1000);
+          upd();
+        }
+      }
+      var v = $("ver");
+      if (v)
+        v.textContent =
+          "v" +
+          VER +
+          " · clock " +
+          (OFF / 1000 >= 0 ? "+" : "") +
+          (OFF / 1000).toFixed(1) +
+          "s · ±" +
+          (bestRTT / 2000).toFixed(2) +
+          "s";
+      if (n > 1)
+        setTimeout(function () {
+          syncT(n - 1);
+        }, 300);
+    })
+    .catch(function () {});
+}
+syncT();
+setInterval(syncT, 60000);
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible") syncT();
+});
+function chkVer() {
+  fetch(location.pathname + "?u=" + Date.now(), { cache: "no-store" })
+    .then(function (r) {
+      return r.text();
+    })
+    .then(function (t) {
+      var m = t.match(/var VER="(\d+)"/);
+      if (m && m[1] !== VER) location.reload();
+    })
+    .catch(function () {});
+}
+chkVer();
+setInterval(chkVer, 60000);
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible") chkVer();
+});
+function pull() {
+  if (OB.length) {
+    obFlush().then(function (ok) {
+      if (ok) pull();
+    });
+    return;
+  }
+  fetch(DB + ".json")
+    .then(function (r) {
+      return r.json();
+    })
+    .then(apply)
+    .catch(function () {});
+}
+try {
+  if (MID) var es = new EventSource(DB + ".json");
+  es.addEventListener("put", pull);
+  es.addEventListener("patch", pull);
+  es.onopen = function () {
+    $("live").className = "live on";
+  };
+  es.onerror = function () {
+    $("live").className = "live";
+  };
+} catch (e) {}
+
+var VPUB =
+  "BMGr3YJsFqrWXXVWf_8faD1sMPUVulMV7j80WcWzMIHsHDEsjhLU3i1JVpNI0kHs-A-jv655eef3BLur2n2TWcM";
+function u8(b) {
+  var p = "=".repeat((4 - (b.length % 4)) % 4),
+    r = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")),
+    a = new Uint8Array(r.length);
+  for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i);
+  return a;
+}
+function nbSet(t, on) {
+  var b = $("nb");
+  b.textContent = t;
+  b.className = "nb" + (on ? " on" : "");
+}
+function hint(t) {
+  $("nh").textContent = t || "";
+}
+var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent),
+  standalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone;
+function subKey(sub) {
+  var e = sub.endpoint,
+    h = 0;
+  for (var i = 0; i < e.length; i++) h = (h * 31 + e.charCodeAt(i)) | 0;
+  return "s" + (h >>> 0);
+}
+function saveSub(sub) {
+  var j = sub.toJSON();
+  j.t = Date.now();
+  rput((LEG ? "../subs/" : "subs/") + subKey(sub), j);
+}
+var swReg = null;
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker
+    .register("sw.js")
+    .then(function (r) {
+      swReg = r;
+      return r.pushManager && r.pushManager.getSubscription();
+    })
+    .then(function (s) {
+      if (s) {
+        saveSub(s);
+        nbSet("Notifications on", 1);
+      }
+    })
+    .catch(function () {});
+}
+if (!("PushManager" in window)) {
+  if (isIOS && !standalone) {
+    nbSet("Enable notifications");
+    hint("iPhone: Share → Add to Home Screen, then open it from the icon");
+  } else {
+    $("nb").style.display = "none";
+  }
+}
+$("nb").onclick = function () {
+  if (isIOS && !standalone) {
+    hint("iPhone: Share → Add to Home Screen, then open it from the icon");
+    return;
+  }
+  if (
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window) ||
+    !("Notification" in window)
+  ) {
+    hint(
+      "This browser can't do notifications. Use Chrome (Android) or Safari from the Home Screen (iPhone).",
+    );
+    return;
+  }
+  if (Notification.permission === "denied") {
+    hint(
+      "Notifications are blocked. Allow them in the browser's site settings, then try again.",
+    );
+    return;
+  }
+  var btn = $("nb"),
+    done = false;
+  btn.disabled = true;
+  nbSet("Enabling…");
+  hint("Step 1/3: asking permission…");
+  var to = setTimeout(function () {
+    if (!done) {
+      btn.disabled = false;
+      nbSet("Enable notifications");
+      hint(
+        "Timed out. Check that notifications are allowed for this site, and that Google Play services are on (Android). Then try again.",
+      );
+    }
+  }, 20000);
+  function fin(ok, msg) {
+    done = true;
+    clearTimeout(to);
+    btn.disabled = false;
+    if (ok) {
+      nbSet("Notifications on", 1);
+      hint("");
+    } else {
+      nbSet("Enable notifications");
+      hint(msg);
+    }
+  }
+  var pp =
+    Notification.permission === "granted"
+      ? Promise.resolve("granted")
+      : new Promise(function (res) {
+          var r = Notification.requestPermission(res);
+          if (r && r.then) r.then(res);
+        });
+  pp.then(function (p) {
+    if (p !== "granted")
+      throw new Error("Permission was not given (" + p + ")");
+    hint("Step 2/3: preparing…");
+    return navigator.serviceWorker.register("sw.js").then(function () {
+      return navigator.serviceWorker.ready;
+    });
+  })
+    .then(function (reg) {
+      swReg = reg;
+      hint("Step 3/3: subscribing…");
+      return reg.pushManager.getSubscription().then(function (s) {
+        return (
+          s ||
+          reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: u8(VPUB),
+          })
+        );
+      });
+    })
+    .then(function (s) {
+      saveSub(s);
+      fin(true);
+    })
+    .catch(function (e) {
+      fin(false, "Could not enable: " + ((e && e.message) || e));
+    });
+};
+
+(function () {
+  var sc = document.querySelector(".sc"),
+    tb = document.createElement("div");
+  tb.className = "topbar";
+  tb.appendChild($("live"));
+  tb.appendChild($("nb"));
+  document.body.insertBefore(tb, document.body.firstChild);
+  var nh = $("nh");
+  nh.className = "nh2";
+  tb.parentNode.insertBefore(nh, tb.nextSibling);
+  var ev = document.querySelector(".ev");
+  ev.classList.add("dock");
+  document.body.appendChild(ev);
+  $("ver").style.display = "none";
+  var teams = $("teams");
+  var pitch = $("pitch");
+  pitch.parentNode.insertBefore(teams, pitch);
+  sc.appendChild($("redw"));
+  if (!$("redw").innerHTML) sc.classList.add("empty");
+})();
+
+(function () {
+  ["teams", "strip", "pitch", "bn"].forEach(function (i) {
+    $(i).classList.add("mg");
+  });
+  $("chg").parentNode.classList.add("mg");
+  $("tabs").style.display = "none";
+  var ev = document.querySelector(".ev");
+  ev.classList.remove("dock");
+  ev.classList.add("evpop");
+  var nav = document.createElement("nav");
+  nav.className = "bnav";
+  nav.innerHTML =
+    '<button data-v="m" class="on"><i class="ic1">◉</i>Match</button><button data-v="pa"><i class="ic1">⇄</i>Subs</button><button data-v="+" class="fab" aria-label="Add event">+</button><button data-v="pb"><i class="ic1">☰</i>Players</button><button data-v="pc"><i class="ic1">⏱</i>Log</button>';
+  document.body.appendChild(nav);
+  document.body.appendChild(ev);
+  function show(v) {
+    var ORD = ["m", "pa", "pb", "pc"],
+      dir = ORD.indexOf(v) - ORD.indexOf(document.body.dataset.v || "m");
+    if (window.edClose && !$("ed").hidden) edClose();
+    setTimeout(function () {
+      slideIn(v, dir);
+    }, 0);
+    document.body.dataset.v = v;
+    ["pa", "pb", "pc"].forEach(function (i) {
+      $(i).hidden = v !== i;
+    });
+    [].forEach.call(nav.children, function (b) {
+      if (b.dataset.v !== "+") b.classList.toggle("on", b.dataset.v === v);
+    });
+    window.scrollTo(0, 0);
+  }
+  nav.onclick = function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.v === "+") {
+      document.body.classList.toggle("evo");
+      return;
+    }
+    show(b.dataset.v);
+  };
+  ev.addEventListener("click", function () {
+    document.body.classList.remove("evo");
+  });
+  show("m");
+})();
+
+function dueChk() {
+  var np = Math.min(LP, Math.floor(sec / PS));
+  if (np > CONF && (sec >= MT || np - CONF > 1)) {
+    CONF = sec >= MT ? np : np - 1;
+    try {
+      save();
+    } catch (e) {}
+    lastP = per = Math.min(CONF, np);
+    try {
+      draw();
+    } catch (e) {}
+  }
+  var k = CONF + 1,
+    show = np > CONF && k <= LP;
+  var el = $("so");
+  if (!show) {
+    if (el.style.display !== "none") el.style.display = "none";
+    return;
+  }
+  if (el.dataset.k == String(k) && el.style.display === "flex") return;
+  el.dataset.k = k;
+  $("sot").textContent = "Substitution — minute " + k * PM;
+  var h = "";
+  ["w", "b"].forEach(function (t) {
+    var x = chg(D[t], k);
+    if (!x.length) return;
+    var nb = "";
+    EV.forEach(function (e) {
+      if (e.t !== "r" || e.k !== t || e.s == null || sec < e.s) return;
+      var left = SB - (sec - e.s);
+      if (left <= 0) return;
+      x.forEach(function (c) {
+        if (c[3] === "s" && c[0] === e.p)
+          nb +=
+            '<div class="sbn"><span class="ic rc"></span><b>' +
+            esc(c[1]) +
+            "</b> waits — comes on when " +
+            esc(c[0]) +
+            "'s red card ends (" +
+            fmt(left) +
+            " left)</div>";
+      });
+    });
+    h +=
+      '<div class="sog"><div class="sogt ' +
+      t +
+      '">' +
+      (t === "w" ? "White" : "Black") +
+      "</div>" +
+      x.map(srow).join("") +
+      nb +
+      "</div>";
+  });
+  $("sol").innerHTML = h || '<div class="sos">No changes</div>';
+  el.style.display = "flex";
+}
+$("soc").onclick = function () {
+  var k = +$("so").dataset.k;
+  if (!k) return;
+  CONF = k;
+  rput("conf", k);
+  save();
+  $("so").style.display = "none";
+  lastP = per = Math.min(CONF, Math.min(LP, Math.floor(sec / PS)));
+  draw();
+  dueChk();
+};
+setInterval(dueChk, 1000);
+function htChk() {
+  var el = $("ho"),
+    show =
+      !FIVE &&
+      run &&
+      sec >= MT / 2 &&
+      sec < MT / 2 + 300 &&
+      base < MT * 500 &&
+      !window._htNo &&
+      $("so").style.display !== "flex";
+  if (show && el.style.display !== "flex") {
+    $("hosc").textContent = score("w") + " - " + score("b");
+    el.style.display = "flex";
+    if (!window._htW) {
+      window._htW = 1;
+      try {
+        ac &&
+          whistle(ac, ac.currentTime + 0.02, [
+            [0, 0.5],
+            [0.7, 1.2],
+          ]);
+      } catch (e) {}
+      try {
+        navigator.vibrate && navigator.vibrate([500, 200, 900]);
+      } catch (e) {}
+    }
+  } else if (!show && el.style.display === "flex") el.style.display = "none";
+  if (show) $("hot").textContent = fmt(MT / 2) + " · now " + fmt(sec);
+}
+$("hoc").onclick = function () {
+  run = false;
+  clearInterval(tm);
+  unlock();
+  base = MT * 500;
+  sec = MT / 2;
+  $("go").textContent = "Start 2nd half";
+  $("ho").style.display = "none";
+  save();
+  upd();
+};
+$("hok").onclick = function () {
+  window._htNo = 1;
+  $("ho").style.display = "none";
+};
+setInterval(htChk, 500);
+function endChk() {
+  var el = $("eo"),
+    show = run && sec >= MT && !window._endNo;
+  if (show && el.style.display !== "flex") {
+    $("eosc").textContent = score("w") + " - " + score("b");
+    el.style.display = "flex";
+    if (!window._endW) {
+      window._endW = 1;
+      try {
+        ac &&
+          whistle(ac, ac.currentTime + 0.02, [
+            [0, 0.5],
+            [0.7, 0.5],
+            [1.4, 1.5],
+          ]);
+      } catch (e) {}
+      try {
+        navigator.vibrate && navigator.vibrate([500, 200, 500, 200, 900]);
+      } catch (e) {}
+    }
+  } else if (!show && el.style.display === "flex") el.style.display = "none";
+  var g = $("go");
+  if (g) g.classList.toggle("ended", !run && sec >= MT);
+}
+$("eoc").onclick = function () {
+  run = false;
+  clearInterval(tm);
+  unlock();
+  base = MT * 1000;
+  sec = MT;
+  $("go").textContent = "Match ended";
+  $("eo").style.display = "none";
+  save();
+  upd();
+  endChk();
+};
+$("eok").onclick = function () {
+  window._endNo = 1;
+  $("eo").style.display = "none";
+};
+setInterval(endChk, 1000);
+var FORMS5 = {
+  5: {
+    pos: ["P1", "P2", "P3", "P4"],
+    xy: { P1: [30, 24], P2: [70, 24], P3: [30, 60], P4: [70, 60] },
+  },
+};
+var FORMS7 = {
+  "2-3-1": {
+    pos: ["ST", "LM", "CM", "RM", "LB", "RB"],
+    xy: {
+      ST: [50, 12],
+      LM: [16, 38],
+      CM: [50, 42],
+      RM: [84, 38],
+      LB: [30, 66],
+      RB: [70, 66],
+    },
+  },
+  "3-2-1": {
+    pos: ["ST", "LCM", "RCM", "LCB", "CB", "RCB"],
+    xy: {
+      ST: [50, 12],
+      LCM: [32, 38],
+      RCM: [68, 38],
+      LCB: [20, 66],
+      CB: [50, 70],
+      RCB: [80, 66],
+    },
+  },
+  "3-1-2": {
+    pos: ["LS", "RS", "CM", "LCB", "CB", "RCB"],
+    xy: {
+      LS: [33, 14],
+      RS: [67, 14],
+      CM: [50, 40],
+      LCB: [20, 66],
+      CB: [50, 70],
+      RCB: [80, 66],
+    },
+  },
+  "2-2-2": {
+    pos: ["LS", "RS", "LCM", "RCM", "LB", "RB"],
+    xy: {
+      LS: [33, 14],
+      RS: [67, 14],
+      LCM: [30, 40],
+      RCM: [70, 40],
+      LB: [28, 66],
+      RB: [72, 66],
+    },
+  },
+};
+var FORMS = {
+  "4-3-3": {
+    pos: ["LW", "ST", "RW", "LCM", "CM", "RCM", "LB", "LCB", "RCB", "RB"],
+    xy: {
+      LW: [16, 15],
+      ST: [50, 10],
+      RW: [84, 15],
+      LCM: [24, 40],
+      CM: [50, 46],
+      RCM: [76, 40],
+      LB: [12, 63],
+      LCB: [37, 67],
+      RCB: [63, 67],
+      RB: [88, 63],
+    },
+  },
+  "4-4-2": {
+    pos: ["LS", "RS", "LM", "LCM", "RCM", "RM", "LB", "LCB", "RCB", "RB"],
+    xy: {
+      LS: [35, 12],
+      RS: [65, 12],
+      LM: [12, 36],
+      LCM: [38, 42],
+      RCM: [62, 42],
+      RM: [88, 36],
+      LB: [12, 63],
+      LCB: [37, 67],
+      RCB: [63, 67],
+      RB: [88, 63],
+    },
+  },
+  "3-5-2": {
+    pos: ["LS", "RS", "LM", "LCM", "CM", "RCM", "RM", "LCB", "CB", "RCB"],
+    xy: {
+      LS: [35, 12],
+      RS: [65, 12],
+      LM: [10, 34],
+      LCM: [30, 44],
+      CM: [50, 38],
+      RCM: [70, 44],
+      RM: [90, 34],
+      LCB: [25, 67],
+      CB: [50, 70],
+      RCB: [75, 67],
+    },
+  },
+  "4-2-3-1": {
+    pos: ["ST", "LAM", "CAM", "RAM", "LDM", "RDM", "LB", "LCB", "RCB", "RB"],
+    xy: {
+      ST: [50, 9],
+      LAM: [16, 26],
+      CAM: [50, 29],
+      RAM: [84, 26],
+      LDM: [34, 47],
+      RDM: [66, 47],
+      LB: [12, 64],
+      LCB: [37, 68],
+      RCB: [63, 68],
+      RB: [88, 64],
+    },
+  },
+  "3-4-3": {
+    pos: ["LW", "ST", "RW", "LM", "LCM", "RCM", "RM", "LCB", "CB", "RCB"],
+    xy: {
+      LW: [16, 15],
+      ST: [50, 10],
+      RW: [84, 15],
+      LM: [10, 40],
+      LCM: [37, 45],
+      RCM: [63, 45],
+      RM: [90, 40],
+      LCB: [25, 67],
+      CB: [50, 70],
+      RCB: [75, 67],
+    },
+  },
+};
+var FORMS11 = FORMS;
+var SIZES = { 5: FORMS5, 7: FORMS7, 11: FORMS11 };
+FORMS = Object.assign({}, FORMS5, FORMS7, FORMS11);
+function esc2(x) {
+  return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) {
+    return "&#" + c.charCodeAt(0) + ";";
+  });
+}
+/* ---------- rotation generator ---------- */
+
+var _gw = null,
+  _gid = 0,
+  _gcb = {};
+function genAsync() {
+  var args = [].slice.call(arguments);
+  return new Promise(function (res) {
+    try {
+      if (!_gw) {
+        var src =
+          [assignDP, lineOf, genTeam].map(String).join("\n") +
+          "\nonmessage=function(e){var r;try{r=genTeam.apply(null,e.data.a)}catch(x){r={err:'Build failed: '+x.message}}postMessage({id:e.data.id,r:r})}";
+        _gw = new Worker(
+          URL.createObjectURL(new Blob([src], { type: "text/javascript" })),
+        );
+        _gw.onmessage = function (e) {
+          var cb = _gcb[e.data.id];
+          delete _gcb[e.data.id];
+          cb && cb(e.data.r);
+        };
+        _gw.onerror = function () {
+          var cbs = _gcb;
+          _gcb = {};
+          _gw = null;
+          window._noW = 1;
+          Object.keys(cbs).forEach(function (k) {
+            cbs[k]({ err: "retry" });
+          });
+        };
+      }
+      if (window._noW) throw 0;
+      var id = ++_gid,
+        to = setTimeout(function () {
+          if (_gcb[id]) {
+            delete _gcb[id];
+            res({ err: "Building took too long. Try again." });
+          }
+        }, 45000);
+      _gcb[id] = function (r) {
+        clearTimeout(to);
+        if (r && r.err === "retry")
+          return setTimeout(function () {
+            res(genTeam.apply(null, args));
+          }, 30);
+        res(r);
+      };
+      _gw.postMessage({ id: id, a: args });
+    } catch (x) {
+      setTimeout(function () {
+        res(genTeam.apply(null, args));
+      }, 30);
+    }
+  });
+}
+
+/* ---------- home / create UI ---------- */
+var CR = {
+  iv: 10,
+  ms: 0,
+  rg: false,
+  sz: "11",
+  f: "4-3-3",
+  t: "w",
+  teams: { w: { gk: "", pl: [] }, b: { gk: "", pl: [] } },
+};
+function blank(n) {
+  var a = [];
+  for (var i = 0; i < n; i++) a.push({ n: "", p: [] });
+  return a;
+}
+CR.teams.w.pl = blank(12);
+CR.teams.b.pl = blank(12);
+document.addEventListener(
+  "click",
+  function (e) {
+    var b = e.target.closest(".arb");
+    if (b) {
+      e.preventDefault();
+      e.stopPropagation();
+      b.textContent = "…";
+      var av = b.dataset.v === "1" ? "true" : "null";
+      Promise.all([
+        fetch(FB + "/matches/" + b.dataset.a + "/setup/arch.json", {
+          method: "PUT",
+          body: av,
+        }),
+        fetch(FB + "/list/" + b.dataset.a + "/arch.json", {
+          method: "PUT",
+          body: av,
+        }),
+      ]).then(function () {
+        homeList();
+      });
+      return;
+    }
+    if (e.target.id === "arT") {
+      window._showArch = !window._showArch;
+      homeList();
+    }
+  },
+  true,
+);
+function lsum(m) {
+  var st = m.setup || {},
+    ev = Array.isArray(m.ev) ? m.ev : m.ev ? Object.values(m.ev) : [];
+  return {
+    name: st.name,
+    by: st.by,
+    size: st.size || "11",
+    f: st.f,
+    at: st.at || 0,
+    arch: st.arch || null,
+    sw: ev.filter(function (e) {
+      return e && e.t === "g" && e.k === "w";
+    }).length,
+    sk: ev.filter(function (e) {
+      return e && e.t === "g" && e.k === "b";
+    }).length,
+  };
+}
+function getList() {
+  return fetch(FB + "/list.json")
+    .then(function (r) {
+      return r.json();
+    })
+    .then(function (L) {
+      if (L) return L;
+      return fetch(FB + "/matches.json")
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (all) {
+          var o = {};
+          Object.keys(all || {}).forEach(function (id) {
+            if (all[id] && all[id].setup) o[id] = lsum(all[id]);
+          });
+          if (Object.keys(o).length)
+            fetch(FB + "/list.json", {
+              method: "PUT",
+              body: JSON.stringify(o),
+            }).catch(function () {});
+          return o;
+        });
+    });
+}
+if (!MID)
+  setInterval(function () {
+    if (!document.hidden && !$("hv").hidden) homeList();
+  }, 30000);
+function homeList() {
+  $("hl").innerHTML = '<div class="hm">Loading…</div>';
+  getList()
+    .then(function (all) {
+      all = all || {};
+      if (!all.boudy) {
+        all.boudy = {
+          name: "Match 1",
+          by: "Boudy",
+          size: "11",
+          f: "4-3-3",
+          at: 1764547200000,
+        };
+        try {
+          fetch(FB + "/list/boudy.json", {
+            method: "PUT",
+            body: JSON.stringify(all.boudy),
+          }).catch(function () {});
+        } catch (e) {}
+      }
+      var h = "",
+        legH = "";
+      var nArch = 0,
+        nLive = 0,
+        nAll = 0,
+        liveH = "",
+        restH = "";
+      function stOf(st) {
+        var mt = (st.mt || 5400) * 1000,
+          ms = st.run
+            ? (st.base || 0) + Date.now() - (st.t0 || Date.now())
+            : st.base || 0;
+        if (ms >= mt && (st.base || 0) > 0) return { k: "ft", t: "Full time" };
+        if (st.run)
+          return {
+            k: "live",
+            t: "LIVE " + Math.min(Math.floor(ms / 60000), mt / 60000) + "'",
+          };
+        if (ms > 0)
+          return { k: "pause", t: "Paused " + Math.floor(ms / 60000) + "'" };
+        return null;
+      }
+      Object.keys(all || {})
+        .sort(function (a, b) {
+          return (all[b].at || 0) - (all[a].at || 0);
+        })
+        .forEach(function (id) {
+          var st = all[id];
+          if (!st) return;
+          if (!!st.arch !== !!window._showArch) {
+            if (st.arch) nArch++;
+            return;
+          }
+          nAll++;
+          var SS = stOf(st),
+            hh0 = h;
+          h = "";
+          h +=
+            '<a class="mc mc2" href="#m=' +
+            esc2(id) +
+            '"><div class="mcl"><b>' +
+            esc2(st.name) +
+            '</b><div class="mtags"><span>' +
+            esc2((st.size || "11") + "-a-side") +
+            "</span>" +
+            (st.f && st.f !== "5" ? "<span>" + esc2(st.f) + "</span>" : "") +
+            "<span>" +
+            new Date(st.at).toLocaleDateString(undefined, {
+              day: "numeric",
+              month: "short",
+            }) +
+            "</span></div><small>by " +
+            esc2(st.by) +
+            '</small></div><div class="mcr"><span class="ms"><i class="td tw"></i>' +
+            (st.sw || 0) +
+            "<em>–</em>" +
+            (st.sk || 0) +
+            '<i class="td tb"></i></span><button class="arb" data-a="' +
+            esc2(id) +
+            '" data-v="' +
+            (st.arch ? 0 : 1) +
+            '">' +
+            (st.arch ? "Restore" : "Archive") +
+            "</button></div>" +
+            (SS
+              ? '<span class="mst ' +
+                SS.k +
+                '">' +
+                (SS.k === "live" ? "<i></i>" : "") +
+                SS.t +
+                "</span>"
+              : "") +
+            "</a>";
+          if (SS && SS.k === "live") {
+            nLive++;
+            liveH += h;
+          } else restH += h;
+          h = hh0;
+        });
+      h +=
+        (liveH ? '<div class="hsec live"><i></i>Live now</div>' + liveH : "") +
+        '<div class="hsec">' +
+        (liveH ? "Other matches" : "Recent") +
+        "</div>" +
+        restH +
+        (window._showArch ? "" : legH);
+      try {
+        $("hsub").textContent = nAll
+          ? nAll +
+            " match" +
+            (nAll > 1 ? "es" : "") +
+            (nLive ? " · " + nLive + " live now" : "")
+          : "";
+      } catch (e) {}
+      if (window._showArch)
+        h =
+          '<button class="arT" id="arT">‹ Back to matches</button>' +
+          h.replace(/<a class="mc" href="#m=boudy">[\s\S]*?<\/a>/, "");
+      else if (nArch)
+        h +=
+          '<button class="arT" id="arT">Archived matches (' +
+          nArch +
+          ")</button>";
+      if (h.indexOf('class="mc"') < 0 && !window._showArch && !nArch)
+        h +=
+          '<div class="hempty"><b>No matches yet</b><span>Create your first match — it takes a minute.</span></div>';
+      $("hl").innerHTML = h;
+    })
+    .catch(function () {
+      $("hl").innerHTML = '<div class="hm">Could not load matches</div>';
+    });
+}
+function curPos() {
+  var p = FORMS[CR.f].pos.slice();
+  if (CR.rg) p.push("GK");
+  return p;
+}
+function moreOpts(p, i) {
+  var adv = (p.off != null && p.off !== "") || p.lock;
+  var opts = OFFV()
+    .map(function (v) {
+      return (
+        '<option value="' +
+        v +
+        '"' +
+        (String(p.off == null ? "" : p.off) === v ? " selected" : "") +
+        ">" +
+        (v === ""
+          ? "Auto"
+          : v === "0"
+            ? "Never"
+            : v + (v === "1" ? " time" : " times")) +
+        "</option>"
+      );
+    })
+    .join("");
+  return (
+    '<details class="vmore"' +
+    (adv || window["_mo" + i] ? " open" : "") +
+    ' data-mo="' +
+    i +
+    '"><summary>⚙ More' +
+    (adv ? " <b>•</b>" : "") +
+    '</summary><div class="vrow"><div><b>Times on the bench</b><small>Auto = the app decides fairly</small></div><select class="offs" data-i="' +
+    i +
+    '">' +
+    opts +
+    '</select></div><div class="vrow"><div><b>Play main position only</b><small>He never moves to his other positions</small></div><button class="vlk' +
+    (p.lock ? " on" : "") +
+    '" data-l="' +
+    i +
+    '"><span class="sw"></span></button></div>' +
+    (p.p && p.p.length >= 2 && p.p[0] !== "ANY"
+      ? '<div class="vrow"><div><b>Plays more as</b><small>How his time is split between his positions</small></div><select class="mps" data-i="' +
+        i +
+        '"><option value=""' +
+        (!p.mp ? " selected" : "") +
+        '>Auto</option><option value="main"' +
+        (p.mp === "main" ? " selected" : "") +
+        ">Mostly " +
+        p.p[0] +
+        '</option><option value="even"' +
+        (p.mp === "even" ? " selected" : "") +
+        ">Even split</option></select></div>"
+      : "") +
+    "</details>"
+  );
+}
+function crRender() {
+  var f = { pos: curPos() },
+    t = CR.teams[CR.t];
+  $("cv").classList.toggle("five", CR.sz === "5");
+  $("civ").innerHTML = [5, 10, 15]
+    .map(function (v) {
+      return (
+        '<button data-v="' +
+        v +
+        '" class="' +
+        (CR.iv === v ? "on" : "") +
+        '">' +
+        v +
+        " min</button>"
+      );
+    })
+    .join("");
+  $("cms").innerHTML = [0, 1, 2, 3]
+    .map(function (v) {
+      return (
+        '<button data-m="' +
+        v +
+        '" class="' +
+        (CR.ms === v ? "on" : "") +
+        '">' +
+        (v ? v : "Whole bench") +
+        "</button>"
+      );
+    })
+    .join("");
+  [].forEach.call($("gkt").children, function (b) {
+    b.classList.toggle("on", (b.dataset.g === "1") === CR.rg);
+  });
+  $("cgkl").hidden = CR.rg;
+  $("csz").innerHTML = ["5", "7", "11"]
+    .map(function (z) {
+      return (
+        '<button data-z="' +
+        z +
+        '" class="' +
+        (z === CR.sz ? "on" : "") +
+        '">' +
+        { 5: "5-a-side", 7: "7-a-side", 11: "11-a-side" }[z] +
+        "</button>"
+      );
+    })
+    .join("");
+  $("cf1").innerHTML = Object.keys(SIZES[CR.sz])
+    .map(function (k) {
+      return (
+        '<button data-f="' +
+        k +
+        '" class="' +
+        (k === CR.f ? "on" : "") +
+        '">' +
+        k +
+        "</button>"
+      );
+    })
+    .join("");
+  [].forEach.call($("ctm").children, function (b) {
+    b.classList.toggle("on", b.dataset.t === CR.t);
+  });
+  $("cgk").value = t.gk;
+  $("cpl").innerHTML = t.pl
+    .map(function (p, i) {
+      return (
+        '<div class="pr2' +
+        (p.n.trim() ? "" : " empty") +
+        '"><div class="prh"><span class="pnum">' +
+        (i + 1) +
+        '</span><input data-i="' +
+        i +
+        '" list="rost" autocomplete="off" class="pn" placeholder="Player ' +
+        (i + 1) +
+        '" value="' +
+        esc2(p.n) +
+        '">' +
+        "" +
+        '<button class="px" data-x="' +
+        i +
+        '" aria-label="Remove">✕</button></div><div class="chips">' +
+        f.pos
+          .concat(["ANY"])
+          .map(function (q) {
+            var k = p.p.indexOf(q);
+            return (
+              '<button data-i="' +
+              i +
+              '" data-q="' +
+              q +
+              '" class="' +
+              (k >= 0 ? "on" : "") +
+              (q === "ANY" ? " any" : "") +
+              '">' +
+              (k >= 0 && q !== "ANY" ? "<i>" + (k + 1) + "</i>" : "") +
+              (q === "ANY" ? "Any position" : q) +
+              "</button>"
+            );
+          })
+          .join("") +
+        "</div>" +
+        moreOpts(p, i) +
+        "</div>"
+      );
+    })
+    .join("");
+  cnt();
+}
+function cnt() {
+  var S = curPos().length,
+    n = CR.teams[CR.t].pl.filter(function (p) {
+      return p.n.trim();
+    }).length;
+  $("ccount").textContent =
+    n +
+    " players · " +
+    (n > S
+      ? n - S + " on bench each period"
+      : n === S
+        ? "no subs"
+        : "need " + (S - n) + " more");
+}
+function crErr(m) {
+  $("cerr").textContent = m || "";
+}
+function build() {
+  var out = {},
+    f = { pos: curPos() };
+  if (CR.sz === "5") {
+    CR.iv = 5;
+    CR.ms = 1;
+    ["w", "b"].forEach(function (t) {
+      CR.teams[t].pl.forEach(function (p) {
+        p.p = ["ANY"];
+      });
+    });
+  }
+  for (var t in CR.teams) {
+    var tm = CR.teams[t],
+      pl = tm.pl
+        .filter(function (p) {
+          return p.n.trim();
+        })
+        .map(function (p) {
+          return {
+            n: p.n.trim(),
+            off: p.off,
+            lock: p.lock || undefined,
+            p: p.p.filter(function (q) {
+              return q === "ANY" || f.pos.indexOf(q) >= 0;
+            }),
+          };
+        });
+    var tn2 = t === "w" ? "White" : "Black";
+    var S = f.pos.length;
+    if (pl.length < S)
+      return { err: tn2 + ": need at least " + S + " outfield players" };
+    var dup = pl
+      .map(function (p) {
+        return p.n.toLowerCase();
+      })
+      .filter(function (n, i, a) {
+        return a.indexOf(n) !== i;
+      });
+    if (dup.length) return { err: tn2 + ": duplicate name " + dup[0] };
+    var bad = pl.filter(function (p) {
+      return (
+        p.p[0] !== "ANY" && (p.p.length < (p.lock ? 1 : 2) || p.p.length > 3)
+      );
+    });
+    if (bad.length)
+      return {
+        err: tn2 + ": " + bad[0].n + " needs 2 or 3 positions, or Any position",
+      };
+    out[t] = {
+      pl: pl,
+      tn: tn2,
+      gk: CR.rg ? "" : tm.gk.trim() || "GK",
+      dot: t === "w" ? "#fff" : "#25282a",
+    };
+  }
+  var o = {
+    mb: CR.sz === "11" ? Math.floor((90 - 70) / CR.iv) : null,
+    mbm: 70,
+    five: CR.sz === "5",
+    np: Math.round((CR.sz === "5" ? 60 : 90) / CR.iv),
+    m: CR.ms,
+    ms: Math.max(2, Math.ceil(20 / CR.iv)),
+  };
+  return Promise.all(
+    ["w", "b"].map(function (t) {
+      return genAsync(out[t].pl, f.pos, 100, null, o);
+    }),
+  ).then(function (gs) {
+    var r = {};
+    for (var i = 0; i < 2; i++) {
+      var t = ["w", "b"][i],
+        g = gs[i];
+      if (g.err) return { err: out[t].tn + ": " + g.err };
+      g.plan.gk = out[t].gk;
+      g.plan.dot = out[t].dot;
+      r[t] = { plan: g.plan, players: out[t].pl };
+    }
+    return r;
+  });
+}
+function preview(res) {
+  var h = "";
+  ["w", "b"].forEach(function (t) {
+    var p = res[t].plan,
+      POSL = curPos();
+    h +=
+      '<div class="pv"><div class="sogt">' +
+      (t === "w" ? "White" : "Black") +
+      '</div><table class="at"><tr><th>Player</th><th>Min</th><th>Positions</th></tr>' +
+      p.all
+        .map(function (n) {
+          var mins = 0,
+            ps = {};
+          POSL.forEach(function (q) {
+            p[q].forEach(function (x) {
+              if (x === n) {
+                mins += CR.iv;
+                ps[q] = (ps[q] || 0) + CR.iv;
+              }
+            });
+          });
+          return (
+            "<tr><td><b>" +
+            esc2(n) +
+            "</b></td><td>" +
+            mins +
+            "</td><td>" +
+            (CR.sz === "5"
+              ? ps.GK
+                ? "GK " + ps.GK + "'"
+                : "—"
+              : Object.keys(ps)
+                  .map(function (q) {
+                    return q + " " + ps[q] + "'";
+                  })
+                  .join(" · ")) +
+            "</td></tr>"
+          );
+        })
+        .join("") +
+      "</table></div>";
+  });
+  $("cpv").innerHTML = h;
+}
+var LAST = null;
+function saveRost(pl) {
+  var rp = {};
+  pl.forEach(function (p) {
+    if (p.n) rp[rkey(p.n)] = { n: p.n, p: p.p, lock: p.lock || null };
+  });
+  fetch(FB + "/roster.json", {
+    method: "PATCH",
+    body: JSON.stringify(rp),
+  }).catch(function () {});
+}
+var ROST = {};
+function rkey(n) {
+  return n
+    .trim()
+    .toLowerCase()
+    .replace(/[.$#\[\]\/]/g, "_");
+}
+function loadRost() {
+  fetch(FB + "/roster.json")
+    .then(function (r) {
+      return r.json();
+    })
+    .then(function (o) {
+      ROST = o || {};
+      $("rost").innerHTML = Object.keys(ROST)
+        .map(function (k) {
+          return (
+            '<option value="' +
+            esc2(ROST[k].n) +
+            '">' +
+            esc2((ROST[k].p || []).join(" ")) +
+            "</option>"
+          );
+        })
+        .join("");
+    })
+    .catch(function () {});
+}
+function initHome() {
+  document.body.classList.add("homeon");
+  homeList();
+  crRender();
+  loadRost();
+  $("hnew").onclick = function () {
+    $("hv").hidden = true;
+    $("cv").hidden = false;
+    window.scrollTo(0, 0);
+  };
+  $("cback").onclick = function () {
+    $("cv").hidden = true;
+    $("hv").hidden = false;
+  };
+  $("gkt").onclick = function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    CR.rg = b.dataset.g === "1";
+    if (CR.sz === "5")
+      ["w", "b"].forEach(function (t) {
+        var pl = CR.teams[t].pl.filter(function (p) {
+          return p.n.trim();
+        });
+        while (pl.length < (CR.rg ? 6 : 5)) pl.push({ n: "", p: [] });
+        CR.teams[t].pl = pl;
+      });
+    ["w", "b"].forEach(function (t) {
+      CR.teams[t].pl.forEach(function (p) {
+        p.p = p.p.filter(function (q) {
+          return q !== "GK";
+        });
+      });
+    });
+    LAST = null;
+    $("cpv").innerHTML = "";
+    $("csave").hidden = true;
+    crRender();
+  };
+  $("csz").onclick = function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    CR.sz = b.dataset.z;
+    if (CR.sz === "5") {
+      CR.iv = 5;
+      CR.ms = 1;
+    } else if (CR.ms === 1 && CR.iv === 5) {
+      CR.iv = 10;
+      CR.ms = 0;
+    }
+    CR.f = Object.keys(SIZES[CR.sz])[0];
+    var d = { 5: CR.rg ? 6 : 5, 7: 9, 11: 12 }[CR.sz];
+    ["w", "b"].forEach(function (t) {
+      var pl = CR.teams[t].pl;
+      pl.forEach(function (p) {
+        p.p = [];
+      });
+      var named = pl.filter(function (p) {
+        return p.n.trim();
+      });
+      while (named.length < d) named.push({ n: "", p: [] });
+      CR.teams[t].pl = named;
+    });
+    LAST = null;
+    $("cpv").innerHTML = "";
+    $("csave").hidden = true;
+    crRender();
+  };
+  $("cf1").onclick = function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    CR.f = b.dataset.f;
+    ["w", "b"].forEach(function (t) {
+      CR.teams[t].pl.forEach(function (p) {
+        p.p = p.p.filter(function (q) {
+          return FORMS[CR.f].pos.indexOf(q) >= 0;
+        });
+      });
+    });
+    LAST = null;
+    $("cpv").innerHTML = "";
+    crRender();
+  };
+  $("ctm").onclick = function (e) {
+    var b = e.target.closest("button");
+    if (b) {
+      CR.t = b.dataset.t;
+      crRender();
+    }
+  };
+  $("cgk").oninput = function () {
+    CR.teams[CR.t].gk = this.value;
+  };
+  $("cpl").oninput = function (e) {
+    if (e.target.classList.contains("pn")) {
+      CR.teams[CR.t].pl[+e.target.dataset.i].n = e.target.value;
+      var pr = e.target.closest(".pr2");
+      if (pr) pr.classList.toggle("empty", !e.target.value.trim());
+      LAST = null;
+      cnt();
+    }
+  };
+  $("cpl").onclick = function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    var pl = CR.teams[CR.t].pl;
+    if (b.dataset.x != null) {
+      pl.splice(+b.dataset.x, 1);
+      LAST = null;
+      crRender();
+      return;
+    }
+    if (b.dataset.l != null) {
+      var pk = pl[+b.dataset.l];
+      pk.lock = !pk.lock;
+      LAST = null;
+      crRender();
+      return;
+    }
+    var p = pl[+b.dataset.i],
+      q = b.dataset.q,
+      k = p.p.indexOf(q);
+    if (q === "ANY") {
+      p.p = k >= 0 ? [] : ["ANY"];
+    } else {
+      p.p = p.p.filter(function (x) {
+        return x !== "ANY";
+      });
+      k = p.p.indexOf(q);
+      if (k >= 0) p.p.splice(k, 1);
+      else {
+        if (p.p.length >= 3) {
+          crErr("Max 3 positions per player");
+          return;
+        }
+        p.p.push(q);
+      }
+    }
+    crErr("");
+    LAST = null;
+    crRender();
+  };
+  $("cpl").onchange = function (e) {
+    if (e.target.classList.contains("pn")) {
+      var pp = CR.teams[CR.t].pl[+e.target.dataset.i],
+        rr = ROST[rkey(e.target.value)];
+      if (rr && !pp.p.length) {
+        var cp = curPos(),
+          fp = (rr.p || []).filter(function (q) {
+            return q === "ANY" || cp.indexOf(q) >= 0;
+          });
+        if (fp.length) {
+          pp.n = rr.n;
+          pp.p = fp;
+          if (rr.lock) pp.lock = true;
+          LAST = null;
+          setTimeout(crRender, 0);
+        }
+      }
+      return;
+    }
+    if (e.target.classList.contains("offs")) {
+      CR.teams[CR.t].pl[+e.target.dataset.i].off =
+        e.target.value === "" ? null : +e.target.value;
+      LAST = null;
+    }
+    if (e.target.classList.contains("mps")) {
+      CR.teams[CR.t].pl[+e.target.dataset.i].mp = e.target.value || null;
+      LAST = null;
+    }
+  };
+  $("civ").onclick = function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    CR.iv = +b.dataset.v;
+    LAST = null;
+    crRender();
+  };
+  $("cms").onclick = function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    CR.ms = +b.dataset.m;
+    LAST = null;
+    crRender();
+  };
+  /*IMPORT*/
+  /* ---------- import lineup from screenshot (OCR) ---------- */
+  function loadTess() {
+    return new Promise(function (res, rej) {
+      if (window.Tesseract) return res();
+      var sc = document.createElement("script");
+      sc.src =
+        "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      sc.onload = function () {
+        res();
+      };
+      sc.onerror = function () {
+        rej();
+      };
+      document.head.appendChild(sc);
+    });
+  }
+  function impMsg(t, c) {
+    var el = $("cimpm");
+    el.textContent = t;
+    el.className = "impm" + (c ? " " + c : "");
+  }
+  $("cimp").onclick = function () {
+    $("cimpf").click();
+  };
+  $("cimpf").onchange = function () {
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (!f) return;
+    impMsg("Loading reader… (first time takes a few seconds)");
+    loadTess()
+      .then(function () {
+        impMsg("Reading the picture…");
+        return ocrBoth(f);
+      })
+      .then(function (L) {
+        impApply(L);
+      })
+      .catch(function (e) {
+        impMsg("Could not read the picture. Try a clearer screenshot.", "er");
+      });
+  };
+  function prepImg(f) {
+    return new Promise(function (res) {
+      var u = URL.createObjectURL(f),
+        im = new Image();
+      im.onload = function () {
+        var sc = Math.max(1, Math.min(2, 1600 / im.width)),
+          c = document.createElement("canvas");
+        c.width = im.width * sc;
+        c.height = im.height * sc;
+        var x = c.getContext("2d");
+        x.drawImage(im, 0, 0, c.width, c.height);
+        var d = x.getImageData(0, 0, c.width, c.height),
+          a = d.data;
+        for (var i = 0; i < a.length; i += 4) {
+          var m = Math.min(a[i], a[i + 1], a[i + 2]),
+            v = m > 170 ? 0 : 255;
+          a[i] = a[i + 1] = a[i + 2] = v;
+        }
+        x.putImageData(d, 0, 0);
+        URL.revokeObjectURL(u);
+        c.toBlob(res);
+      };
+      im.onerror = function () {
+        res(null);
+      };
+      im.src = u;
+    });
+  }
+  function ocrBoth(f) {
+    var W = null;
+    return Tesseract.createWorker("eng+ara")
+      .then(function (w) {
+        W = w;
+        return prepImg(f);
+      })
+      .then(function (pf) {
+        return Promise.all([
+          pf ? W.recognize(pf, {}, { blocks: true, text: true }) : null,
+          W.recognize(f, {}, { blocks: true, text: true }),
+        ]);
+      })
+      .then(function (rs) {
+        W.terminate();
+        var c = rs
+          .filter(Boolean)
+          .map(function (r) {
+            return parseLineup(r.data);
+          })
+          .filter(Boolean);
+        function n(L) {
+          return L.rows.reduce(function (a, r) {
+            return a + r.length;
+          }, 0);
+        }
+        function ok(L) {
+          var t = n(L);
+          return [4, 5, 6, 7, 10, 11].indexOf(t) >= 0;
+        }
+        c.sort(function (a, b) {
+          return ok(b) - ok(a) || n(b) + b.bench.length - n(a) - a.bench.length;
+        });
+        var B = c[0];
+        if (B && B.rows.length && B.rows[0].length > 1)
+          c.slice(1).forEach(function (o) {
+            if (o.rows.length && o.rows[0].length === 1 && B.rows[0].length > 1)
+              B.rows.unshift(o.rows[0]);
+          });
+        return B || null;
+      });
+  }
+  function parseLineup(data) {
+    var W = [];
+    (data.words || []).forEach(function (w) {
+      W.push(w);
+    });
+    if (!W.length && data.blocks)
+      data.blocks.forEach(function (b) {
+        b.paragraphs.forEach(function (p) {
+          p.lines.forEach(function (l) {
+            l.words.forEach(function (w) {
+              W.push(w);
+            });
+          });
+        });
+      });
+    var benchY = null;
+    W.forEach(function (w) {
+      if (/^bench$|^subs$|^substitutes$|^البدلاء$|^احتياط/i.test(w.text.trim()))
+        benchY = w.bbox.y0;
+    });
+    var logoB = -1;
+    W.forEach(function (w) {
+      if (/hagz|yalla/i.test(w.text)) logoB = Math.max(logoB, w.bbox.y1);
+    });
+    W = W.filter(function (w) {
+      return w.bbox.y0 > logoB;
+    });
+    var stop =
+      /^(bench|subs|substitutes|yalla|hagz|vs|captain|gk|البدلاء|احتياطي?)$/i;
+    var C = W.filter(function (w) {
+      var t = w.text.replace(/[‎‏]/g, "").trim();
+      w.t = t;
+      var ar = /[\u0600-\u06FF]/.test(t);
+      return (
+        w.confidence >= (ar ? 60 : 60) &&
+        (!ar || t.length >= 3) &&
+        (ar || /^[A-Z]/.test(t) || w.confidence >= 85) &&
+        (ar || t.length > 3 || w.confidence >= 80) &&
+        t.length >= 2 &&
+        /^[A-Za-z؀-ۿ][A-Za-z؀-ۿ.'\-]*$/.test(t) &&
+        !stop.test(t)
+      );
+    });
+    if (!C.length) return null;
+    var hs = C.map(function (w) {
+        return w.bbox.y1 - w.bbox.y0;
+      }).sort(function (a, b) {
+        return a - b;
+      }),
+      mh = hs[Math.floor(hs.length / 2)];
+    C = C.filter(function (w) {
+      var h = w.bbox.y1 - w.bbox.y0;
+      return h > mh * 0.6 && h < mh * 1.6;
+    });
+    C.sort(function (a, b) {
+      return a.bbox.y0 + a.bbox.y1 - (b.bbox.y0 + b.bbox.y1);
+    });
+    var rows = [];
+    C.forEach(function (w) {
+      var yc = (w.bbox.y0 + w.bbox.y1) / 2,
+        r = rows[rows.length - 1];
+      if (r && Math.abs(r.y - yc) < mh * 0.8) r.w.push(w);
+      else rows.push({ y: yc, w: [w] });
+    });
+    rows.forEach(function (r) {
+      r.w.sort(function (a, b) {
+        return a.bbox.x0 - b.bbox.x0;
+      });
+      var nm = [];
+      r.w.forEach(function (w) {
+        var l = nm[nm.length - 1];
+        if (l && w.bbox.x0 - l.x1 < mh * 0.7) {
+          l.t += " " + w.t;
+          l.x1 = w.bbox.x1;
+        } else nm.push({ t: w.t, x0: w.bbox.x0, x1: w.bbox.x1 });
+      });
+      r.n = nm;
+    });
+    var bench = [],
+      pitch = [];
+    rows.forEach(function (r) {
+      if (benchY != null && r.y > benchY - mh)
+        bench = bench.concat(
+          r.n.map(function (x) {
+            return x.t;
+          }),
+        );
+      else pitch.push(r);
+    });
+    pitch.sort(function (a, b) {
+      return b.y - a.y;
+    });
+    return {
+      rows: pitch.map(function (r) {
+        return r.n.map(function (x) {
+          return x.t;
+        });
+      }),
+      bench: bench,
+    };
+  }
+  function formRows(f) {
+    var xy = FORMS[f].xy,
+      ps = FORMS[f].pos.slice().sort(function (a, b) {
+        return xy[b][1] - xy[a][1];
+      }),
+      rows = [];
+    ps.forEach(function (q) {
+      var r = rows[rows.length - 1];
+      if (r && Math.abs(xy[r[0]][1] - xy[q][1]) < 8) r.push(q);
+      else rows.push([q]);
+    });
+    rows.forEach(function (r) {
+      r.sort(function (a, b) {
+        return xy[a][0] - xy[b][0];
+      });
+    });
+    return rows;
+  }
+  window._imp = function (L) {
+    impApply(L);
+  };
+  function impApply(L) {
+    window._lastL = L;
+    if (!L || !L.rows.length)
+      return impMsg(
+        "No names found. Use a screenshot that shows the names clearly.",
+        "er",
+      );
+    var rows = L.rows.slice(),
+      gk = null;
+    if (rows[0].length === 1) {
+      gk = rows.shift()[0];
+    }
+    var out = rows.reduce(function (a, r) {
+        return a + r.length;
+      }, 0),
+      sz = null;
+    Object.keys(SIZES).forEach(function (z) {
+      var any = Object.keys(SIZES[z])[0];
+      if (SIZES[z][any].pos.length === out) sz = z;
+    });
+    if (!sz && gk) {
+      var all = out + 1;
+      Object.keys(SIZES).forEach(function (z) {
+        var any = Object.keys(SIZES[z])[0];
+        if (SIZES[z][any].pos.length === all) sz = z;
+      });
+    }
+    var miss = !sz;
+    if (!sz) sz = CR.sz;
+    var cnt = rows
+        .map(function (r) {
+          return r.length;
+        })
+        .join("-"),
+      f = null;
+    Object.keys(SIZES[sz]).forEach(function (k) {
+      if (
+        formRows(k)
+          .map(function (r) {
+            return r.length;
+          })
+          .join("-") === cnt
+      )
+        f = f || k;
+    });
+    var tm = CR.teams[CR.t],
+      tot = {},
+      seen = {};
+    [].concat
+      .apply([], rows)
+      .concat(L.bench)
+      .concat(gk ? [gk] : [])
+      .forEach(function (n) {
+        var k = n.toLowerCase();
+        tot[k] = (tot[k] || 0) + 1;
+      });
+    function uniq(n) {
+      var k = n.toLowerCase();
+      if (tot[k] < 2) return n;
+      seen[k] = (seen[k] || 0) + 1;
+      return n + " " + seen[k];
+    }
+    CR.sz = sz;
+    CR.f = f || Object.keys(SIZES[sz])[0];
+    var fr = formRows(CR.f),
+      pl = [];
+    if (f) {
+      rows.forEach(function (r, i) {
+        r.forEach(function (n, j) {
+          pl.push({ n: uniq(n), p: [fr[i][j]] });
+        });
+      });
+    } else {
+      var flat = [].concat.apply([], fr),
+        names = [].concat.apply([], rows);
+      names.forEach(function (n, i) {
+        pl.push({ n: uniq(n), p: flat[i] ? [flat[i]] : [] });
+      });
+    }
+    if (gk) {
+      if (CR.rg) pl.unshift({ n: uniq(gk), p: ["GK"] });
+      else tm.gk = gk;
+    }
+    L.bench.forEach(function (n) {
+      pl.push({ n: uniq(n), p: [] });
+    });
+    tm.pl = pl;
+    LAST = null;
+    crRender();
+    if (!CR.rg && gk) $("cgk").value = gk;
+    impMsg(
+      CR.sz === "5"
+        ? "✓ " +
+            pl.length +
+            " players" +
+            (gk ? " · goalkeeper " + gk : "") +
+            (miss ? " (check the list)" : "") +
+            ". Check the names, then Build rotation."
+        : "✓ " +
+            pl.length +
+            " players · " +
+            CR.f +
+            (miss
+              ? " (count didn't match a match type — check the list)"
+              : f
+                ? ""
+                : " (formation guessed)") +
+            ". Check the names, then tap a 2nd position for each player.",
+      "ok",
+    );
+  }
+
+  $("cadd").onclick = function () {
+    CR.teams[CR.t].pl.push({ n: "", p: [] });
+    crRender();
+  };
+  $("cgen").onclick = function () {
+    crErr("");
+    if (!$("cname").value.trim()) return crErr("Enter a match name");
+    if (!$("cby").value.trim()) return crErr("Enter your name");
+    $("cgen").textContent = "Building…";
+    var bb = $("cgen");
+    bb.disabled = true;
+    Promise.resolve(build()).then(function (r) {
+      bb.disabled = false;
+      $("cgen").textContent = "Build rotation";
+      if (r.err) {
+        crErr(r.err);
+        return;
+      }
+      LAST = r;
+      preview(r);
+      $("csave").hidden = false;
+      $("cpv").scrollIntoView({ behavior: "smooth" });
+    });
+  };
+  $("csave").onclick = function () {
+    if (!LAST) return;
+    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      f = FORMS[CR.f];
+    var setup = {
+      five: CR.sz === "5" ? 1 : null,
+      iv: CR.iv,
+      ms: CR.ms,
+      rg: CR.rg,
+      size: CR.sz,
+      name: $("cname").value.trim(),
+      by: $("cby").value.trim(),
+      at: Date.now(),
+      f: CR.f,
+      pos: curPos(),
+      xy: Object.assign({ GK: [50, 88] }, f.xy),
+      plan: { w: LAST.w.plan, b: LAST.b.plan },
+      players: { w: LAST.w.players, b: LAST.b.players },
+    };
+    var rp = {};
+    ["w", "b"].forEach(function (t) {
+      (LAST[t].players || []).forEach(function (p) {
+        if (p.n) rp[rkey(p.n)] = { n: p.n, p: p.p, lock: p.lock || null };
+      });
+    });
+    fetch(FB + "/roster.json", {
+      method: "PATCH",
+      body: JSON.stringify(rp),
+    }).catch(function () {});
+    this.textContent = "Saving…";
+    fetch(FB + "/matches/" + id + ".json", {
+      method: "PUT",
+      body: JSON.stringify({ setup: setup, plan: setup.plan }),
+    })
+      .then(function (r) {
+        if (!r.ok) throw 0;
+        return fetch(FB + "/list/" + id + ".json", {
+          method: "PUT",
+          body: JSON.stringify(lsum({ setup: setup })),
+        }).catch(function () {});
+      })
+      .then(function () {
+        location.hash = "m=" + id;
+        location.reload();
+      })
+      .catch(function () {
+        crErr("Could not save — check internet");
+        $("csave").textContent = "Create match";
+      });
+  };
+}
+window.addEventListener("hashchange", function () {
+  location.reload();
+});
+
+var LEGP = {
+  w: {
+    Oti: ["RB", "CM", "RW"],
+    Yamen: ["RCB", "CM", "RW"],
+    Bature: ["LCB", "LW", "CM"],
+    Ibrahim: ["LB", "LCB"],
+    Aly: ["RCM", "LW", "LB"],
+    Mo: ["CM", "ST", "LW"],
+    Saeed: ["LCM", "RCM", "LW"],
+    Abdo: ["RW", "RB", "RCM"],
+    Farouk: ["ST", "LCM"],
+    Adam: ["LW", "CM", "RCB"],
+    Iannis: ["ST", "RCM"],
+    Amr: ["LW", "RW", "CM"],
+  },
+  b: {
+    Abdelrahman: ["LW", "ST", "RW"],
+    Marwan: ["ST", "RCB", "RCM"],
+    Aly: ["RW", "CM", "RCB"],
+    Ahmed: ["LCM", "RW", "ST"],
+    Mohamed: ["CM", "RW", "RCB"],
+    Nasr: ["RCM", "ST", "LW"],
+    Elholandy: ["LB", "ST", "LCB"],
+    Omar: ["LCB", "CM", "LCM"],
+    Doula: ["RCB", "CM", "LB"],
+    Refay: ["RB", "CM", "LCB"],
+    Adham: ["RW", "ST", "LCM"],
+    "Mohamed-S": ["LCM", "RW", "LW"],
+  },
+};
+function OFFV() {
+  var n =
+      $("cv") && !$("cv").hidden
+        ? Math.round((CR.sz === "5" ? 60 : 90) / CR.iv)
+        : NPd,
+    a = [""];
+  for (var i = 0; i <= Math.min(n, 12); i++) a.push(String(i));
+  return a;
+}
+function teamPlayers(t) {
+  var sp = SETUP && SETUP.players && SETUP.players[t];
+  if (sp)
+    return sp.map(function (p) {
+      return {
+        n: p.n,
+        p: p.p.slice(),
+        off: p.off,
+        lock: p.lock,
+        ret: p.ret,
+        mp: p.mp,
+      };
+    });
+  if (LEG)
+    return D[t].all.map(function (n) {
+      return { n: n, p: (LEGP[t][n] || []).slice() };
+    });
+  return D[t].all.map(function (n) {
+    var ps = [];
+    POS.forEach(function (q) {
+      if (D[t][q].indexOf(n) >= 0 && ps.indexOf(q) < 0) ps.push(q);
+    });
+    return { n: n, p: ps.slice(0, 3) };
+  });
+}
+var ED = null;
+function edRender() {
+  var h = "";
+  ED.pl.forEach(function (p, i) {
+    h +=
+      '<div class="pr2"><div class="prh"><span class="pnum">' +
+      (i + 1) +
+      '</span><input data-i="' +
+      i +
+      '" class="pn" value="' +
+      esc(p.n) +
+      '">' +
+      "" +
+      '<button class="px" data-x="' +
+      i +
+      '" aria-label="Remove">✕</button></div><div class="chips">' +
+      POS.concat(["ANY"])
+        .map(function (q) {
+          var k = p.p.indexOf(q);
+          return (
+            '<button data-i="' +
+            i +
+            '" data-q="' +
+            q +
+            '" class="' +
+            (k >= 0 ? "on" : "") +
+            (q === "ANY" ? " any" : "") +
+            '">' +
+            (k >= 0 && q !== "ANY" ? "<i>" + (k + 1) + "</i>" : "") +
+            (q === "ANY" ? "Any position" : q) +
+            "</button>"
+          );
+        })
+        .join("") +
+      "</div>" +
+      moreOpts(p, i) +
+      "</div>";
+  });
+  $("edl").innerHTML = h;
+}
+$("edb").onclick = function () {
+  ED = {
+    t: team,
+    pl: teamPlayers(team).map(function (p) {
+      return { n: p.n, o: p.n, p: p.p, off: p.off, lock: p.lock };
+    }),
+  };
+  $("edgkl").hidden = POS.indexOf("GK") >= 0;
+  $("edgk").value = D[team].gk === "GK" ? "" : D[team].gk || "";
+  var k = Math.min(LP, Math.floor(sec / PS));
+  $("edh").textContent =
+    (team === "w" ? "White" : "Black") +
+    " — " +
+    (sec > 0
+      ? "minutes 0–" + (k + 1) * PM + " stay as played; the rest is rebuilt."
+      : "the whole rotation will be rebuilt.") +
+    " First position tapped = main.";
+  $("an").hidden = true;
+  $("edb").hidden = true;
+  $("ed").hidden = false;
+  $("ede").textContent = "";
+  edRender();
+};
+function edClose() {
+  $("ed").hidden = true;
+  $("an").hidden = false;
+  $("edb").hidden = false;
+}
+$("edc").onclick = edClose;
+$("edx").onclick = function () {
+  edClose();
+  window.scrollTo(0, 0);
+};
+$("edl").oninput = function (e) {
+  if (e.target.classList.contains("pn"))
+    ED.pl[+e.target.dataset.i].n = e.target.value;
+};
+$("edl").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.x != null) {
+    ED.pl.splice(+b.dataset.x, 1);
+    edRender();
+    return;
+  }
+  if (b.dataset.l != null) {
+    var pk = ED.pl[+b.dataset.l];
+    pk.lock = !pk.lock;
+    edRender();
+    return;
+  }
+  var p = ED.pl[+b.dataset.i],
+    q = b.dataset.q,
+    k = p.p.indexOf(q);
+  if (q === "ANY") {
+    p.p = k >= 0 ? [] : ["ANY"];
+  } else {
+    p.p = p.p.filter(function (x) {
+      return x !== "ANY";
+    });
+    k = p.p.indexOf(q);
+    if (k >= 0) p.p.splice(k, 1);
+    else {
+      if (p.p.length >= 3) {
+        $("ede").textContent = "Max 3 positions per player";
+        return;
+      }
+      p.p.push(q);
+    }
+  }
+  $("ede").textContent = "";
+  edRender();
+};
+$("edl").onchange = function (e) {
+  if (e.target.classList.contains("offs"))
+    ED.pl[+e.target.dataset.i].off =
+      e.target.value === "" ? null : +e.target.value;
+  if (e.target.classList.contains("mps"))
+    ED.pl[+e.target.dataset.i].mp = e.target.value || null;
+};
+$("eda").onclick = function () {
+  ED.pl.push({ n: "", o: null, p: [] });
+  edRender();
+};
+/* ---------- injury / late arrival ---------- */
+var XS = {};
+function xsK() {
+  return Math.min(CONF, LP, Math.floor(sec / PS));
+}
+function openXs(m) {
+  XS = {
+    m: m,
+    k: team,
+    p: null,
+    y: null,
+    n: "",
+    lt: false,
+    ps: FIVE ? ["ANY"] : [],
+  };
+  $("xsE").textContent = "";
+  $("xs").style.display = "flex";
+  rxs();
+}
+function closeXs() {
+  $("xs").style.display = "none";
+}
+function minsOf(t, n, K) {
+  var c = 0;
+  for (var k = 0; k < K; k++)
+    POS.forEach(function (q) {
+      if (D[t][q][k] === n) c++;
+    });
+  return c * PM;
+}
+function trPairs(t, A, B) {
+  var d = D[t],
+    K0 = Math.min(NPd - 1, Math.floor(sec / PS) + (sec > 0 ? 1 : 0)),
+    res = [];
+  function on(n, k) {
+    return POS.some(function (q) {
+      return d[q][k] === n;
+    });
+  }
+  for (var x = K0; x < NPd; x++) {
+    var a = on(A, x),
+      b = on(B, x);
+    if (a === b) continue;
+    for (var y = x + 1; y < NPd; y++) {
+      if (on(A, y) !== a && on(B, y) !== b) {
+        res.push({ x: x, y: y, a: a });
+        break;
+      }
+    }
+  }
+  return res;
+}
+function rxs() {
+  var t = XS.k,
+    K = xsK(),
+    d = D[t],
+    h = "";
+  [].forEach.call($("xsTeam").children, function (b) {
+    b.className = b.dataset.k === t ? "on" : "";
+  });
+  if (XS.m === "tr") {
+    $("xsT").textContent = "Trade turns";
+    h +=
+      '<p class="xnote">Two players swap turns: one sits a period instead of the other, and they swap back later. Same minutes for both, nobody else changes.</p><h3 class="xh">First player</h3><div class="pl2">';
+    d.all.forEach(function (n) {
+      h +=
+        '<button data-ta="' +
+        esc(n) +
+        '" class="' +
+        (XS.p === n ? "sel" : "") +
+        '">' +
+        esc(n) +
+        "</button>";
+    });
+    h += "</div>";
+    if (XS.p) {
+      h += '<h3 class="xh">Trades with</h3><div class="pl2">';
+      d.all
+        .filter(function (n) {
+          return n !== XS.p;
+        })
+        .forEach(function (n) {
+          h +=
+            '<button data-tb="' +
+            esc(n) +
+            '" class="' +
+            (XS.y === n ? "sel" : "") +
+            '">' +
+            esc(n) +
+            "</button>";
+        });
+      h += "</div>";
+    }
+    if (XS.p && XS.y) {
+      var pr = trPairs(t, XS.p, XS.y);
+      if (!pr.length)
+        h +=
+          '<p class="xnote">No possible trade — they are on and off at the same times for the rest of the match.</p>';
+      else {
+        h += '<h3 class="xh">Which trade?</h3><div class="pl2">';
+        pr.forEach(function (o, i) {
+          var sit = o.a ? XS.p : XS.y,
+            pl = o.a ? XS.y : XS.p;
+          h +=
+            '<button data-tp="' +
+            i +
+            '" class="' +
+            (XS.tp === i ? "sel" : "") +
+            '">' +
+            o.x * PM +
+            "'–" +
+            (o.x + 1) * PM +
+            "': " +
+            esc(pl) +
+            " plays, " +
+            esc(sit) +
+            " sits<small>back at " +
+            o.y * PM +
+            "'–" +
+            (o.y + 1) * PM +
+            "'</small></button>";
+        });
+        h += "</div>";
+        if (XS.tp != null)
+          h += '<button class="xgo" id="xgo">Confirm trade</button>';
+      }
+    }
+    $("xsB").innerHTML = h;
+    return;
+  }
+  if (XS.m === "swap") {
+    $("xsT").textContent = "Swap now — minute " + curMin();
+    var on = onField(t, K),
+      onN = on.map(function (x) {
+        return x.n;
+      });
+    var bn = d.all.filter(function (n) {
+      return onN.indexOf(n) < 0;
+    });
+    h += '<p class="xnote">Who goes off?</p><div class="pl2">';
+    on.forEach(function (x) {
+      h +=
+        '<button data-n="' +
+        esc(x.n) +
+        '" class="' +
+        (XS.p === x.n ? "sel" : "") +
+        '">' +
+        esc(x.n) +
+        "<small>" +
+        PL5(x.p) +
+        "</small></button>";
+    });
+    h += "</div>";
+    if (XS.p) {
+      var pq = on.filter(function (x) {
+        return x.n === XS.p;
+      })[0].p;
+      h +=
+        '<h3 style="margin:14px 0 8px;font-size:14px;color:var(--mute)">Who comes on (' +
+        pq +
+        ")?</h3>";
+      if (!bn.length) h += '<p class="xnote">No one on the bench.</p>';
+      else {
+        h += '<div class="pl2">';
+        bn.forEach(function (n) {
+          h +=
+            '<button data-y="' +
+            esc(n) +
+            '" class="' +
+            (XS.y === n ? "sel" : "") +
+            '">' +
+            esc(n) +
+            "<small>" +
+            minsOf(t, n, K + 1) +
+            " min played</small></button>";
+        });
+        h += "</div>";
+        if (XS.y)
+          h +=
+            '<button class="xgo" id="xgo">Confirm — ' +
+            esc(XS.p) +
+            " off, " +
+            esc(XS.y) +
+            " on</button>";
+      }
+    }
+  } else if (XS.m === "inj") {
+    $("xsT").textContent = "Injury — minute " + curMin();
+    var on = onField(t, K),
+      onN = on.map(function (x) {
+        return x.n;
+      });
+    var canL = K + 1 < NPd,
+      onNs = onField(t, K).map(function (x) {
+        return x.n;
+      }),
+      lts = teamPlayers(t).filter(function (p) {
+        return (
+          p.ret != null && D[t].all.indexOf(p.n) >= 0 && onNs.indexOf(p.n) < 0
+        );
+      });
+    if (lts.length) {
+      h +=
+        '<p class="xnote">Light injury turned serious? He won\'t come back and the rotation is rebuilt without him.</p><div class="pl2" style="margin-bottom:12px">';
+      lts.forEach(function (p) {
+        h +=
+          '<button data-sv="' +
+          esc(p.n) +
+          '">' +
+          esc(p.n) +
+          "<small>Make serious — out for the match</small></button>";
+      });
+      h += "</div>";
+    }
+    h +=
+      '<div class="injt"><button data-lt="0" class="' +
+      (XS.lt ? "" : "on") +
+      '"><i>🚑</i><b>Serious</b><small>Out for the match</small></button>' +
+      (canL
+        ? '<button data-lt="1" class="' +
+          (XS.lt ? "on" : "") +
+          '"><i>🩹</i><b>Light</b><small>Back at ' +
+          (K + 1) * PM +
+          "'</small></button>"
+        : "") +
+      "</div>";
+    h +=
+      '<p class="xnote">' +
+      (XS.lt
+        ? "Who got a knock? He leaves now and comes back on at minute " +
+          (K + 1) * PM +
+          ". The rotation is rebuilt around it."
+        : "Who got injured? He leaves now and the rest of the match is rebuilt without him.") +
+      '</p><div class="pl2">';
+    on.forEach(function (x) {
+      h +=
+        '<button data-n="' +
+        esc(x.n) +
+        '" class="' +
+        (XS.p === x.n ? "sel" : "") +
+        '">' +
+        esc(x.n) +
+        "<small>" +
+        PL5(x.p) +
+        "</small></button>";
+    });
+    h += "</div>";
+    if (XS.p) {
+      var pq = on.filter(function (x) {
+          return x.n === XS.p;
+        })[0].p,
+        pl = teamPlayers(t),
+        PP = {};
+      pl.forEach(function (p) {
+        PP[p.n] = p.p;
+      });
+      var bn = d.all
+        .filter(function (n) {
+          return onN.indexOf(n) < 0;
+        })
+        .map(function (n) {
+          var ps = PP[n] || [];
+          return {
+            n: n,
+            fit: ps.indexOf(pq) >= 0 || ps[0] === "ANY",
+            m: minsOf(t, n, K + 1),
+          };
+        })
+        .sort(function (a, b) {
+          return b.fit - a.fit || a.m - b.m;
+        });
+      if (!XS.y && bn.length) XS.y = bn[0].n;
+      h +=
+        '<h3 style="margin:14px 0 8px;font-size:14px;color:var(--mute)">Who comes on for ' +
+        esc(XS.p) +
+        " (" +
+        pq +
+        ")?</h3>";
+      if (!bn.length)
+        h +=
+          '<p class="xnote">No one on the bench. Add a late player first, or play with one less.</p>';
+      else {
+        h += '<div class="pl2 yy">';
+        bn.forEach(function (b) {
+          h +=
+            '<button data-y="' +
+            esc(b.n) +
+            '" class="' +
+            (XS.y === b.n ? "sel" : "") +
+            '">' +
+            esc(b.n) +
+            "<small>" +
+            (b.fit ? pq + " ✓ · " : "") +
+            b.m +
+            " min played</small></button>";
+        });
+        h +=
+          '</div><button class="xgo" id="xgo">Confirm — ' +
+          esc(XS.p) +
+          " off, " +
+          esc(XS.y) +
+          " on</button>";
+      }
+    }
+  } else if (XS.m === "pos") {
+    $("xsT").textContent = "Position change — minute " + curMin();
+    var all = teamPlayers(t),
+      onP = {};
+    onField(t, K).forEach(function (x) {
+      onP[x.n] = x.p;
+    });
+    h +=
+      '<p class="xnote">Who wants to change position? If he\'s on the pitch he moves now, and the rest of the rotation is rebuilt.</p><div class="pl2">';
+    all.forEach(function (p) {
+      h +=
+        '<button data-n="' +
+        esc(p.n) +
+        '" class="' +
+        (XS.p === p.n ? "sel" : "") +
+        '">' +
+        esc(p.n) +
+        "<small>" +
+        (onP[p.n] ? "now " + onP[p.n] : "bench") +
+        " · " +
+        (p.p[0] === "ANY" ? "Any" : p.p.join("/")) +
+        "</small></button>";
+    });
+    h += "</div>";
+    if (XS.p) {
+      h +=
+        '<h3 style="margin:14px 0 8px;font-size:14px;color:var(--mute)">New position(s) for ' +
+        esc(XS.p) +
+        ' — first = where he plays now</h3><div class="xch">';
+      POS.filter(function (q) {
+        return q !== "GK";
+      })
+        .concat(["ANY"])
+        .forEach(function (q) {
+          var i = XS.ps.indexOf(q);
+          h +=
+            '<button data-q="' +
+            q +
+            '" class="' +
+            (i >= 0 ? "on" : "") +
+            '">' +
+            (i >= 0 && q !== "ANY" ? i + 1 + " · " : "") +
+            (q === "ANY" ? "Any position" : q) +
+            "</button>";
+        });
+      h += "</div>";
+      if (XS.ps.length)
+        h +=
+          '<button class="xgo" id="xgo">Confirm — ' +
+          esc(XS.p) +
+          " → " +
+          (XS.ps[0] === "ANY" ? "Any position" : XS.ps.join("/")) +
+          "</button>";
+    }
+  } else {
+    $("xsT").textContent = "Late arrival";
+    if (K >= LP) {
+      h = '<p class="xnote">No more substitutions left in this match.</p>';
+    } else {
+      h +=
+        '<p class="xnote">He joins at the next substitution (minute ' +
+        (K + 1) * PM +
+        '). Minutes already played stay as they are.</p><input class="xin" id="xnm" placeholder="Player name" value="' +
+        esc(XS.n) +
+        '"><div class="xch">';
+      POS.concat(["ANY"]).forEach(function (q) {
+        var i = XS.ps.indexOf(q);
+        h +=
+          '<button data-q="' +
+          q +
+          '" class="' +
+          (i >= 0 ? "on" : "") +
+          '">' +
+          (i >= 0 && q !== "ANY" ? i + 1 + " · " : "") +
+          (q === "ANY" ? "Any position" : q) +
+          "</button>";
+      });
+      h += '</div><button class="xgo" id="xgo">Add to ' + tn(t) + "</button>";
+    }
+  }
+  $("xsB").innerHTML = h;
+  var nmI = $("xnm");
+  if (nmI)
+    nmI.oninput = function () {
+      XS.n = this.value;
+    };
+}
+$("xsTeam").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (b) {
+    XS.k = b.dataset.k;
+    XS.p = null;
+    XS.y = null;
+    $("xsE").textContent = "";
+    rxs();
+  }
+};
+$("xsX").onclick = closeXs;
+$("xs").onclick = function (e) {
+  if (e.target === this) closeXs();
+};
+function rebuildT(t, pl, pre, ev, btn) {
+  var err = function (m) {
+    $("xsE").textContent = m;
+  };
+  btn.textContent = "Building…";
+  btn.disabled = true;
+  genAsync(
+    pl.map(function (p) {
+      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp };
+    }),
+    POS,
+    100,
+    pre,
+    {
+      five: FIVE,
+      mb: MBX(),
+      mbm: 70,
+      mbSoft: 1,
+      np: NPd,
+      m: MSUB,
+      ms: Math.max(2, Math.ceil(20 / PM)),
+    },
+  ).then(function (g) {
+    btn.disabled = false;
+    if (g.err) {
+      rxs();
+      return err(g.err);
+    }
+    var np = g.plan;
+    np.gk = D[t].gk;
+    np.dot = D[t].dot;
+    var nd = { w: D.w, b: D.b };
+    nd[t] = np;
+    D = nd;
+    var players =
+      SETUP && SETUP.players
+        ? JSON.parse(JSON.stringify(SETUP.players))
+        : { w: teamPlayers("w"), b: teamPlayers("b") };
+    players[t] = pl.map(function (p) {
+      var o = { n: p.n, p: p.p };
+      if (p.off != null) o.off = p.off;
+      if (p.lock) o.lock = true;
+      if (p.ret != null) o.ret = p.ret;
+      if (p.mp) o.mp = p.mp;
+      return o;
+    });
+    if (SETUP) SETUP.players = players;
+    rput("setup/plan", D);
+    rput("setup/players", players);
+    rput("plan", { w: D.w, b: D.b });
+    saveRost(pl);
+    addEv(ev);
+    closeXs();
+    lastP = per = xsK();
+    draw();
+  });
+}
+$("xsB").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  var t = XS.k,
+    K = xsK();
+  $("xsE").textContent = "";
+  if (XS.m === "tr") {
+    if (b.dataset.ta != null) {
+      XS.p = b.dataset.ta;
+      XS.y = null;
+      XS.tp = null;
+      return rxs();
+    }
+    if (b.dataset.tb != null) {
+      XS.y = b.dataset.tb;
+      XS.tp = null;
+      return rxs();
+    }
+    if (b.dataset.tp != null) {
+      XS.tp = +b.dataset.tp;
+      return rxs();
+    }
+    if (b.id === "xgo" && XS.tp != null) {
+      var o = trPairs(t, XS.p, XS.y)[XS.tp];
+      if (!o) return;
+      var A = XS.p,
+        B = XS.y,
+        d = D[t];
+      [o.x, o.y].forEach(function (k) {
+        POS.forEach(function (q) {
+          if (d[q][k] === A) d[q][k] = B;
+          else if (d[q][k] === B) d[q][k] = A;
+        });
+      });
+      rput("setup/plan", D);
+      rput("plan", { w: D.w, b: D.b });
+      addEv({
+        t: "tr",
+        k: t,
+        p: A,
+        a: B,
+        m: curMin(),
+        x: o.x * PM,
+        j: o.y * PM,
+      });
+      closeXs();
+      draw();
+    }
+    return;
+  }
+  if (b.dataset.sv != null) {
+    var sn = b.dataset.sv,
+      pre2 = [];
+    for (var k2 = 0; k2 <= K; k2++) {
+      var a2 = {};
+      POS.forEach(function (q) {
+        a2[q] = D[t][q][k2];
+      });
+      pre2.push(a2);
+    }
+    var pl2 = teamPlayers(t).filter(function (p) {
+      return p.n !== sn;
+    });
+    if (pl2.length < POS.length)
+      return ($("xsE").textContent = "Not enough players left");
+    EV.forEach(function (e) {
+      if (e.t === "i" && e.lt && e.k === t && e.p === sn) {
+        e.lt = 0;
+        e.sv = curMin();
+        sev([e.id]);
+      }
+    });
+    rebuildT(t, pl2, pre2, { t: "iv", k: t, p: sn, m: curMin() }, b);
+    return;
+  }
+  if (b.dataset.lt != null) {
+    XS.lt = b.dataset.lt === "1";
+    rxs();
+    return;
+  }
+  if (b.dataset.n != null) {
+    XS.p = b.dataset.n;
+    XS.y = null;
+    if (XS.m === "pos") XS.ps = [];
+    rxs();
+    return;
+  }
+  if (b.dataset.y != null) {
+    XS.y = b.dataset.y;
+    rxs();
+    return;
+  }
+  if (b.dataset.q) {
+    var q = b.dataset.q,
+      i = XS.ps.indexOf(q);
+    if (q === "ANY") XS.ps = i >= 0 ? [] : ["ANY"];
+    else {
+      XS.ps = XS.ps.filter(function (x) {
+        return x !== "ANY";
+      });
+      i = XS.ps.indexOf(q);
+      if (i >= 0) XS.ps.splice(i, 1);
+      else {
+        if (XS.ps.length >= 3) {
+          $("xsE").textContent = "Max 3 positions";
+          return;
+        }
+        XS.ps.push(q);
+      }
+    }
+    rxs();
+    return;
+  }
+  if (b.id !== "xgo") return;
+  var pre = [];
+  for (var k = 0; k <= K; k++) {
+    var a = {};
+    POS.forEach(function (q) {
+      a[q] = D[t][q][k];
+    });
+    pre.push(a);
+  }
+  var pl = teamPlayers(t);
+  if (XS.m === "swap") {
+    if (!XS.p || !XS.y) return;
+    POS.forEach(function (q) {
+      if (pre[K][q] === XS.p) pre[K][q] = XS.y;
+    });
+    rebuildT(t, pl, pre, { t: "s", k: t, p: XS.p, a: XS.y, m: curMin() }, b);
+    return;
+  }
+  if (XS.m === "pos") {
+    if (!XS.p || !XS.ps.length) return;
+    var nq = XS.ps[0];
+    pl.forEach(function (p) {
+      if (p.n === XS.p) {
+        p.p = XS.ps.slice();
+        p.lock =
+          XS.ps.length === 1 && nq !== "ANY"
+            ? true
+            : p.lock && XS.ps.length === 1;
+      }
+    });
+    var cur = null;
+    POS.forEach(function (q) {
+      if (pre[K][q] === XS.p) cur = q;
+    });
+    if (cur && nq !== "ANY" && POS.indexOf(nq) >= 0 && nq !== cur) {
+      var o = pre[K][nq];
+      pre[K][nq] = XS.p;
+      pre[K][cur] = o;
+    }
+    rebuildT(
+      t,
+      pl,
+      pre,
+      {
+        t: "pc",
+        k: t,
+        p: XS.p,
+        a: XS.ps[0] === "ANY" ? "Any" : XS.ps.join("/"),
+        m: curMin(),
+      },
+      b,
+    );
+    return;
+  }
+  if (XS.m === "inj" && XS.lt) {
+    if (!XS.p || !XS.y) return;
+    POS.forEach(function (q) {
+      if (pre[K][q] === XS.p) pre[K][q] = XS.y;
+    });
+    pl.forEach(function (p) {
+      if (p.n === XS.p) p.ret = K + 1;
+    });
+    rebuildT(
+      t,
+      pl,
+      pre,
+      { t: "i", lt: 1, k: t, p: XS.p, a: XS.y, m: curMin(), j: (K + 1) * PM },
+      b,
+    );
+    return;
+  }
+  if (XS.m === "inj") {
+    if (!XS.p || !XS.y) return;
+    POS.forEach(function (q) {
+      if (pre[K][q] === XS.p) pre[K][q] = XS.y;
+    });
+    pl = pl.filter(function (p) {
+      return p.n !== XS.p;
+    });
+    if (pl.length < POS.length)
+      return ($("xsE").textContent = "Not enough players left");
+    rebuildT(t, pl, pre, { t: "i", k: t, p: XS.p, a: XS.y, m: curMin() }, b);
+  } else {
+    var n = (XS.n || "").trim();
+    if (!n) return ($("xsE").textContent = "Write the player's name");
+    if (
+      D.w.all.concat(D.b.all).some(function (x) {
+        return x.toLowerCase() === n.toLowerCase();
+      })
+    )
+      return ($("xsE").textContent = "This name is already used");
+    if (!XS.ps.length || (XS.ps[0] !== "ANY" && XS.ps.length < 2))
+      return ($("xsE").textContent = "Pick 2 or 3 positions, or Any position");
+    pl.push({ n: n, p: XS.ps.slice() });
+    rebuildT(
+      t,
+      pl,
+      pre,
+      { t: "l", k: t, p: n, m: curMin(), j: (K + 1) * PM },
+      b,
+    );
+  }
+};
+
+$("eds").onclick = function () {
+  var t = ED.t,
+    err = function (m) {
+      $("ede").textContent = m;
+    };
+  var pl = ED.pl
+    .filter(function (p) {
+      return p.n.trim();
+    })
+    .map(function (p) {
+      return {
+        n: p.n.trim(),
+        o: p.o,
+        p: p.p,
+        off: p.off,
+        lock: p.lock,
+        ret: p.ret,
+        mp: p.mp,
+      };
+    });
+  if (pl.length < POS.length)
+    return err("Need at least " + POS.length + " players");
+  var low = pl.map(function (p) {
+    return p.n.toLowerCase();
+  });
+  for (var i = 0; i < low.length; i++)
+    if (low.indexOf(low[i]) !== i) return err("Duplicate name: " + pl[i].n);
+  var bad = pl.filter(function (p) {
+    return (
+      p.p[0] !== "ANY" && (p.p.length < (p.lock ? 1 : 2) || p.p.length > 3)
+    );
+  });
+  if (bad.length)
+    return err(bad[0].n + " needs 2 or 3 positions, or Any position");
+  var ren = {};
+  pl.forEach(function (p) {
+    if (p.o && p.o !== p.n) ren[p.o] = p.n;
+  });
+  var pre = null;
+  if (sec > 0) {
+    var K = Math.min(LP, Math.floor(sec / PS));
+    pre = [];
+    for (var k = 0; k <= K; k++) {
+      var a = {};
+      POS.forEach(function (q) {
+        var n = D[t][q][k];
+        a[q] = ren[n] || n;
+      });
+      pre.push(a);
+    }
+  }
+  this.textContent = "Building…";
+  var me = this;
+  me.disabled = true;
+  genAsync(
+    pl.map(function (p) {
+      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp };
+    }),
+    POS,
+    100,
+    pre,
+    {
+      five: FIVE,
+      mb: MBX(),
+      mbm: 70,
+      mbSoft: 1,
+      np: NPd,
+      m: MSUB,
+      ms: Math.max(2, Math.ceil(20 / PM)),
+    },
+  ).then(function (g) {
+    me.disabled = false;
+    me.textContent = "Save & rebuild";
+    if (g.err) return err(g.err);
+    var np = g.plan;
+    np.gk = POS.indexOf("GK") >= 0 ? "" : $("edgk").value.trim() || "GK";
+    np.dot = D[t].dot;
+    var nd = { w: D.w, b: D.b };
+    nd[t] = np;
+    D = nd;
+    if (Object.keys(ren).length) {
+      EV.forEach(function (e) {
+        if (e.k === t) {
+          if (ren[e.p]) e.p = ren[e.p];
+          if (e.a && ren[e.a]) e.a = ren[e.a];
+        }
+      });
+      sev(
+        EV.filter(function (e) {
+          return e.k === t;
+        }).map(function (e) {
+          return e.id;
+        }),
+      );
+    }
+    var players =
+      SETUP && SETUP.players
+        ? JSON.parse(JSON.stringify(SETUP.players))
+        : { w: teamPlayers("w"), b: teamPlayers("b") };
+    players[t] = pl.map(function (p) {
+      var o = { n: p.n, p: p.p };
+      if (p.off != null) o.off = p.off;
+      if (p.lock) o.lock = true;
+      if (p.ret != null) o.ret = p.ret;
+      if (p.mp) o.mp = p.mp;
+      return o;
+    });
+    if (SETUP) SETUP.players = players;
+    rput("setup/plan", D);
+    rput("setup/players", players);
+    rput("plan", { w: D.w, b: D.b });
+    saveRost(pl);
+    $("ed").hidden = true;
+    $("an").hidden = false;
+    $("edb").hidden = false;
+    draw();
+  });
+};
+function anyBad(t) {
+  var pl = teamPlayers(t),
+    bad = false;
+  pl.forEach(function (p) {
+    if (p.p[0] !== "ANY" || D[t].all.indexOf(p.n) < 0) return;
+    var seen = {},
+      last = null,
+      us = {},
+      nl = 0;
+    for (var k = 0; k < NPd; k++) {
+      var q = null;
+      POS.forEach(function (z) {
+        if (D[t][z][k] === p.n) q = z;
+      });
+      if (!q) continue;
+      var l = lineOf(q);
+      if (!us[q]) {
+        if (
+          Object.keys(us).some(function (z) {
+            return lineOf(z) === l && z !== q;
+          })
+        )
+          bad = true;
+        us[q] = 1;
+      }
+      if (l !== last) {
+        if (seen[l]) bad = true;
+        seen[l] = 1;
+        last = l;
+      }
+    }
+    if (Object.keys(seen).length < 2) bad = true;
+    var lc2 = {};
+    for (var k2 = 0; k2 < NPd; k2++)
+      POS.forEach(function (z) {
+        if (D[t][z][k2] === p.n) lc2[lineOf(z)] = (lc2[lineOf(z)] || 0) + 1;
+      });
+    if (
+      Object.keys(lc2).some(function (z) {
+        return lc2[z] > Math.ceil(NPd / 3);
+      })
+    )
+      bad = true;
+  });
+  return bad;
+}
+function autoFixAny() {
+  if (FIVE) return;
+  if (window._afx || run || sec > 0 || !D || !D.w) return;
+  window._afx = 1;
+  var key = "afx_" + (MID || "x");
+  try {
+    if (localStorage.getItem(key) === VER) return;
+    localStorage.setItem(key, VER);
+  } catch (e) {}
+  var ts = ["w", "b"].filter(function (t) {
+    return anyBad(t);
+  });
+  if (!ts.length) return;
+  Promise.all(
+    ts.map(function (t) {
+      var pl = teamPlayers(t);
+      return genAsync(
+        pl.map(function (p) {
+          return {
+            n: p.n,
+            p: p.p,
+            off: p.off,
+            lock: p.lock,
+            ret: p.ret,
+            mp: p.mp,
+          };
+        }),
+        POS,
+        100,
+        null,
+        {
+          five: FIVE,
+          mb: MBX(),
+          mbm: 70,
+          mbSoft: 1,
+          np: NPd,
+          m: MSUB,
+          ms: Math.max(2, Math.ceil(20 / PM)),
+        },
+      );
+    }),
+  ).then(function (gs) {
+    if (run || sec > 0) return;
+    var ch = false;
+    gs.forEach(function (g, i) {
+      if (g.err) return;
+      var t = ts[i],
+        np = g.plan;
+      np.gk = D[t].gk;
+      np.dot = D[t].dot;
+      var nd = { w: D.w, b: D.b };
+      nd[t] = np;
+      D = nd;
+      ch = true;
+    });
+    if (ch) {
+      rput("setup/plan", D);
+      rput("plan", { w: D.w, b: D.b });
+      draw();
+    }
+  });
+}
+setTimeout(autoFixAny, 2500);
+if (LEG) rput("plan", { w: D.w, b: D.b });
+if (!MID) {
+  initHome();
+  var _fromM = false;
+  try {
+    _fromM = sessionStorage.getItem("home") === "1";
+    sessionStorage.removeItem("home");
+  } catch (x) {}
+} else {
+  var hb = document.createElement("div");
+  hb.className = "mhd";
+  hb.innerHTML =
+    '<a href="#" id="toHome"><img src="logo.png" alt="" class="mlogo">‹ Matches</a><span><b>' +
+    esc2(SETUP.name) +
+    "</b> · by " +
+    esc2(SETUP.by) +
+    " · " +
+    esc2(SETUP.five ? "5-a-side" : SETUP.f) +
+    "</span>";
+  document.body.insertBefore(hb, document.body.firstChild);
+  $("toHome").onclick = function (e) {
+    e.preventDefault();
+    try {
+      sessionStorage.setItem("home", "1");
+    } catch (x) {}
+    location.hash = "";
+    location.reload();
+  };
+}
+draw();
+upd();
+dueChk();
+
+function shareCard(btn) {
+  var W = 1080,
+    H = 1350,
+    c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  var x = c.getContext("2d");
+  var F = "Inter,Cairo,system-ui,sans-serif";
+  var g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#0d1411");
+  g.addColorStop(1, "#070a09");
+  x.fillStyle = g;
+  x.fillRect(0, 0, W, H);
+  var rg = x.createRadialGradient(W / 2, -80, 40, W / 2, -80, 900);
+  rg.addColorStop(0, "rgba(241,210,122,.30)");
+  rg.addColorStop(1, "rgba(241,210,122,0)");
+  x.fillStyle = rg;
+  x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(255,255,255,.05)";
+  x.lineWidth = 4;
+  x.beginPath();
+  x.arc(W / 2, 560, 250, 0, Math.PI * 2);
+  x.stroke();
+  x.beginPath();
+  x.moveTo(0, 560);
+  x.lineTo(W, 560);
+  x.stroke();
+  x.strokeStyle = "rgba(241,210,122,.35)";
+  x.lineWidth = 3;
+  rr(x, 40, 40, W - 80, H - 80, 48);
+  x.stroke();
+  function rr(x, a, b, w, h, r) {
+    x.beginPath();
+    x.moveTo(a + r, b);
+    x.arcTo(a + w, b, a + w, b + h, r);
+    x.arcTo(a + w, b + h, a, b + h, r);
+    x.arcTo(a, b + h, a, b, r);
+    x.arcTo(a, b, a + w, b, r);
+    x.closePath();
+  }
+  function txt(t, X, Y, sz, col, al, wt) {
+    x.font = (wt || 800) + " " + sz + "px " + F;
+    x.fillStyle = col;
+    x.textAlign = al || "left";
+    x.textBaseline = "alphabetic";
+    x.fillText(t, X, Y);
+  }
+  function fit(t, mw, sz, wt) {
+    x.font = (wt || 800) + " " + sz + "px " + F;
+    while (sz > 24 && x.measureText(t).width > mw) {
+      sz -= 2;
+      x.font = (wt || 800) + " " + sz + "px " + F;
+    }
+    return sz;
+  }
+  var nmT = (SETUP && SETUP.name) || "Match",
+    sw = score("w"),
+    sk = score("b"),
+    done = !run && sec >= MT,
+    live = run || (sec > 0 && !done);
+  var draw2 = function (img) {
+    if (img) {
+      x.save();
+      rr(x, 96, 96, 120, 120, 28);
+      x.clip();
+      x.drawImage(img, 96, 96, 120, 120);
+      x.restore();
+    }
+    txt("KORALOG", 244, 140, 30, "#f1d27a", "left", 800);
+    var fs = fit(nmT, W - 340, 58);
+    txt(nmT, 244, 200, fs, "#ffffff", "left", 800);
+    var sub = [
+      SETUP && SETUP.five
+        ? "5-a-side"
+        : SETUP && SETUP.size
+          ? SETUP.size + "-a-side"
+          : "",
+      new Date().toLocaleDateString(undefined, {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      }),
+    ]
+      .filter(Boolean)
+      .join("  ·  ");
+    txt(sub, W / 2, 330, 32, "rgba(255,255,255,.6)", "center", 600);
+    var st = done
+      ? "FULL TIME"
+      : sec > 0
+        ? "LIVE · " + Math.floor(sec / 60) + "'"
+        : "KICK-OFF SOON";
+    x.font = "800 30px " + F;
+    var sw2 = x.measureText(st).width + 60;
+    rr(x, W / 2 - sw2 / 2, 370, sw2, 58, 29);
+    x.fillStyle = done ? "rgba(241,210,122,.16)" : "rgba(74,222,128,.16)";
+    x.fill();
+    txt(st, W / 2, 410, 30, done ? "#f1d27a" : "#4ade80", "center", 800);
+    [
+      [175, "w", "#ffffff", "White"],
+      [W - 175, "b", "#111", "Black"],
+    ].forEach(function (t) {
+      x.beginPath();
+      x.arc(t[0], 560, 78, 0, Math.PI * 2);
+      x.fillStyle = t[2];
+      x.fill();
+      x.lineWidth = 6;
+      x.strokeStyle = "rgba(241,210,122,.8)";
+      x.stroke();
+      x.beginPath();
+      x.arc(t[0], 560, 26, 0, Math.PI * 2);
+      x.lineWidth = 10;
+      x.strokeStyle = "#d4af37";
+      x.stroke();
+      txt(t[3], t[0], 690, 40, "#fff", "center", 800);
+    });
+    var gg = x.createLinearGradient(0, 470, 0, 640);
+    gg.addColorStop(0, "#fbe7a6");
+    gg.addColorStop(1, "#c9a03a");
+    txt(sw + " – " + sk, W / 2, 618, 150, gg, "center", 900);
+    x.fillStyle = "rgba(255,255,255,.08)";
+    x.fillRect(110, 750, W - 220, 2);
+    function evs(k) {
+      return EV.filter(function (e) {
+        return e.k === k && (e.t === "g" || e.t === "y" || e.t === "r");
+      }).sort(function (a, b) {
+        return a.m - b.m;
+      });
+    }
+    [
+      [110, "w", "left"],
+      [W - 110, "b", "right"],
+    ].forEach(function (t) {
+      var y = 820;
+      evs(t[1])
+        .slice(0, 9)
+        .forEach(function (e) {
+          var n = nm(e.k, e.p),
+            lab =
+              (e.t === "g" ? "⚽ " : e.t === "y" ? "🟨 " : "🟥 ") +
+              n +
+              "  " +
+              e.m +
+              "'";
+          var fs2 = fit(lab, W / 2 - 140, 38, 700);
+          txt(
+            lab,
+            t[0],
+            y,
+            fs2,
+            e.t === "g" ? "#fff" : "rgba(255,255,255,.75)",
+            t[2],
+            700,
+          );
+          if (e.t === "g" && e.a) {
+            txt(
+              "assist " + e.a,
+              t[0],
+              y + 34,
+              24,
+              "rgba(255,255,255,.45)",
+              t[2],
+              600,
+            );
+            y += 30;
+          }
+          y += 62;
+        });
+      if (!evs(t[1]).length)
+        txt("—", t[0], y, 38, "rgba(255,255,255,.3)", t[2], 700);
+    });
+    txt(
+      "Made with KoraLog",
+      W / 2,
+      H - 90,
+      30,
+      "rgba(241,210,122,.8)",
+      "center",
+      700,
+    );
+    c.toBlob(function (bl) {
+      var f = new File([bl], "koralog-" + sw + "-" + sk + ".png", {
+        type: "image/png",
+      });
+      btn.textContent = "Share card";
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [f] })) {
+          navigator
+            .share({ files: [f], title: nmT, text: nmT + " " + sw + "–" + sk })
+            .catch(function () {});
+          return;
+        }
+      } catch (e) {}
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(bl);
+      a.download = f.name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 2000);
+    }, "image/png");
+  };
+  btn.textContent = "Making…";
+  var im = new Image();
+  im.onload = function () {
+    ((document.fonts && document.fonts.ready) || Promise.resolve()).then(
+      function () {
+        draw2(im);
+      },
+    );
+  };
+  im.onerror = function () {
+    draw2(null);
+  };
+  im.src = "logo.png";
+}
+$("shr").onclick = function () {
+  shareCard(this);
+};
+
+function fairData(t) {
+  var d = D[t],
+    FXp = {};
+  teamPlayers(t).forEach(function (p) {
+    if (p.off != null && p.off !== "") FXp[p.n] = 1;
+  });
+  var names = d.all.slice(),
+    S = POS.length,
+    K = Math.min(NPd, Math.floor(sec / PS) + (sec > 0 ? 1 : 0)),
+    rows = names.map(function (n) {
+      var pl = 0,
+        tot = 0;
+      for (var k = 0; k < NPd; k++) {
+        var on = POS.some(function (q) {
+          return d[q][k] === n;
+        });
+        if (on) {
+          tot++;
+          if (k < K) pl++;
+        }
+      }
+      return { n: n, pl: pl * PM, tot: tot * PM };
+    });
+  var fx = rows.filter(function (r) {
+      return FXp[r.n];
+    }),
+    fr = rows.filter(function (r) {
+      return !FXp[r.n];
+    }),
+    left =
+      NPd * S * PM -
+      fx.reduce(function (a, r) {
+        return a + r.tot;
+      }, 0),
+    fair = fr.length ? left / fr.length : 0;
+  rows.forEach(function (r) {
+    r.fx = !!FXp[r.n];
+    r.d = r.fx ? 0 : Math.round(r.tot - fair);
+  });
+  return {
+    rows: rows.sort(function (a, b) {
+      return a.d - b.d;
+    }),
+    fair: Math.round(fair),
+    S: S,
+  };
+}
+function fairH() {
+  if (!D || !D[team] || !D[team].all) return "";
+  var F = fairData(team),
+    bad = F.rows.filter(function (r) {
+      return !r.fx && Math.abs(r.d) > PM;
+    }).length,
+    h =
+      '<div class="fair"><div class="fairh"><div><b>Fairness</b><small>Fair share ≈ ' +
+      F.fair +
+      "' each · " +
+      (bad
+        ? bad + " player" + (bad > 1 ? "s" : "") + " off balance"
+        : "everyone balanced ✓") +
+      "</small></div>" +
+      (bad && sec < MT
+        ? '<button class="fairb" id="fairb">Balance now</button>'
+        : "") +
+      "</div>";
+  var mx =
+    Math.max.apply(
+      null,
+      F.rows
+        .map(function (r) {
+          return r.tot;
+        })
+        .concat([F.fair]),
+    ) || 1;
+  F.rows.forEach(function (r) {
+    var cl = r.d < -PM ? "lo" : r.d > PM ? "hi" : "ok";
+    h +=
+      '<div class="frow ' +
+      cl +
+      '"><span class="fn">' +
+      esc(r.n) +
+      '</span><span class="fbar"><i style="width:' +
+      (r.tot / mx) * 100 +
+      '%"></i><em style="left:' +
+      (F.fair / mx) * 100 +
+      '%"></em><u style="width:' +
+      (r.pl / mx) * 100 +
+      '%"></u></span><span class="fd">' +
+      (r.fx ? "set" : (r.d > 0 ? "+" : "") + r.d + "'") +
+      "</span></div>";
+  });
+  return (
+    h +
+    '<div class="flg"><span><u></u>played</span><span><i></i>planned</span><span><em></em>fair share</span></div></div>'
+  );
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("#fairb");
+  if (!b) return;
+  var t = team,
+    K = Math.min(LP, Math.floor(sec / PS)),
+    pre = null;
+  if (sec > 0) {
+    pre = [];
+    for (var k = 0; k <= K; k++) {
+      var a = {};
+      POS.forEach(function (q) {
+        a[q] = D[t][q][k];
+      });
+      pre.push(a);
+    }
+  }
+  var pl = teamPlayers(t)
+    .filter(function (p) {
+      return D[t].all.indexOf(p.n) >= 0;
+    })
+    .map(function (p) {
+      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp };
+    });
+  b.textContent = "Balancing…";
+  b.disabled = true;
+  genAsync(pl, POS, 100, pre, {
+    five: FIVE,
+    mb: MBX(),
+    mbm: 70,
+    mbSoft: 1,
+    np: NPd,
+    m: MSUB,
+    ms: Math.max(2, Math.ceil(20 / PM)),
+  }).then(function (g) {
+    if (g.err) {
+      b.textContent = g.err;
+      return;
+    }
+    var np = g.plan;
+    np.gk = D[t].gk;
+    np.dot = D[t].dot;
+    var nd = { w: D.w, b: D.b };
+    nd[t] = np;
+    D = nd;
+    rput("setup/plan", D);
+    rput("plan", { w: D.w, b: D.b });
+    draw();
+  });
+});
+
+function flipP(d) {
+  var p = $("pitch");
+  if (!p) return;
+  p.classList.remove("flipL", "flipR");
+  void p.offsetWidth;
+  p.classList.add(d > 0 ? "flipR" : "flipL");
+  setTimeout(function () {
+    p.classList.remove("flipL", "flipR");
+  }, 650);
+}
+function slideIn(v, dir) {
+  if (!dir) return;
+  var els =
+    v === "m"
+      ? [].slice.call(
+          document.querySelectorAll(".clock,.strip,.mg,.pitch,#bn,#teams"),
+        )
+      : [$(v)];
+  var c = dir > 0 ? "slR" : "slL";
+  els.forEach(function (e) {
+    if (!e) return;
+    e.classList.remove("slR", "slL");
+    void e.offsetWidth;
+    e.classList.add(c);
+    setTimeout(function () {
+      e.classList.remove(c);
+    }, 450);
+  });
+}
+(function () {
+  var g = $("go");
+  g.addEventListener("click", function (e) {
+    if (!run) return;
+    var r = g.getBoundingClientRect(),
+      w = document.createElement("span");
+    w.className = "kick";
+    w.style.left = r.left + r.width / 2 + "px";
+    w.style.top = r.top + r.height / 2 + "px";
+    document.body.appendChild(w);
+    setTimeout(function () {
+      w.remove();
+    }, 900);
+    var t = $("time");
+    t.classList.remove("tpop");
+    void t.offsetWidth;
+    t.classList.add("tpop");
+  });
+})();
+try {
+  obUi();
+  if (OB.length) obFlush();
+} catch (e) {}
