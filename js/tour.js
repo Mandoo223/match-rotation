@@ -23,7 +23,15 @@
     ],
   };
 
+  var OFF = { home: 0, create: 2, match: 5 }, TOT = 13;
   var ov, spot, card, steps, i, key;
+  function wait() {
+    if (!ov) build();
+    ov.classList.add("on");
+    spot.style.cssText = "left:50%;top:50%;width:0;height:0;opacity:1";
+    card.style.cssText = "left:16px;right:16px;top:50%;transform:translateY(-50%);opacity:1";
+    card.innerHTML = '<div class="tr-wait"><i></i><i></i><i></i></div>';
+  }
   function build() {
     ov = document.createElement("div");
     ov.className = "tr-ov";
@@ -66,10 +74,10 @@
     var el = s.el ? document.querySelector(s.el) : null;
     if (s.el && !visible(el)) return go(n > i ? n + 1 : i + 1);
     card.innerHTML =
-      '<div class="tr-k">' + (i + 1) + " / " + steps.length + "</div><b>" + s.t + "</b><p>" + s.d + "</p>" +
+      '<div class="tr-k">' + (s.last ? "" : OFF[key] + i + 1 + " / " + TOT) + "</div><b>" + s.t + "</b><p>" + s.d + "</p>" +
       '<div class="tr-a"><button data-t="skip" class="tr-s">' + (i === steps.length - 1 ? "" : "Skip el tutorial") + "</button>" +
       (i ? '<button data-t="back">Rage3</button>' : "") +
-      '<button data-t="next" class="tr-n">' + (i === steps.length - 1 && key === "match" ? "Tamam" : "Ba3do") + "</button></div>";
+      '<button data-t="next" class="tr-n">' + (i === steps.length - 1 && key !== "home" && !(key === "create" && document.querySelector("#hl a.mc")) ? "Tamam" : "Ba3do") + "</button></div>";
     ov.classList.add("on");
     spot.style.opacity = 0;
     card.style.opacity = 0;
@@ -114,25 +122,20 @@
   }
   function chain() {
     if (key === "home") {
-      ov.classList.remove("on");
       var b = document.getElementById("hnew");
-      if (b) { b.click(); return setTimeout(function () { start("create", true); }, 450); }
+      if (b) { wait(); b.click(); return setTimeout(function () { start("create", true); }, 450); }
     }
     if (key === "create") {
-      var cb = document.getElementById("cback");
-      if (cb) cb.click();
-      setTimeout(function () {
-        var a = document.querySelector("#hl a.mc");
-        if (a) {
-          try { sessionStorage.setItem("kl_tour_cont", "1"); } catch (e) {}
-          end();
-          location.href = a.href;
-          return;
-        }
-        end();
-      }, 1200);
-      ov.classList.remove("on");
-      return;
+      var a = document.querySelector("#hl a.mc");
+      if (a) {
+        wait();
+        try { sessionStorage.setItem("kl_tour_cont", "1"); localStorage.setItem("kl_tour_create", "1"); } catch (e) {}
+        location.href = a.href;
+        return;
+      }
+      if (steps[i].last) return end();
+      steps = steps.concat([{ el: null, last: 1, t: "Kamel gowa el match", d: "E3mel Build w save, w awel ma tefta7 el match el tutorial hayekamel hnak" }]);
+      return go(i + 1);
     }
     end();
   }
@@ -191,14 +194,17 @@
     }
   }
 
+  var cont0 = false;
+  try { cont0 = sessionStorage.getItem("kl_tour_cont") === "1"; } catch (e) {}
+  if (cont0) { wait(); document.body.classList.add("touring"); }
   setTimeout(function () {
     var cont = false;
     try { cont = sessionStorage.getItem("kl_tour_cont") === "1"; sessionStorage.removeItem("kl_tour_cont"); } catch (e) {}
     if (document.getElementById("welc")) return;
     window.klTour(cont);
-  }, 1200);
+  }, cont0 ? 500 : 1200);
   document.addEventListener("click", function (e) {
-    if (e.target.closest && (e.target.closest("#hnew") || e.target.closest("#cback")))
+    if (e.target.closest && (e.target.closest("#hnew") || e.target.closest("#cback")) && !(ov && ov.classList.contains("on")))
       setTimeout(function () { window.klTour(false); }, 500);
   });
 })();

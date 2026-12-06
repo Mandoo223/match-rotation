@@ -3725,3 +3725,7 @@ body.welcoming{overflow:hidden}
 .wgo{width:100%;max-width:440px;font:inherit;font-weight:900;font-size:18px;border:0;border-radius:18px;padding:17px;background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405;box-shadow:0 12px 40px rgba(212,175,55,.35);position:relative;overflow:hidden}
 .wgo::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3s ease-in-out infinite}
 body.homeon > #welc{display:flex!important}
+.tr-wait{display:flex;justify-content:center;gap:8px;padding:10px}
+.tr-wait i{width:10px;height:10px;border-radius:50%;background:#f1d27a;animation:trw 1s ease-in-out infinite}
+.tr-wait i:nth-child(2){animation-delay:.15s}.tr-wait i:nth-child(3){animation-delay:.3s}
+@keyframes trw{50%{transform:translateY(-6px);opacity:.4}}
