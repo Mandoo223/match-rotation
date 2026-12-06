@@ -74,10 +74,10 @@
     var el = s.el ? document.querySelector(s.el) : null;
     if (s.el && !visible(el)) return go(n > i ? n + 1 : i + 1);
     card.innerHTML =
-      '<div class="tr-k">' + (s.last ? "" : OFF[key] + i + 1 + " / " + TOT) + "</div><b>" + s.t + "</b><p>" + s.d + "</p>" +
+      '<div class="tr-k">' + (s.last ? "" : OFF[key] + i + (key === "match" && steps[0].last ? 0 : 1) + " / " + TOT) + "</div><b>" + s.t + "</b><p>" + s.d + "</p>" +
       '<div class="tr-a"><button data-t="skip" class="tr-s">' + (i === steps.length - 1 ? "" : "Skip el tutorial") + "</button>" +
       (i ? '<button data-t="back">Rage3</button>' : "") +
-      '<button data-t="next" class="tr-n">' + (i === steps.length - 1 && key !== "home" && !(key === "create" && !steps[i].last) ? "Tamam" : "Ba3do") + "</button></div>";
+      '<button data-t="next" class="tr-n">' + (i === steps.length - 1 && key !== "home" && !(key === "create" && !steps[i].last) && !(key === "match" && steps[i].last) ? "Tamam" : "Ba3do") + "</button></div>";
     ov.classList.add("on");
     spot.style.opacity = 0;
     card.style.opacity = 0;
@@ -126,6 +126,13 @@
       if (b) { wait(); b.click(); return setTimeout(function () { start("create", true); }, 450); }
     }
     if (key === "create") {
+      var a = document.querySelector("#hl a.mc");
+      if (a && !steps[i].last) {
+        wait();
+        try { sessionStorage.setItem("kl_tour_cont", "1"); localStorage.setItem("kl_tour_create", "1"); } catch (e) {}
+        location.href = a.href;
+        return;
+      }
       if (steps[i].last) {
         try { localStorage.removeItem("kl_tour_match"); } catch (e) {}
         return end();
@@ -158,6 +165,8 @@
     try { if (!force && localStorage.getItem("kl_tour_" + k)) return; } catch (e) {}
     if (!ov) build();
     steps = TOURS[k];
+    if (k === "match" && force === "cont")
+      steps = [{ el: null, last: 1, t: "Gowa el match", d: "Da a7dath match 3andak. Ay match te3melo save haykoon shaklo keda" }].concat(steps);
     try { localStorage.setItem("kl_tour_" + k, "1"); } catch (e) {}
     document.body.classList.add("touring");
     go(0);
@@ -197,7 +206,7 @@
     var cont = false;
     try { cont = sessionStorage.getItem("kl_tour_cont") === "1"; sessionStorage.removeItem("kl_tour_cont"); } catch (e) {}
     if (document.getElementById("welc")) return;
-    window.klTour(cont);
+    window.klTour(cont ? "cont" : false);
   }, cont0 ? 500 : 1200);
   document.addEventListener("click", function (e) {
     if (e.target.closest && (e.target.closest("#hnew") || e.target.closest("#cback")) && !(ov && ov.classList.contains("on")))
