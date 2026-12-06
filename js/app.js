@@ -784,9 +784,10 @@ function tick() {
 }
 function upd() {
   var sm = document.getElementById("sotm");
-  if (sm) sm.textContent = fmt(sec);
+  if (sm) sm.textContent = fmt(Math.min(sec, MT));
   if (window.sinbin) sinbin();
-  $("time").textContent = fmt(sec);
+  $("time").textContent = sec > MT ? (run ? fmt(MT) + " +" + Math.floor((sec - MT) / 60) : fmt(MT)) : fmt(sec);
+  if (run && sec >= MT + 20 * 60 && $("eoc")) $("eoc").onclick();
   try {
     var pf = sec >= MT ? 1 : (sec % PS) / PS,
       lft = PS - (sec % PS),
@@ -1536,7 +1537,14 @@ function obFlush() {
     var it = OB[0];
     return fetch(it.u, { method: "PUT", body: it.b })
       .then(function (r) {
-        if (!r.ok) throw 0;
+        if (r.status === 401 || r.status === 403) {
+          if (window.authGet) authGet(true);
+          throw 0;
+        }
+        if (!r.ok && r.status >= 400 && r.status < 500) {
+          it.bad = (it.bad || 0) + 1;
+          if (it.bad < 3) throw 0;
+        } else if (!r.ok) throw 0;
         OB.shift();
         obSave();
         return step();
@@ -5092,7 +5100,7 @@ try {
     if (!D || !D.w) return;
     var np = Math.min(LP, Math.floor(sec / PS)), due = np > CONF && np >= 1, k = due ? CONF + 1 : np + 1;
     var left = PS - (sec % PS), done = sec >= MT;
-    document.getElementById("lnt").textContent = fmt(sec);
+    document.getElementById("lnt").textContent = fmt(Math.min(sec, MT));
     document.getElementById("lnbi").style.width = (done ? 100 : ((sec % PS) / PS) * 100) + "%";
     el.classList.toggle("due", due);
     el.classList.toggle("soon", !due && run && left <= 60 && k <= LP);
