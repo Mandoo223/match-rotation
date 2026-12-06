@@ -444,6 +444,7 @@ body.running .time{animation:tglow 2s infinite}
 .flg span{display:flex;align-items:center;gap:5px}.flg u,.flg i,.flg em{display:inline-block;width:12px;height:6px;border-radius:9px}
 .flg u{background:#4ade80}.flg i{background:rgba(74,222,128,.35)}.flg em{width:2px;height:10px;background:#f1d27a}
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}*{touch-action:manipulation}input,select,textarea{font-size:16px!important}
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 </style>
 </head>
 <body>
@@ -510,7 +511,7 @@ var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.rou
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="86",OFF=0;function now(){return Date.now()+OFF}
+var VER="87",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
