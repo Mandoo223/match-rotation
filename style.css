@@ -3475,3 +3475,103 @@ body {
   .land.due .lns{color:#f87171;animation:hotp 1s infinite}
   .land.due .lnb i{background:#ef4444}
 }
+
+/* ---- edit team + create: compact rows, styled selects ---- */
+.vrow select.mps,
+.mps {
+  flex: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f1d27a;
+  background: #0b100e;
+  border: 1px solid rgba(241, 210, 122, 0.4);
+  border-radius: 12px;
+  padding: 8px 10px;
+  -webkit-appearance: none;
+  appearance: none;
+  max-width: 46%;
+  font-size: 13px !important;
+  padding: 8px 12px !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+.vrow select.offs {
+  font-size: 13px !important;
+  padding: 8px 10px !important;
+  border-radius: 12px !important;
+}
+#ed .chips {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#ed .chips button {
+  padding: 6px 11px !important;
+  font-size: 13px !important;
+  border-radius: 999px !important;
+  min-height: 0 !important;
+  flex: none !important;
+  width: auto !important;
+}
+#ed .chips button.any {
+  flex-basis: 100% !important;
+  width: 100% !important;
+  padding: 6px 0 !important;
+}
+#ed .vmore {
+  margin-top: 8px;
+  border: 0 !important;
+  background: none !important;
+  padding: 0 !important;
+}
+#ed .vmore summary {
+  display: inline-flex !important;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  color: var(--mute) !important;
+  width: auto !important;
+  box-shadow: none !important;
+}
+#ed .vmore[open] summary {
+  color: #f1d27a !important;
+}
+#ed .vmore[open] {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-radius: 12px;
+  padding: 6px 10px 2px !important;
+}
+#ed .vrow,
+#cv .vrow {
+  padding: 8px 0 !important;
+  gap: 10px;
+}
+#ed .vrow b,
+#cv .vrow b {
+  font-size: 14px !important;
+}
+#ed .vrow small,
+#cv .vrow small {
+  font-size: 11px !important;
+  line-height: 1.35;
+}
+#ed .pr2 {
+  padding: 12px 0 !important;
+}
+#ed .pn,
+#ed input {
+  padding: 11px 14px !important;
+  border-radius: 14px !important;
+}
+#ed .edtop {
+  background: rgba(14, 19, 17, 0.92) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin: 0 -14px 8px;
+  padding: 10px 14px !important;
+}
