@@ -3423,6 +3423,7 @@ function initHome() {
       size: CR.sz,
       name: $("cname").value.trim(),
       by: $("cby").value.trim(),
+      pin: /^\d{4}$/.test($("cpin").value.trim()) ? pinH($("cpin").value.trim()) : null,
       at: Date.now(),
       f: CR.f,
       pos: curPos(),
@@ -3430,6 +3431,9 @@ function initHome() {
       plan: { w: LAST.w.plan, b: LAST.b.plan },
       players: { w: LAST.w.players, b: LAST.b.players },
     };
+    try {
+      if (setup.pin) localStorage.setItem("kl_ctl_pending", setup.pin);
+    } catch (x) {}
     var rp = {};
     ["w", "b"].forEach(function (t) {
       (LAST[t].players || []).forEach(function (p) {
@@ -4579,7 +4583,7 @@ if (!MID) {
     esc2(SETUP.by) +
     " · " +
     esc2(SETUP.five ? "5-a-side" : SETUP.f) +
-    "</span>";
+    '</span><button id="pinb" class="pinb"></button>';
   document.body.insertBefore(hb, document.body.firstChild);
   $("toHome").onclick = function (e) {
     e.preventDefault();
@@ -5044,4 +5048,72 @@ try {
   setInterval(upd2, 500);
   window.addEventListener("orientationchange", function () { setTimeout(upd2, 300); });
   window.addEventListener("resize", upd2);
+})();
+
+
+/* ---------- control PIN: viewers can watch, only people with the PIN control ---------- */
+function pinH(p) {
+  var h1 = 0xdeadbeef, h2 = 0x41c6ce57, s = "koralog:" + p;
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+}
+(function () {
+  if (!MID || !SETUP) return;
+  var K = "kl_ctl_" + MID;
+  try {
+    var pend = localStorage.getItem("kl_ctl_pending");
+    if (pend && SETUP.pin === pend) { localStorage.setItem(K, pend); localStorage.removeItem("kl_ctl_pending"); }
+  } catch (e) {}
+  function isCtl() {
+    try { return !SETUP.pin || localStorage.getItem(K) === SETUP.pin; } catch (e) { return !SETUP.pin; }
+  }
+  function ui() {
+    var c = isCtl(), b = document.getElementById("pinb");
+    document.body.classList.toggle("viewer", !c);
+    if (b) b.textContent = !SETUP.pin ? "🔓 Lock" : c ? "🔒 Locked" : "👁 View only";
+  }
+  var m = document.createElement("div");
+  m.className = "pinm";
+  m.id = "pinm";
+  document.body.appendChild(m);
+  function open() {
+    var c = isCtl(), h;
+    if (!c) h = "<b>View only</b><p>Enter the PIN to control this match (clock, substitutions, events).</p>";
+    else if (SETUP.pin) h = "<b>Match locked</b><p>Only people with the PIN can control it. Set a new PIN or remove the lock.</p>";
+    else h = "<b>Lock this match</b><p>Set a 4-digit PIN. Everyone can still watch, but only people with the PIN can control it.</p>";
+    m.innerHTML = '<div class="pinc">' + h +
+      '<input id="pini" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4-digit PIN"><div class="pine" id="pine"></div><div class="pina">' +
+      (c && SETUP.pin ? '<button data-a="rm" class="pinx">Remove lock</button>' : "") +
+      '<button data-a="close">Cancel</button><button data-a="ok" class="pino">' + (c ? "Save PIN" : "Unlock") + "</button></div></div>";
+    m.classList.add("on");
+    setTimeout(function () { var i = document.getElementById("pini"); if (i) i.focus(); }, 50);
+  }
+  m.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (e.target === m) return m.classList.remove("on");
+    if (!b) return;
+    var a = b.dataset.a, v = (document.getElementById("pini").value || "").trim();
+    if (a === "close") return m.classList.remove("on");
+    if (a === "rm") {
+      SETUP.pin = null; rput("setup/pin", null);
+      try { localStorage.removeItem(K); } catch (x) {}
+      m.classList.remove("on"); return ui();
+    }
+    if (!/^\d{4}$/.test(v)) { document.getElementById("pine").textContent = "Enter 4 digits"; return; }
+    var hh = pinH(v);
+    if (!isCtl()) {
+      if (hh !== SETUP.pin) { document.getElementById("pine").textContent = "Wrong PIN"; return; }
+    } else { SETUP.pin = hh; rput("setup/pin", hh); }
+    try { localStorage.setItem(K, hh); } catch (x) {}
+    m.classList.remove("on"); ui();
+  });
+  var b = document.getElementById("pinb");
+  if (b) b.onclick = open;
+  ui();
 })();
