@@ -55,9 +55,11 @@ function genTeam(players, POSL, trials, pre, opt) {
   opt = opt || {};
   if (opt.five) return gen5(players, POSL, pre, opt.np || 18);
   function gen5(players, POSL, pre, NP) {
-    var R5 = {};
+    var R5 = {},
+      F5 = {};
     players.forEach(function (p) {
       if (p.ret != null) R5[p.n] = +p.ret;
+      if (p.from != null) F5[p.n] = +p.from;
     });
     var names = players.map(function (p) {
         return p.n;
@@ -130,7 +132,7 @@ function genTeam(players, POSL, trials, pre, opt) {
           return nx[q];
         }),
         bench = names.filter(function (n) {
-          return onN.indexOf(n) < 0;
+          return onN.indexOf(n) < 0 && !(F5[n] > k);
         });
       if (bench.length) {
         var cand = POSL.filter(function (q) {
@@ -198,11 +200,13 @@ function genTeam(players, POSL, trials, pre, opt) {
 
   var FX = {},
     RET = {},
+    FROM = {},
     MPf = {};
   players.forEach(function (p) {
     if (p.mp) MPf[p.n] = p.mp;
     if (p.off != null && p.off !== "") FX[p.n] = +p.off;
     if (p.ret != null) RET[p.n] = +p.ret;
+    if (p.from != null) FROM[p.n] = +p.from;
   });
   var sumF = 0,
     autoN = 0;
@@ -377,12 +381,16 @@ function genTeam(players, POSL, trials, pre, opt) {
               POSL.length;
             if (BB < 0) break;
             BB = Math.min(BB, MS);
+            var ab = bench.filter(function (n) {
+              return !(FROM[n] > k);
+            });
+            BB = Math.min(BB, ab.length);
             if (cand.length < BB) continue;
             var insS =
-              bench.length > BB
-                ? combos(bench, BB)
+              ab.length > BB
+                ? combos(ab, BB)
                     .filter(function (c) {
-                      return bench.every(function (n) {
+                      return ab.every(function (n) {
                         return RET[n] !== k || c.indexOf(n) >= 0;
                       });
                     })
@@ -408,7 +416,7 @@ function genTeam(players, POSL, trials, pre, opt) {
                     .map(function (x) {
                       return x.c;
                     })
-                : [bench];
+                : [ab];
             for (var ii = 0; ii < insS.length && !got; ii++) {
               var ins = insS[ii];
               var cs = combos(cand, BB)
