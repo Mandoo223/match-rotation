@@ -4,11 +4,11 @@
   var TOURS = {
     home: [
       { el: "#hnew", t: "E3mel match", d: "Ekteb el le3iba w marakezhom, w el app ye3mel rotation 3adel lewa7do." },
-      { el: "#hl", t: "El matchat", d: "Dous 3ala ay match 3ashan teshaghalo. LIVE ya3ni el wa2t shaghal." },
+      { el: "#hl .mc", t: "El matchat", d: "Dous 3ala ay match 3ashan teshaghalo. LIVE ya3ni el wa2t shaghal." },
     ],
     create: [
       { el: "#csz", t: "No3 el match", d: "5 aw 7 aw 11." },
-      { el: "#cpl", t: "El le3iba", d: "Ekteb el esm w dous 3ala marakzo. Awel markaz tedous 3aleh howa el asasy." },
+      { el: "#cpl .pr2", t: "El le3iba", d: "Ekteb el esm w dous 3ala marakzo. Awel markaz tedous 3aleh howa el asasy." },
       { el: "#cgen", t: "Build", d: "Byebny el rotation. Bos 3aleh w ba3daha save." },
     ],
     match: [
@@ -63,8 +63,9 @@
       return;
     }
     var fixed = getComputedStyle(el).position === "fixed" || el.closest(".bnav");
-    if (!fixed) el.scrollIntoView({ block: "center", behavior: "smooth" });
-    setTimeout(function () { place(el); }, fixed ? 30 : 380);
+    var rr = el.getBoundingClientRect(), need = !fixed && (rr.top < 60 || rr.bottom > window.innerHeight - 220);
+    if (need) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    setTimeout(function () { place(el); }, need ? 380 : 30);
   }
   function place(el) {
     var r = el.getBoundingClientRect(), pad = 6, vh = window.innerHeight;
@@ -76,10 +77,12 @@
   }
   function end() {
     ov.classList.remove("on");
+    window.scrollTo({ top: 0, behavior: "smooth" });
     try { localStorage.setItem("kl_tour_" + key, "1"); } catch (e) {}
   }
   function skipAll() {
     ov.classList.remove("on");
+    window.scrollTo({ top: 0, behavior: "smooth" });
     try { ["home", "create", "match"].forEach(function (k) { localStorage.setItem("kl_tour_" + k, "1"); }); } catch (e) {}
   }
   function start(k, force) {
