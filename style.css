@@ -3592,3 +3592,4 @@ body {
 body.mview .tr-help{top:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 body.homeon > #trov.on { display: block !important; }
 body.homeon > #trhelp { display: block !important; }
+.tr-help { width: auto !important; height: 32px !important; padding: 0 12px !important; border-radius: 999px !important; font-size: 13px !important; }

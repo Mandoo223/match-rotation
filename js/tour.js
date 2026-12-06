@@ -99,7 +99,7 @@
   help.className = "tr-help";
   help.id = "trhelp";
   help.setAttribute("aria-label", "Help tour");
-  help.textContent = "?";
+  help.textContent = "? Tutorial";
   help.onclick = function () { window.klTour(true); };
   document.body.appendChild(help);
 
