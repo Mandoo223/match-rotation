@@ -1269,9 +1269,13 @@ function tn(k) {
 function drawEv() {
   $("sw").textContent = score("w");
   $("sk").textContent = score("b");
-  var h = "";
+  var h = "", lastM = null;
   logItems().forEach(function (x) {
     var e = x.e;
+    if (x.m !== lastM) {
+      h += '<div class="lgm"><span>' + x.m + "'</span></div>";
+      lastM = x.m;
+    }
     if (e && e.t === "s") {
       h +=
         '<div class="lg"><span class="m">' +
@@ -1376,17 +1380,13 @@ function drawEv() {
         x.i +
         '" aria-label="Delete">✕</button></div>';
     } else {
-      var c = x.s;
+      var c = x.s, dot = '<i class="lgd ' + (x.k === "w" ? "tw" : "tb") + '"></i>';
       h +=
-        '<div class="lg"><span class="m">' +
-        x.m +
-        "'</span><span>" +
+        '<div class="lg lgs">' + dot +
         (c[3] === "m"
-          ? esc(c[0]) + " " + c[1]
-          : "⇄ " + esc(c[1]) + " in, " + esc(c[0]) + " out") +
-        "<small>" +
-        tn(x.k) +
-        "</small></span><span></span></div>";
+          ? '<span class="lgn">' + esc(c[0]) + '</span><span class="lgmv">' + esc(c[1]) + "</span>"
+          : '<span class="lgi">▲ ' + esc(c[1]) + '</span><span class="lgo">▼ ' + esc(c[0]) + "</span>") +
+        '<b class="lgp">' + esc(L5(c[2])) + "</b></div>";
     }
   });
   $("log").innerHTML = h || '<div style="color:var(--mute)">Nothing yet.</div>';
