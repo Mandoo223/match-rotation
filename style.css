@@ -3672,3 +3672,5 @@ body.touring{overflow:hidden;touch-action:none}
 .lrow button{font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:6px 12px;border:1px solid rgba(241,210,122,.45);background:transparent;color:#f1d27a}
 .lrow .lnow{background:rgba(74,222,128,.12);border-color:rgba(74,222,128,.5);color:#4ade80}
 .ljo button{padding:6px 12px!important;font-size:13px!important}
+.tr-spot{transition:opacity .25s ease!important}
+.tr-card{animation:none!important;transition:opacity .25s ease}

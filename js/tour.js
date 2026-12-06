@@ -71,34 +71,45 @@
       (i ? '<button data-t="back">Rage3</button>' : "") +
       '<button data-t="next" class="tr-n">' + (i === steps.length - 1 && key === "match" ? "Tamam" : "Ba3do") + "</button></div>";
     ov.classList.add("on");
+    spot.style.opacity = 0;
+    card.style.opacity = 0;
     if (!el) {
-      spot.style.cssText = "left:50%;top:50%;width:0;height:0";
-      card.style.cssText = "left:16px;right:16px;top:50%;transform:translateY(-50%)";
+      spot.style.cssText = "left:50%;top:50%;width:0;height:0;opacity:0";
+      card.style.cssText = "left:16px;right:16px;top:50%;transform:translateY(-50%);opacity:0";
+      show();
       return;
     }
     if (s.full) {
-      card.style.cssText = "left:16px;right:16px;top:" + (12 + (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0)) + "px";
-      setTimeout(function () { placeFull(el); }, 30);
+      card.style.cssText = "left:16px;right:16px;top:12px;opacity:0";
+      card.style.opacity = 0;
+      setTimeout(function () { placeFull(el); show(); }, s.go ? 480 : 30);
       return;
     }
     var fixed = getComputedStyle(el).position === "fixed" || el.closest(".bnav");
     var rr = el.getBoundingClientRect(), need = !fixed && (rr.top < 60 || rr.bottom > window.innerHeight - 220);
-    if (need) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    setTimeout(function () { place(el); }, need ? 380 : 30);
+    if (need) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    setTimeout(function () { place(el); show(); }, need ? 450 : 30);
+  }
+  function show() {
+    requestAnimationFrame(function () {
+      spot.style.opacity = 1;
+      card.style.opacity = 1;
+    });
   }
   function placeFull(el) {
     var cb = card.getBoundingClientRect().bottom + 12, nav = document.querySelector(".bnav"), nb = nav ? nav.getBoundingClientRect().top - 10 : window.innerHeight - 10;
     var y = window.scrollY + el.getBoundingClientRect().top - cb;
     if (Math.abs(y - window.scrollY) > 2) window.scrollTo(0, Math.max(0, y));
-    spot.style.cssText = "left:8px;right:8px;top:" + cb + "px;height:" + Math.max(80, nb - cb) + "px";
+    spot.style.cssText = "left:8px;right:8px;top:" + cb + "px;height:" + Math.max(80, nb - cb) + "px;opacity:" + spot.style.opacity;
   }
   function place(el) {
     var r = el.getBoundingClientRect(), pad = 6, vh = window.innerHeight;
     var top = Math.max(4, r.top - pad), h = Math.min(r.height + pad * 2, vh - 8);
-    spot.style.cssText = "left:" + (r.left - pad) + "px;top:" + top + "px;width:" + (r.width + pad * 2) + "px;height:" + h + "px";
+    spot.style.cssText = "left:" + (r.left - pad) + "px;top:" + top + "px;width:" + (r.width + pad * 2) + "px;height:" + h + "px;opacity:" + spot.style.opacity;
     var below = top + h + 12, ch = card.offsetHeight || 180;
-    if (below + ch < vh - 10) card.style.cssText = "left:16px;right:16px;top:" + below + "px";
-    else card.style.cssText = "left:16px;right:16px;top:" + Math.max(10, top - ch - 12) + "px";
+    var co = card.style.opacity;
+    if (below + ch < vh - 10) card.style.cssText = "left:16px;right:16px;top:" + below + "px;opacity:" + co;
+    else card.style.cssText = "left:16px;right:16px;top:" + Math.max(10, top - ch - 12) + "px;opacity:" + co;
   }
   function chain() {
     if (key === "home") {
