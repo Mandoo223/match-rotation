@@ -5135,7 +5135,7 @@ function pinH(p) {
   m.className = "pinm";
   m.id = "qrm";
   document.body.appendChild(m);
-  var mode = "watch";
+  var mode = "ctl";
   function load(cb) {
     if (window.qrcode) return cb();
     var s = document.createElement("script");
@@ -5148,14 +5148,13 @@ function pinH(p) {
   function render() {
     var canCtl = SETUP.pin && window.klIsCtl && window.klIsCtl(), u = url(), svg = "";
     try { var q = qrcode(0, "M"); q.addData(u); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); } catch (e) { svg = '<div class="qre">QR needs a connection the first time</div>'; }
-    m.innerHTML = '<div class="pinc qrc"><b>Invite to this match</b><p>' +
-      (mode === "ctl" ? "Anyone who scans this can <u>control</u> the match — share it only with organisers." : "Scan with the phone camera to open the match straight away. They can watch everything live.") + "</p>" +
-      (canCtl ? '<div class="qrt"><button data-q="watch" class="' + (mode === "watch" ? "on" : "") + '">👁 Watch</button><button data-q="ctl" class="' + (mode === "ctl" ? "on" : "") + '">🎮 Control</button></div>' : "") +
+    m.innerHTML = '<div class="pinc qrc"><b>Control link</b><p>' +
+      "Whoever scans this or opens the link can <u>control</u> the match. Share it only with the organisers.</p>" +
       '<div class="qrbox">' + svg + '</div><div class="qru">' + esc(u.replace(/^https?:\/\//, "")) + "</div>" +
       '<div class="pina"><button data-a="close">Close</button><button data-a="copy">Copy link</button>' + (navigator.share ? '<button data-a="share" class="pino">Share</button>' : "") + "</div>" +
       '<div class="qrh">Tip: after opening, tap <b>Share ⬆︎ → Add to Home Screen</b> to keep KoraLog like an app.</div></div>';
   }
-  function open() { mode = "watch"; m.classList.add("on"); m.innerHTML = '<div class="pinc"><b>Loading…</b></div>'; load(render); }
+  function open() { mode = "ctl"; m.classList.add("on"); m.innerHTML = '<div class="pinc"><b>Loading…</b></div>'; load(render); }
   m.addEventListener("click", function (e) {
     if (e.target === m) return m.classList.remove("on");
     var b = e.target.closest("button");
