@@ -2502,7 +2502,7 @@ function homeList() {
           '<button class="arT" id="arT">Archived matches (' +
           nArch +
           ")</button>";
-      if (h.indexOf('class="mc"') < 0 && !window._showArch && !nArch)
+      if (h.indexOf('class="mc') < 0 && !window._showArch && !nArch)
         h +=
           '<div class="hempty"><b>No matches yet</b><span>Create your first match — it takes a minute.</span></div>';
       $("hl").innerHTML = h;
