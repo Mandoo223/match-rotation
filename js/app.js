@@ -4583,7 +4583,7 @@ if (!MID) {
     esc2(SETUP.by) +
     " · " +
     esc2(SETUP.five ? "5-a-side" : SETUP.f) +
-    '</span><button id="pinb" class="pinb"></button>';
+    '</span><button id="qrb" class="pinb" aria-label="Invite with QR">QR</button><button id="pinb" class="pinb"></button>';
   document.body.insertBefore(hb, document.body.firstChild);
   $("toHome").onclick = function (e) {
     e.preventDefault();
@@ -5070,13 +5070,21 @@ function pinH(p) {
     var pend = localStorage.getItem("kl_ctl_pending");
     if (pend && SETUP.pin === pend) { localStorage.setItem(K, pend); localStorage.removeItem("kl_ctl_pending"); }
   } catch (e) {}
+  try {
+    var cm = location.hash.match(/[&#]c=([0-9a-f]+)/);
+    if (cm) {
+      if (SETUP.pin && cm[1] === SETUP.pin) localStorage.setItem(K, cm[1]);
+      history.replaceState(null, "", location.pathname + location.search + "#m=" + MID);
+    }
+  } catch (e) {}
+  window.klIsCtl = function () { return isCtl(); };
   function isCtl() {
     try { return !SETUP.pin || localStorage.getItem(K) === SETUP.pin; } catch (e) { return !SETUP.pin; }
   }
   function ui() {
     var c = isCtl(), b = document.getElementById("pinb");
     document.body.classList.toggle("viewer", !c);
-    if (b) b.textContent = !SETUP.pin ? "🔓 Lock" : c ? "🔒 Locked" : "👁 View only";
+    if (b) { b.textContent = !SETUP.pin ? "🔓" : c ? "🔒" : "👁 View"; b.setAttribute("aria-label", !SETUP.pin ? "Lock match" : c ? "Locked" : "View only"); }
   }
   var m = document.createElement("div");
   m.className = "pinm";
@@ -5116,4 +5124,77 @@ function pinH(p) {
   var b = document.getElementById("pinb");
   if (b) b.onclick = open;
   ui();
+})();
+
+
+/* ---------- invite: QR code + link to open the match directly ---------- */
+(function () {
+  if (!MID || !SETUP) return;
+  var base = location.origin + location.pathname.replace(/index\.html$/, "") + "#m=" + MID;
+  var m = document.createElement("div");
+  m.className = "pinm";
+  m.id = "qrm";
+  document.body.appendChild(m);
+  var mode = "watch";
+  function load(cb) {
+    if (window.qrcode) return cb();
+    var s = document.createElement("script");
+    s.src = "js/qrcode.js?v=" + VER;
+    s.onload = cb;
+    s.onerror = function () { cb(true); };
+    document.body.appendChild(s);
+  }
+  function url() { return mode === "ctl" && SETUP.pin ? base + "&c=" + SETUP.pin : base; }
+  function render() {
+    var canCtl = SETUP.pin && window.klIsCtl && window.klIsCtl(), u = url(), svg = "";
+    try { var q = qrcode(0, "M"); q.addData(u); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); } catch (e) { svg = '<div class="qre">QR needs a connection the first time</div>'; }
+    m.innerHTML = '<div class="pinc qrc"><b>Invite to this match</b><p>' +
+      (mode === "ctl" ? "Anyone who scans this can <u>control</u> the match — share it only with organisers." : "Scan with the phone camera to open the match straight away. They can watch everything live.") + "</p>" +
+      (canCtl ? '<div class="qrt"><button data-q="watch" class="' + (mode === "watch" ? "on" : "") + '">👁 Watch</button><button data-q="ctl" class="' + (mode === "ctl" ? "on" : "") + '">🎮 Control</button></div>' : "") +
+      '<div class="qrbox">' + svg + '</div><div class="qru">' + esc(u.replace(/^https?:\/\//, "")) + "</div>" +
+      '<div class="pina"><button data-a="close">Close</button><button data-a="copy">Copy link</button>' + (navigator.share ? '<button data-a="share" class="pino">Share</button>' : "") + "</div>" +
+      '<div class="qrh">Tip: after opening, tap <b>Share ⬆︎ → Add to Home Screen</b> to keep KoraLog like an app.</div></div>';
+  }
+  function open() { mode = "watch"; m.classList.add("on"); m.innerHTML = '<div class="pinc"><b>Loading…</b></div>'; load(render); }
+  m.addEventListener("click", function (e) {
+    if (e.target === m) return m.classList.remove("on");
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.q) { mode = b.dataset.q; return render(); }
+    var a = b.dataset.a;
+    if (a === "close") return m.classList.remove("on");
+    if (a === "copy") {
+      var done = function () { b.textContent = "Copied ✓"; };
+      try { navigator.clipboard.writeText(url()).then(done, done); } catch (x) { done(); }
+    }
+    if (a === "share") { try { navigator.share({ title: SETUP.name || "KoraLog match", text: "Join the match on KoraLog", url: url() }).catch(function () {}); } catch (x) {} }
+  });
+  var b = document.getElementById("qrb");
+  if (b) b.onclick = open;
+})();
+
+/* ---------- add to home screen hint ---------- */
+(function () {
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (standalone) return;
+  try { if (localStorage.getItem("kl_a2hs")) return; } catch (e) {}
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent), deferred = null;
+  function show(android) {
+    var d = document.createElement("div");
+    d.className = "a2hs";
+    d.id = "a2hs";
+    d.innerHTML = '<img src="logo.png" alt=""><div><b>Add KoraLog to your Home Screen</b><small>' +
+      (android ? "Open it like an app, full screen." : "Tap <b>Share ⬆︎</b> then <b>Add to Home Screen</b>.") + "</small></div>" +
+      (android ? '<button class="a2i">Install</button>' : "") + '<button class="a2x" aria-label="Close">✕</button>';
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) {
+      if (e.target.closest(".a2i") && deferred) { deferred.prompt(); deferred = null; }
+      if (e.target.closest(".a2x") || e.target.closest(".a2i")) {
+        d.remove();
+        try { localStorage.setItem("kl_a2hs", "1"); } catch (x) {}
+      }
+    });
+  }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; show(true); });
+  if (ios) setTimeout(function () { show(false); }, 4000);
 })();
