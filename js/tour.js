@@ -16,9 +16,9 @@
       { el: "#chg", t: "Meen tale3 w meen dakhel", d: "El a7mar tale3, w el akhdar dakhel." },
       { el: "#qrb", t: "Link el ta7akom", d: "Dous QR w eb3at el link lel monazemeen bas, elly yefta7o yet7akem fel match. Law fat7 men icon el home screen: yedous 👁 View w yekteb el PIN marra wa7da." },
       { el: ".bnav .fab", t: "Zorar el +", d: "Goal, kerout, esabat, taghyeer markaz, w el le3iba elly etakharo." },
-      { el: "#pa", go: "pa", t: "Subs", d: "Kol el tabdeelat bta3et el match kollo, meen tale3 w meen dakhel fe kol wa2t." },
-      { el: "#pb", go: "pb", t: "Players", d: "Kam di2i2a le3eb kol wa7ed w fe anhy markaz. Men hena Edit team." },
-      { el: "#pc", go: "pc", t: "Log", d: "Kol elly 7asal fel match, w te2dar tenso5o aw teb3ato." },
+      { el: "#pa", full: 1, go: "pa", t: "Subs", d: "Kol el tabdeelat bta3et el match kollo, meen tale3 w meen dakhel fe kol wa2t." },
+      { el: "#pb", full: 1, go: "pb", t: "Players", d: "Kam di2i2a le3eb kol wa7ed w fe anhy markaz. Men hena Edit team." },
+      { el: "#pc", full: 1, go: "pc", t: "Log", d: "Kol elly 7asal fel match, w te2dar tenso5o aw teb3ato." },
       { el: null, go: "m", t: "Naseeha", d: "E2leb el mobile bel 3ard 3ashan tetla3lak shasha kebira gamb el mal3ab." },
     ],
   };
@@ -37,7 +37,7 @@
     document.body.appendChild(ov);
     ov.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
     ov.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
-    function re() { if (ov.classList.contains("on") && steps && steps[i] && steps[i].el) { var el = document.querySelector(steps[i].el); if (el) place(el); } }
+    function re() { if (ov.classList.contains("on") && steps && steps[i] && steps[i].el) { var el = document.querySelector(steps[i].el); if (el) (steps[i].full ? placeFull : place)(el); } }
     window.addEventListener("resize", re);
     setInterval(re, 400);
     window.addEventListener("scroll", re, { passive: true });
@@ -61,7 +61,7 @@
     var s = steps[i];
     if (s.go) {
       var nb = document.querySelector('.bnav button[data-v="' + s.go + '"]');
-      if (nb && document.body.dataset.v !== s.go) nb.click();
+      if (nb && document.body.dataset.v !== s.go) { nb.click(); window.scrollTo(0, 0); }
     }
     var el = s.el ? document.querySelector(s.el) : null;
     if (s.el && !visible(el)) return go(n > i ? n + 1 : i + 1);
@@ -76,10 +76,21 @@
       card.style.cssText = "left:16px;right:16px;top:50%;transform:translateY(-50%)";
       return;
     }
+    if (s.full) {
+      card.style.cssText = "left:16px;right:16px;top:" + (12 + (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0)) + "px";
+      setTimeout(function () { placeFull(el); }, 30);
+      return;
+    }
     var fixed = getComputedStyle(el).position === "fixed" || el.closest(".bnav");
     var rr = el.getBoundingClientRect(), need = !fixed && (rr.top < 60 || rr.bottom > window.innerHeight - 220);
     if (need) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
     setTimeout(function () { place(el); }, need ? 380 : 30);
+  }
+  function placeFull(el) {
+    var cb = card.getBoundingClientRect().bottom + 12, nav = document.querySelector(".bnav"), nb = nav ? nav.getBoundingClientRect().top - 10 : window.innerHeight - 10;
+    var y = window.scrollY + el.getBoundingClientRect().top - cb;
+    if (Math.abs(y - window.scrollY) > 2) window.scrollTo(0, Math.max(0, y));
+    spot.style.cssText = "left:8px;right:8px;top:" + cb + "px;height:" + Math.max(80, nb - cb) + "px";
   }
   function place(el) {
     var r = el.getBoundingClientRect(), pad = 6, vh = window.innerHeight;
@@ -153,7 +164,9 @@
   help.setAttribute("aria-label", "Help tour");
   help.textContent = "? Tutorial";
   help.onclick = function () { window.klTour(true); };
-  document.body.appendChild(help);
+  var mh = document.querySelector(".mhd");
+  if (mh) { help.textContent = "?"; help.classList.add("tr-inh"); var q = document.getElementById("qrb"); mh.insertBefore(help, q || null); }
+  else document.body.appendChild(help);
 
   setTimeout(function () {
     var cont = false;

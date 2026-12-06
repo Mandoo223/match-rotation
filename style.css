@@ -3637,3 +3637,5 @@ body.homeon > #a2hs, body.homeon > #qrm.on {display:flex!important}
 .mhd>span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.viewer #qrb{display:none!important}
 body.touring{overflow:hidden;touch-action:none}
+.tr-help.tr-inh{position:static!important;width:32px!important;padding:0!important;margin-left:auto;flex:none;border-radius:50%!important}
+.tr-inh ~ #qrb{margin-left:6px!important}
