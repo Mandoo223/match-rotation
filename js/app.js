@@ -4024,7 +4024,7 @@ function rxs() {
       h +=
         '<p class="xnote">He joins at the next substitution (minute ' +
         (K + 1) * PM +
-        '). Minutes already played stay as they are.</p><input class="xin" id="xnm" placeholder="Player name" value="' +
+        '). Minutes already played stay as they are.</p>' + lateRoster() + '<input class="xin" id="xnm" placeholder="Or type a new name" value="' +
         esc(XS.n) +
         '"><div class="xch">';
       POS.concat(["ANY"]).forEach(function (q) {
@@ -4048,6 +4048,23 @@ function rxs() {
     nmI.oninput = function () {
       XS.n = this.value;
     };
+}
+function lateRoster() {
+  if (!window._rostL) {
+    window._rostL = 1;
+    fetch(FB + "/roster.json").then(function (r) { return r.json(); }).then(function (o) {
+      if (o) { ROST = o; if ($("xs") && XS && XS.m === "late") rxs(); }
+    }).catch(function () {});
+  }
+  var used = {};
+  ["w", "b"].forEach(function (t) { (D[t].all || []).forEach(function (n) { used[n.toLowerCase()] = 1; }); if (D[t].gk) used[String(D[t].gk).toLowerCase()] = 1; });
+  var ks = Object.keys(ROST || {}).filter(function (k) { return ROST[k] && ROST[k].n && !used[ROST[k].n.toLowerCase()]; })
+    .sort(function (a, b) { return ROST[a].n.localeCompare(ROST[b].n); });
+  if (!ks.length) return "";
+  return '<h3 class="xh">Pick a player</h3><div class="pl2">' + ks.map(function (k) {
+    var r = ROST[k];
+    return '<button data-rp="' + esc(k) + '" class="' + (XS.n === r.n ? "sel" : "") + '">' + esc(r.n) + "<small>" + esc((r.p || []).join(" ") || "Any") + "</small></button>";
+  }).join("") + "</div>";
 }
 $("xsTeam").onclick = function (e) {
   var b = e.target.closest("button");
@@ -4126,6 +4143,15 @@ $("xsB").onclick = function (e) {
   var t = XS.k,
     K = xsK();
   $("xsE").textContent = "";
+  if (XS.m === "late" && b.dataset.rp != null) {
+    var rr = ROST[b.dataset.rp];
+    if (rr) {
+      XS.n = rr.n;
+      XS.ps = (rr.p || []).filter(function (q) { return q === "ANY" || POS.indexOf(q) >= 0; });
+      if (!XS.ps.length) XS.ps = ["ANY"];
+    }
+    return rxs();
+  }
   if (XS.m === "tr") {
     if (b.dataset.ta != null) {
       XS.p = b.dataset.ta;
