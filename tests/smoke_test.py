@@ -31,10 +31,12 @@ def block(page):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     errors = []
+    skip_tour = "['home','create','match'].forEach(function(k){localStorage.setItem('kl_tour_'+k,'1')})"
 
     # create a 7-a-side match with a dangerous name
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script(skip_tour)
     block(page)
     page.goto(URL)
     page.wait_for_timeout(800)
@@ -60,6 +62,7 @@ with sync_playwright() as p:
     # open it as a live match
     m = browser.new_page(viewport={"width": 390, "height": 844})
     m.on("pageerror", lambda e: errors.append(str(e)))
+    m.add_init_script(skip_tour)
     m.route(
         lambda u: "firebaseio" in u or "googleapis" in u,
         lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"},
@@ -93,6 +96,7 @@ with sync_playwright() as p:
     legacy.on("pageerror", lambda e: errors.append(str(e)))
     block(legacy)
     legacy.add_init_script("localStorage.setItem('rot1','{}')")
+    legacy.add_init_script(skip_tour)
     legacy.goto(URL + "#m=boudy")
     legacy.wait_for_timeout(2000)
     check("Match 1 loads", legacy.evaluate("!!(D&&D.w&&D.w.all.length)"))
