@@ -1,5 +1,5 @@
 var DB = "https://match-rotation-default-rtdb.firebaseio.com/m/notify.json";
-var CN = "kl-v3",
+var CN = "kl-v4",
   SHELL = [
     "./",
     "index.html",
@@ -8,6 +8,7 @@ var CN = "kl-v3",
     "js/rotation.js",
     "js/app.js",
   "js/tour.js",
+  "js/qrcode.js",
     "manifest.json",
     "icon-192.png",
     "icon-512.png",
