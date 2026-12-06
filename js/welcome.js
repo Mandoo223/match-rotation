@@ -6,17 +6,17 @@
     {
       art: '<div class="wv wv-pitch"><i class="wp a"></i><i class="wp b"></i><i class="wp c"></i><i class="wp d out"></i><i class="wp e in"></i><span class="wl"></span><span class="wc"></span></div>',
       t: "Rotation 3adel lewa7do",
-      d: "Ekteb el le3iba w marakezhom, w KoraLog yewaza3 el da2aye2 3al kol. Mafeesh 7ad yetzolem.",
+      d: "Ekteb el le3iba w marakezhom w KoraLog yewaza3 el da2aye2 3al kol Mafeesh 7ad yetzelem",
     },
     {
-      art: '<div class="wv wv-clock"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="wr0"/><circle cx="60" cy="60" r="52" class="wr1"/></svg><b>10:00</b><small>Tabdeel!</small></div>',
+      art: '<div class="wv wv-clock"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="wr0"/><circle cx="60" cy="60" r="52" class="wr1"/></svg><b>10:00</b><small>Tabdeel</small></div>',
       t: "Mesh hatensa tabdeel",
-      d: "El sa3a shaghala 3ala kol el mobilat. Awel ma yegy el wa2t, yetla3lak meen tale3 w meen dakhel.",
+      d: "El sa3a shaghala 3ala kol el mobilat Awel ma yegy el wa2t yetla3lak meen tale3 w meen dakhel",
     },
     {
       art: '<div class="wv wv-qr"><div class="wqr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="wph"></div></div>',
       t: "El shella kollaha ma3ak",
-      d: "Eb3at QR lel monazemeen, w el ba2y yetfarag live men mobilo.",
+      d: "Eb3at QR lel monazemeen w el ba2y yetfarag live men mobilo",
     },
   ];
   var i = 0, w = document.createElement("div");
