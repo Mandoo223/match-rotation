@@ -3635,3 +3635,4 @@ body.homeon > #a2hs, body.homeon > #qrm.on {display:flex!important}
 .mhd .pinb{padding:6px 9px;font-size:12px;flex:none}
 #toHome{white-space:nowrap;flex:none}
 .mhd>span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.viewer #qrb{display:none!important}
