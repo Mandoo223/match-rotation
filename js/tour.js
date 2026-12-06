@@ -165,8 +165,18 @@
   help.textContent = "? Tutorial";
   help.onclick = function () { window.klTour(true); };
   var mh = document.querySelector(".mhd");
-  if (mh) { help.textContent = "? Tutorial"; help.classList.add("tr-inh"); var q = document.getElementById("qrb"); mh.insertBefore(help, q || null); }
-  else document.body.appendChild(help);
+  if (mh) { help.classList.add("tr-inh"); var q = document.getElementById("qrb"); mh.insertBefore(help, q || null); }
+  else {
+    var hs = document.getElementById("hsub"), ch = document.querySelector("#cv .chh");
+    if (hs) { help.classList.add("tr-inh", "tr-home"); hs.parentNode.insertBefore(help, hs.nextSibling); }
+    if (ch) {
+      var h2 = help.cloneNode(true);
+      h2.id = "trhelp2";
+      h2.classList.add("tr-inh", "tr-cr");
+      h2.onclick = function () { window.klTour(true); };
+      ch.appendChild(h2);
+    }
+  }
 
   setTimeout(function () {
     var cont = false;

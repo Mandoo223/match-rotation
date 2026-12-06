@@ -3640,3 +3640,6 @@ body.touring{overflow:hidden;touch-action:none}
 .tr-help.tr-inh{position:static!important;width:32px!important;padding:0!important;margin-left:auto;flex:none;border-radius:50%!important}
 .tr-inh ~ #qrb{margin-left:6px!important}
 .tr-help.tr-inh{width:auto!important;padding:0 10px!important;border-radius:999px!important;font-size:12px!important;height:30px!important}
+.tr-help.tr-home{margin:8px 0 0!important;display:inline-flex!important;align-items:center}
+.chh .tr-help.tr-cr{margin-left:auto!important;display:inline-flex!important;align-items:center}
+#cv .chh{display:flex;align-items:center;gap:10px}
