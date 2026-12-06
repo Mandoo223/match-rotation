@@ -526,11 +526,11 @@ else bootApp()}
 Promise.race([authGet(),new Promise(function(r){setTimeout(r,6000)})]).then(_boot);
 </script>
 <script type="text/plain" id="app">
-var MT=(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.round(MT/PS),LP=NPd-1,MSUB=(SETUP&&+SETUP.ms)||0,PM=PS/60;
+var MT=(SETUP&&+SETUP.mt)?+SETUP.mt:(SETUP&&SETUP.five)?3600:5400,PS=((SETUP&&+SETUP.iv)||10)*60,NPd=Math.round(MT/PS),LP=NPd-1,MSUB=(SETUP&&+SETUP.ms)||0,PM=PS/60;
 var LK=LEG?"rot1":"mr_"+(MID||"none");
 
 
-var VER="90",OFF=0;function now(){return Date.now()+OFF}
+var VER="91",OFF=0;function now(){return Date.now()+OFF}
 
 var XY={LW:[16,15],ST:[50,10],RW:[84,15],LCM:[24,40],CM:[50,46],RCM:[76,40],LB:[12,63],LCB:[37,67],RCB:[63,67],RB:[88,63],GK:[50,88]};
 var POS=["LW","ST","RW","LCM","CM","RCM","LB","LCB","RCB","RB"];
@@ -560,7 +560,7 @@ RCB:["Doula", "Doula", "Doula", "Doula", "Mohamed", "Mohamed", "Marwan", "Aly", 
 RB:["Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay", "Refay"],
 all:["Abdelrahman", "Marwan", "Aly", "Ahmed", "Mohamed", "Nasr", "Elholandy", "Omar", "Doula", "Refay", "Adham", "Mohamed-S"]}};
 var D=D0;if(LEG&&SETUP&&SETUP.lplan)D=SETUP.lplan;if(SETUP&&!LEG){POS=SETUP.pos;XY=SETUP.xy;D=SETUP.plan}
-var FIVE=!!(SETUP&&SETUP.five);if(FIVE){document.body.classList.add("five");[].forEach.call(document.querySelectorAll(".htm"),function(e){e.textContent="30:00"});[].forEach.call(document.querySelectorAll(".ftm"),function(e){e.textContent="60:00"})}function L5(q){return FIVE&&q!=="GK"?"":q}function PL5(q){return FIVE&&q!=="GK"?"On pitch":q}
+var FIVE=!!(SETUP&&SETUP.five);if(FIVE)document.body.classList.add("five");[].forEach.call(document.querySelectorAll(".htm"),function(e){e.textContent=fmt(MT/2)});[].forEach.call(document.querySelectorAll(".ftm"),function(e){e.textContent=fmt(MT)});function L5(q){return FIVE&&q!=="GK"?"":q}function PL5(q){return FIVE&&q!=="GK"?"On pitch":q}
 var CONF=0;try{CONF=(JSON.parse(localStorage.getItem(LK)||'{}').conf)||0}catch(e){}
 var team="w",per=0,sec=0,run=false,tm=null,base=0,t0=0,ac=null,wl=null,lastP=0,warned=-1;
 function save(){try{localStorage.setItem(LK,JSON.stringify({base:base,t0:t0,run:run,team:team,conf:CONF}))}catch(e){}if(window.rput)rput('clock',{base:base,t0:t0,run:run});if(MID&&!LEG&&navigator.onLine)try{fetch(FB+"/list/"+MID+".json",{method:"PATCH",body:JSON.stringify({run:!!run,t0:t0||0,base:base||0,mt:MT})}).catch(function(){})}catch(e){}}
@@ -907,7 +907,7 @@ var tn2=t==="w"?"White":"Black";var S=f.pos.length;if(pl.length<S)return{err:tn2
 var dup=pl.map(function(p){return p.n.toLowerCase()}).filter(function(n,i,a){return a.indexOf(n)!==i});if(dup.length)return{err:tn2+": duplicate name "+dup[0]};
 var bad=pl.filter(function(p){return p.p[0]!=="ANY"&&(p.p.length<(p.lock?1:2)||p.p.length>3)});if(bad.length)return{err:tn2+": "+bad[0].n+" needs 2 or 3 positions, or Any position"};
 out[t]={pl:pl,tn:tn2,gk:CR.rg?"":(tm.gk.trim()||"GK"),dot:t==="w"?"#fff":"#25282a"}}
-var o={five:CR.sz==="5",np:Math.round((CR.sz==="5"?60:90)/CR.iv),m:CR.ms,ms:Math.max(2,Math.ceil(20/CR.iv))};return Promise.all(["w","b"].map(function(t){return genAsync(out[t].pl,f.pos,100,null,o)})).then(function(gs){var r={};for(var i=0;i<2;i++){var t=["w","b"][i],g=gs[i];if(g.err)return{err:out[t].tn+": "+g.err};g.plan.gk=out[t].gk;g.plan.dot=out[t].dot;r[t]={plan:g.plan,players:out[t].pl}}return r})}
+var o={five:CR.sz==="5",np:Math.round((CR.sz==="5"?60:CR.sz==="11"?70:90)/CR.iv),m:CR.ms,ms:Math.max(2,Math.ceil(20/CR.iv))};return Promise.all(["w","b"].map(function(t){return genAsync(out[t].pl,f.pos,100,null,o)})).then(function(gs){var r={};for(var i=0;i<2;i++){var t=["w","b"][i],g=gs[i];if(g.err)return{err:out[t].tn+": "+g.err};g.plan.gk=out[t].gk;g.plan.dot=out[t].dot;r[t]={plan:g.plan,players:out[t].pl}}return r})}
 function preview(res){var h="";["w","b"].forEach(function(t){var p=res[t].plan,POSL=curPos();h+='<div class="pv"><div class="sogt">'+(t==="w"?"White":"Black")+'</div><table class="at"><tr><th>Player</th><th>Min</th><th>Positions</th></tr>'+
 p.all.map(function(n){var mins=0,ps={};POSL.forEach(function(q){p[q].forEach(function(x){if(x===n){mins+=CR.iv;ps[q]=(ps[q]||0)+CR.iv}})});return'<tr><td><b>'+esc2(n)+'</b></td><td>'+mins+'</td><td>'+(CR.sz==="5"?(ps.GK?"GK "+ps.GK+"'":"—"):Object.keys(ps).map(function(q){return q+" "+ps[q]+"'"}).join(" · "))+'</td></tr>'}).join("")+'</table></div>'});
 $("cpv").innerHTML=h}
@@ -967,7 +967,7 @@ $("cadd").onclick=function(){CR.teams[CR.t].pl.push({n:"",p:[]});crRender()};
 $("cgen").onclick=function(){crErr("");if(!$("cname").value.trim())return crErr("Enter a match name");if(!$("cby").value.trim())return crErr("Enter your name");
 $("cgen").textContent="Building…";var bb=$("cgen");bb.disabled=true;Promise.resolve(build()).then(function(r){bb.disabled=false;$("cgen").textContent="Build rotation";if(r.err){crErr(r.err);return}LAST=r;preview(r);$("csave").hidden=false;$("cpv").scrollIntoView({behavior:"smooth"})})};
 $("csave").onclick=function(){if(!LAST)return;var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),f=FORMS[CR.f];
-var setup={five:CR.sz==="5"?1:null,iv:CR.iv,ms:CR.ms,rg:CR.rg,size:CR.sz,name:$("cname").value.trim(),by:$("cby").value.trim(),at:Date.now(),f:CR.f,pos:curPos(),xy:Object.assign({GK:[50,88]},f.xy),plan:{w:LAST.w.plan,b:LAST.b.plan},players:{w:LAST.w.players,b:LAST.b.players}};
+var setup={mt:(CR.sz==="5"?60:CR.sz==="11"?70:90)*60,five:CR.sz==="5"?1:null,iv:CR.iv,ms:CR.ms,rg:CR.rg,size:CR.sz,name:$("cname").value.trim(),by:$("cby").value.trim(),at:Date.now(),f:CR.f,pos:curPos(),xy:Object.assign({GK:[50,88]},f.xy),plan:{w:LAST.w.plan,b:LAST.b.plan},players:{w:LAST.w.players,b:LAST.b.players}};
 var rp={};["w","b"].forEach(function(t){(LAST[t].players||[]).forEach(function(p){if(p.n)rp[rkey(p.n)]={n:p.n,p:p.p,lock:p.lock||null}})});fetch(FB+"/roster.json",{method:"PATCH",body:JSON.stringify(rp)}).catch(function(){});
 this.textContent="Saving…";fetch(FB+"/matches/"+id+".json",{method:"PUT",body:JSON.stringify({setup:setup,plan:setup.plan})}).then(function(r){if(!r.ok)throw 0;return fetch(FB+"/list/"+id+".json",{method:"PUT",body:JSON.stringify(lsum({setup:setup}))}).catch(function(){})}).then(function(){location.hash="m="+id;location.reload()}).catch(function(){crErr("Could not save — check internet");$("csave").textContent="Create match"})}}
 window.addEventListener("hashchange",function(){location.reload()});
@@ -975,7 +975,7 @@ window.addEventListener("hashchange",function(){location.reload()});
 
 var LEGP={w:{"Oti":["RB","CM","RW"],"Yamen":["RCB","CM","RW"],"Bature":["LCB","LW","CM"],"Ibrahim":["LB","LCB"],"Aly":["RCM","LW","LB"],"Mo":["CM","ST","LW"],"Saeed":["LCM","RCM","LW"],"Abdo":["RW","RB","RCM"],"Farouk":["ST","LCM"],"Adam":["LW","CM","RCB"],"Iannis":["ST","RCM"],"Amr":["LW","RW","CM"]},
 b:{"Abdelrahman":["LW","ST","RW"],"Marwan":["ST","RCB","RCM"],"Aly":["RW","CM","RCB"],"Ahmed":["LCM","RW","ST"],"Mohamed":["CM","RW","RCB"],"Nasr":["RCM","ST","LW"],"Elholandy":["LB","ST","LCB"],"Omar":["LCB","CM","LCM"],"Doula":["RCB","CM","LB"],"Refay":["RB","CM","LCB"],"Adham":["RW","ST","LCM"],"Mohamed-S":["LCM","RW","LW"]}};
-function OFFV(){var n=($("cv")&&!$("cv").hidden)?Math.round((CR.sz==="5"?60:90)/CR.iv):NPd,a=[""];for(var i=0;i<=Math.min(n,12);i++)a.push(String(i));return a}
+function OFFV(){var n=($("cv")&&!$("cv").hidden)?Math.round((CR.sz==="5"?60:CR.sz==="11"?70:90)/CR.iv):NPd,a=[""];for(var i=0;i<=Math.min(n,12);i++)a.push(String(i));return a}
 function teamPlayers(t){var sp=SETUP&&SETUP.players&&SETUP.players[t];if(sp)return sp.map(function(p){return{n:p.n,p:p.p.slice(),off:p.off,lock:p.lock,ret:p.ret}});
 if(LEG)return D[t].all.map(function(n){return{n:n,p:(LEGP[t][n]||[]).slice()}});
 return D[t].all.map(function(n){var ps=[];POS.forEach(function(q){if(D[t][q].indexOf(n)>=0&&ps.indexOf(q)<0)ps.push(q)});return{n:n,p:ps.slice(0,3)}})}
