@@ -100,7 +100,8 @@
     var cb = card.getBoundingClientRect().bottom + 12, nav = document.querySelector(".bnav"), nb = nav ? nav.getBoundingClientRect().top - 10 : window.innerHeight - 10;
     var y = window.scrollY + el.getBoundingClientRect().top - cb;
     if (Math.abs(y - window.scrollY) > 2) window.scrollTo(0, Math.max(0, y));
-    spot.style.cssText = "left:8px;right:8px;top:" + cb + "px;height:" + Math.max(80, nb - cb) + "px;opacity:" + spot.style.opacity;
+    var er = el.getBoundingClientRect(), tp = Math.max(cb, er.top - 6), bt = Math.min(nb, er.bottom + 6);
+    spot.style.cssText = "left:8px;right:8px;top:" + tp + "px;height:" + Math.max(80, bt - tp) + "px;opacity:" + spot.style.opacity;
   }
   function place(el) {
     var r = el.getBoundingClientRect(), pad = 6, vh = window.innerHeight;
@@ -168,6 +169,7 @@
     return cv && !cv.hidden ? "create" : "home";
   }
   window.klTour = function (force) { start(current(), force); };
+  window.__tourSel = function () { return steps && steps[i] && steps[i].el; };
 
   var help = document.createElement("button");
   help.className = "tr-help";
