@@ -1662,7 +1662,7 @@ var bestRTT = 1e9;
 function syncT(n) {
   n = n || 4;
   var a = Date.now();
-  fetch("https://match-rotation-default-rtdb.firebaseio.com/m/ts.json", {
+  fetch(FB + "/nstate/ts.json", {
     method: "PUT",
     body: '{".sv":"timestamp"}',
   })
