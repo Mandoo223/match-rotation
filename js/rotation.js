@@ -54,6 +54,28 @@ function lineOf(q) {
 function genTeam(players, POSL, trials, pre, opt) {
   opt = opt || {};
   if (opt.five) return gen5(players, POSL, pre, opt.np || 18);
+  var GL = { ATT: "A", MID: "M", DEF: "D" },
+    BR = {};
+  players = players.map(function (p) {
+    if (!p.p || !p.p.some(function (q) { return GL[q]; })) return p;
+    var ex = [],
+      br = {};
+    p.p.forEach(function (q, i) {
+      var qs = GL[q]
+        ? POSL.filter(function (x) {
+            return x !== "GK" && lineOf(x) === GL[q];
+          })
+        : [q];
+      qs.forEach(function (x) {
+        if (ex.indexOf(x) < 0) {
+          ex.push(x);
+          br[x] = i;
+        }
+      });
+    });
+    BR[p.n] = br;
+    return Object.assign({}, p, { p: ex.length ? ex : ["ANY"] });
+  });
   function gen5(players, POSL, pre, NP) {
     var R5 = {},
       F5 = {};
@@ -192,6 +214,7 @@ function genTeam(players, POSL, trials, pre, opt) {
   });
   function rank(n, pos) {
     var i = P[n].indexOf(pos);
+    if (BR[n] && pos in BR[n]) i = BR[n][pos];
     if (LK[n]) return i === 0 ? 0 : 1e9;
     if (i >= 0) return i;
     return P[n].indexOf("ANY") >= 0 ? 1.5 : OOPOK ? 30 : 1e9;

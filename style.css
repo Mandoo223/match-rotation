@@ -3731,3 +3731,5 @@ body.homeon > #welc{display:flex!important}
 @keyframes trw{50%{transform:translateY(-6px);opacity:.4}}
 .pitch .p{width:auto;min-width:64px}
 .pitch .nm{display:inline-block;white-space:nowrap;max-width:22vw;font-size:11px!important;padding:1px 6px!important;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.chips button.grp{border-style:dashed}
+.chips button.grp.on{border-style:solid}

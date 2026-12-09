@@ -24,6 +24,20 @@ var XY = {
   RB: [86, 66],
   GK: [50, 88],
 };
+var GRPS = { ATT: "A", MID: "M", DEF: "D" };
+function isGrp(q) {
+  return !!GRPS[q];
+}
+function posGroups(list) {
+  return ["ATT", "MID", "DEF"].filter(function (g) {
+    return list.filter(function (q) {
+      return lineOf(q) === GRPS[g];
+    }).length > 1;
+  });
+}
+function posLabel(q) {
+  return q === "ANY" ? "Any position" : q === "ATT" ? "Any attacker" : q === "MID" ? "Any midfielder" : q === "DEF" ? "Any defender" : q;
+}
 var POS = ["LW", "ST", "RW", "LCM", "CM", "RCM", "LB", "LCB", "RCB", "RB"];
 var D0 = {
   w: {
@@ -2664,6 +2678,7 @@ function crRender() {
         i +
         '" aria-label="Remove">✕</button></div><div class="chips">' +
         f.pos
+          .concat(posGroups(f.pos))
           .concat(["ANY"])
           .map(function (q) {
             var k = p.p.indexOf(q);
@@ -2674,10 +2689,10 @@ function crRender() {
               q +
               '" class="' +
               (k >= 0 ? "on" : "") +
-              (q === "ANY" ? " any" : "") +
+              (q === "ANY" ? " any" : GRPS[q] ? " grp" : "") +
               '">' +
               (k >= 0 && q !== "ANY" ? "<i>" + (k + 1) + "</i>" : "") +
-              (q === "ANY" ? "Any position" : q) +
+              posLabel(q) +
               "</button>"
             );
           })
@@ -2749,7 +2764,7 @@ function build() {
     if (dup.length) return { err: tn2 + ": duplicate name " + dup[0] };
     var bad = pl.filter(function (p) {
       return (
-        p.p[0] !== "ANY" && (p.p.length < (p.lock ? 1 : 2) || p.p.length > 3)
+        p.p[0] !== "ANY" && !p.p.some(isGrp) && (p.p.length < (p.lock ? 1 : 2) || p.p.length > 3)
       );
     });
     if (bad.length)
@@ -3587,7 +3602,8 @@ function edRender() {
       '<button class="px" data-x="' +
       i +
       '" aria-label="Remove">✕</button></div><div class="chips">' +
-      POS.concat(["ANY"])
+      POS.concat(posGroups(POS))
+        .concat(["ANY"])
         .map(function (q) {
           var k = p.p.indexOf(q);
           return (
@@ -3597,10 +3613,10 @@ function edRender() {
             q +
             '" class="' +
             (k >= 0 ? "on" : "") +
-            (q === "ANY" ? " any" : "") +
+            (q === "ANY" ? " any" : GRPS[q] ? " grp" : "") +
             '">' +
             (k >= 0 && q !== "ANY" ? "<i>" + (k + 1) + "</i>" : "") +
-            (q === "ANY" ? "Any position" : q) +
+            posLabel(q) +
             "</button>"
           );
         })
@@ -4041,7 +4057,7 @@ function rxs() {
             (i >= 0 ? "on" : "") +
             '">' +
             (i >= 0 && q !== "ANY" ? i + 1 + " · " : "") +
-            (q === "ANY" ? "Any position" : q) +
+            posLabel(q) +
             "</button>";
         });
       h += "</div>";
@@ -4073,7 +4089,7 @@ function rxs() {
       h += "</div>" + lateRoster() + '<input class="xin" id="xnm" placeholder="Or type a new name" value="' +
         esc(XS.n) +
         '"><div class="xch">';
-      POS.concat(["ANY"]).forEach(function (q) {
+      POS.concat(posGroups(POS)).concat(["ANY"]).forEach(function (q) {
         var i = XS.ps.indexOf(q);
         h +=
           '<button data-q="' +
@@ -4082,7 +4098,7 @@ function rxs() {
           (i >= 0 ? "on" : "") +
           '">' +
           (i >= 0 && q !== "ANY" ? i + 1 + " · " : "") +
-          (q === "ANY" ? "Any position" : q) +
+          posLabel(q) +
           "</button>";
       });
       h += '</div><button class="xgo" id="xgo">Add to ' + tn(t) + "</button>";
@@ -4451,7 +4467,7 @@ $("eds").onclick = function () {
     if (low.indexOf(low[i]) !== i) return err("Duplicate name: " + pl[i].n);
   var bad = pl.filter(function (p) {
     return (
-      p.p[0] !== "ANY" && (p.p.length < (p.lock ? 1 : 2) || p.p.length > 3)
+      p.p[0] !== "ANY" && !p.p.some(isGrp) && (p.p.length < (p.lock ? 1 : 2) || p.p.length > 3)
     );
   });
   if (bad.length)
