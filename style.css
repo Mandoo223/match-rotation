@@ -3729,3 +3729,5 @@ body.homeon > #welc{display:flex!important}
 .tr-wait i{width:10px;height:10px;border-radius:50%;background:#f1d27a;animation:trw 1s ease-in-out infinite}
 .tr-wait i:nth-child(2){animation-delay:.15s}.tr-wait i:nth-child(3){animation-delay:.3s}
 @keyframes trw{50%{transform:translateY(-6px);opacity:.4}}
+.pitch .p{width:auto;min-width:64px}
+.pitch .nm{display:inline-block;white-space:nowrap;max-width:22vw;font-size:11px!important;padding:1px 6px!important;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
