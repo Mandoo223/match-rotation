@@ -4349,11 +4349,12 @@ $("xsB").onclick = function (e) {
     var nq = XS.ps[0];
     pl.forEach(function (p) {
       if (p.n === XS.p) {
-        p.p = XS.ps.slice();
-        p.lock =
-          XS.ps.length === 1 && nq !== "ANY"
-            ? true
-            : p.lock && XS.ps.length === 1;
+        // New position comes first, his old ones stay as options: no lock for the rest of the match.
+        var old = (p.p || []).filter(function (x) {
+          return XS.ps.indexOf(x) < 0 && x !== "ANY";
+        });
+        p.p = nq === "ANY" ? ["ANY"] : XS.ps.concat(old).slice(0, 3);
+        p.lock = false;
       }
     });
     var cur = null;
