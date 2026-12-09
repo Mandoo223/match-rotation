@@ -3842,7 +3842,7 @@ function rxs() {
     return;
   }
   if (XS.m === "swap") {
-    $("xsT").textContent = "Swap now — minute " + curMin();
+    $("xsT").textContent = curMin() === 0 ? "Starting squad — who starts on the bench?" : "Swap now — minute " + curMin();
     var on = onField(t, K),
       onN = on.map(function (x) {
         return x.n;
@@ -3850,7 +3850,7 @@ function rxs() {
     var bn = d.all.filter(function (n) {
       return onN.indexOf(n) < 0;
     });
-    h += '<p class="xnote">Who goes off?</p><div class="pl2">';
+    h += '<p class="xnote">' + (curMin() === 0 ? "Pick a starter to move to the bench" : "Who goes off?") + '</p><div class="pl2">';
     on.forEach(function (x) {
       h +=
         '<button data-n="' +
