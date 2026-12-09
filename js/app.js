@@ -3771,6 +3771,32 @@ function rxs() {
   [].forEach.call($("xsTeam").children, function (b) {
     b.className = b.dataset.k === t ? "on" : "";
   });
+  if (XS.m === "ci") {
+    $("xsT").textContent = "Check-in";
+    XS.away = XS.away || {};
+    var ciP = teamPlayers(t).filter(function (p) {
+        return !(p.from != null && p.from > K);
+      }),
+      nAway = ciP.filter(function (p) {
+        return XS.away[t + "|" + p.n];
+      }).length;
+    h +=
+      '<p class="xnote">Tap who is NOT here yet. They wait on the bench. When one shows up, open Late and press Arrived.</p><div class="pl2 ci">' +
+      ciP
+        .map(function (p) {
+          var a = XS.away[t + "|" + p.n];
+          return (
+            '<button data-ci="' + esc(p.n) + '" class="' + (a ? "" : "sel") + '">' + (a ? "✕ " : "✓ ") + esc(p.n) + "</button>"
+          );
+        })
+        .join("") +
+      "</div>";
+    h += nAway
+      ? '<button class="xgo" id="xgo">Confirm — ' + nAway + " not here</button>"
+      : '<p class="xnote">Everyone is here 👍</p>';
+    $("xsB").innerHTML = h;
+    return;
+  }
   if (XS.m === "tr") {
     $("xsT").textContent = "Trade turns";
     h +=
@@ -4078,7 +4104,7 @@ function rxs() {
       if (pend.length) {
         h += '<h3 class="xh">Still not here?</h3>';
         pend.forEach(function (p) {
-          h += '<div class="lrow"><b>' + esc(p.n) + "</b><span>joins at " + p.from * PM + "'</span>" +
+          h += '<div class="lrow"><b>' + esc(p.n) + "</b><span>" + (p.from > LP ? "not here yet" : "joins at " + p.from * PM + "'") + "</span>" +
             (p.from < LP ? '<button data-lx="' + esc(p.n) + '" data-nj="' + (p.from + 1) + '">+' + PM + "'</button>" : "") +
             '<button data-lx="' + esc(p.n) + '" data-nj="' + (K + 1) + '" class="lnow">' + (p.from === K + 1 ? "Next change" : "Arrived") + "</button></div>";
         });
@@ -4184,6 +4210,11 @@ $("xsB").onclick = function (e) {
   var t = XS.k,
     K = xsK();
   $("xsE").textContent = "";
+  if (XS.m === "ci" && b.dataset.ci != null) {
+    var ck = t + "|" + b.dataset.ci;
+    XS.away[ck] = !XS.away[ck];
+    return rxs();
+  }
   if (XS.m === "late" && b.dataset.rp != null) {
     XS.n = b.dataset.rp;
     return rxs();
@@ -4309,6 +4340,39 @@ $("xsB").onclick = function (e) {
     pre.push(a);
   }
   var pl = teamPlayers(t);
+  if (XS.m === "ci") {
+    var gone = pl.filter(function (p) {
+      return XS.away[t + "|" + p.n] && !(p.from != null && p.from > K);
+    });
+    if (!gone.length) return;
+    if (pl.length - gone.length < POS.length)
+      return ($("xsE").textContent = "Not enough players here to start");
+    gone.forEach(function (me) {
+      me.from = LP + 1;
+    });
+    POS.forEach(function (q) {
+      var cur = pl.filter(function (p) {
+        return p.n === pre[K][q];
+      })[0];
+      if (cur && cur.from > K) {
+        var used = POS.map(function (x) {
+            return pre[K][x];
+          }),
+          sub = pl.filter(function (p) {
+            return used.indexOf(p.n) < 0 && !(p.from != null && p.from > K);
+          })[0];
+        if (sub) pre[K][q] = sub.n;
+      }
+    });
+    rebuildT(
+      t,
+      pl,
+      pre,
+      { t: "l", k: t, p: gone.map(function (p) { return p.n; }).join(", "), m: curMin(), j: (LP + 1) * PM },
+      b,
+    );
+    return;
+  }
   if (XS.m === "swap") {
     if (!XS.p || !XS.y) return;
     POS.forEach(function (q) {
