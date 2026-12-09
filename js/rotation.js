@@ -271,9 +271,13 @@ function genTeam(players, POSL, trials, pre, opt) {
   for (var pass = 0; pass < 2 && !best; pass++) {
     var HARD = pass === 0;
     for (var tr = 0; tr < trials || (!best && pass === 1 && tr < 300); tr++) {
-      var ordN = names.filter(function (n) {
-          return FX[n] !== 0;
-        }),
+      var ordN = names
+          .filter(function (n) {
+            return FX[n] !== 0;
+          })
+          .sort(function (a, b) {
+            return (FROM[a] > 0) - (FROM[b] > 0);
+          }),
         bench = ordN.slice(Math.max(0, ordN.length - B));
       if (bench.length < B) bench = names.slice(N - B);
       var on = names.filter(function (n) {
