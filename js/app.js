@@ -3187,15 +3187,19 @@ function initHome() {
       if (/^bench$|^subs$|^substitutes$|^البدلاء$|^احتياط/i.test(w.text.trim()))
         benchY = w.bbox.y0;
     });
-    var logoB = -1;
+    var logoB = -1,
+      maxY = W.reduce(function (a, w) {
+        return Math.max(a, w.bbox.y1);
+      }, 0);
     W.forEach(function (w) {
-      if (/hagz|yalla/i.test(w.text)) logoB = Math.max(logoB, w.bbox.y1);
+      if (/hagz|yalla/i.test(w.text) && w.bbox.y1 < maxY * 0.35)
+        logoB = Math.max(logoB, w.bbox.y1);
     });
     W = W.filter(function (w) {
       return w.bbox.y0 > logoB;
     });
     var stop =
-      /^(bench|subs|substitutes|yalla|hagz|vs|captain|gk|البدلاء|احتياطي?)$/i;
+      /^(bench|subs|substitutes|yalla|hagz|vs|captain|gk|tonight|tell|spot|opens|kick-off|who's|white|black|bibs|levels|me|if|البدلاء|احتياطي?)$/i;
     var C = W.filter(function (w) {
       var t = w.text.replace(/[‎‏]/g, "").trim();
       w.t = t;
@@ -3206,6 +3210,7 @@ function initHome() {
         (ar || /^[A-Z]/.test(t) || w.confidence >= 85) &&
         (ar || t.length > 3 || w.confidence >= 80) &&
         t.length >= 2 &&
+        !/^[A-Z]{1,2}$/.test(t) &&
         /^[A-Za-z؀-ۿ][A-Za-z؀-ۿ.'\-]*$/.test(t) &&
         !stop.test(t)
       );
@@ -3246,9 +3251,18 @@ function initHome() {
       r.n = nm;
     });
     var bench = [],
-      pitch = [];
+      pitch = [],
+      midY =
+        rows.reduce(function (a, r) {
+          return a + r.y;
+        }, 0) / Math.max(1, rows.length),
+      bTop = benchY != null && benchY < midY;
     rows.forEach(function (r) {
-      if (benchY != null && r.y > benchY - mh)
+      if (bTop && r.y < benchY - mh * 2.5) return;
+      if (
+        benchY != null &&
+        (bTop ? r.y < benchY + mh * 4 : r.y > benchY - mh)
+      )
         bench = bench.concat(
           r.n.map(function (x) {
             return x.t;
@@ -3259,6 +3273,13 @@ function initHome() {
     pitch.sort(function (a, b) {
       return b.y - a.y;
     });
+    // Goalkeeper drawn at the top (pitch shown upside down): read from the top instead.
+    if (
+      pitch.length > 1 &&
+      pitch[pitch.length - 1].n.length === 1 &&
+      pitch[0].n.length > 1
+    )
+      pitch.reverse();
     return {
       rows: pitch.map(function (r) {
         return r.n.map(function (x) {
@@ -3286,6 +3307,7 @@ function initHome() {
     });
     return rows;
   }
+  window._parseL = parseLineup;
   window._imp = function (L) {
     impApply(L);
   };
