@@ -4082,26 +4082,13 @@ function rxs() {
             (p.from < LP ? '<button data-lx="' + esc(p.n) + '" data-nj="' + (p.from + 1) + '">+' + PM + "'</button>" : "") +
             '<button data-lx="' + esc(p.n) + '" data-nj="' + (K + 1) + '" class="lnow">' + (p.from === K + 1 ? "Next change" : "Arrived") + "</button></div>";
         });
-        h += '<h3 class="xh">New late player</h3>';
+        h += '<h3 class="xh">Another late player</h3>';
       }
       h += '<p class="xnote">Joins at:</p><div class="xch ljo">';
       for (var jj = K + 1; jj <= LP; jj++) h += '<button data-lj="' + jj + '" class="' + (jj === J ? "on" : "") + '">' + jj * PM + "'</button>";
-      h += "</div>" + lateRoster() + '<input class="xin" id="xnm" placeholder="Or type a new name" value="' +
-        esc(XS.n) +
-        '"><div class="xch">';
-      POS.concat(posGroups(POS)).concat(["ANY"]).forEach(function (q) {
-        var i = XS.ps.indexOf(q);
-        h +=
-          '<button data-q="' +
-          q +
-          '" class="' +
-          (i >= 0 ? "on" : "") +
-          '">' +
-          (i >= 0 && q !== "ANY" ? i + 1 + " · " : "") +
-          posLabel(q) +
-          "</button>";
-      });
-      h += '</div><button class="xgo" id="xgo">Add to ' + tn(t) + "</button>";
+      var lr = lateRoster();
+      h += "</div>" + (lr || '<p class="xnote">Everyone in this team is already marked late.</p>');
+      if (lr) h += '<button class="xgo" id="xgo">Confirm' + (XS.n ? " — " + esc(XS.n) + " late" : "") + "</button>";
     }
   }
   $("xsB").innerHTML = h;
@@ -4112,20 +4099,11 @@ function rxs() {
     };
 }
 function lateRoster() {
-  if (!window._rostL) {
-    window._rostL = 1;
-    fetch(FB + "/roster.json").then(function (r) { return r.json(); }).then(function (o) {
-      if (o) { ROST = o; if ($("xs") && XS && XS.m === "late") rxs(); }
-    }).catch(function () {});
-  }
-  var used = {};
-  ["w", "b"].forEach(function (t) { (D[t].all || []).forEach(function (n) { used[n.toLowerCase()] = 1; }); if (D[t].gk) used[String(D[t].gk).toLowerCase()] = 1; });
-  var ks = Object.keys(ROST || {}).filter(function (k) { return ROST[k] && ROST[k].n && !used[ROST[k].n.toLowerCase()]; })
-    .sort(function (a, b) { return ROST[a].n.localeCompare(ROST[b].n); });
-  if (!ks.length) return "";
-  return '<h3 class="xh">Pick a player</h3><div class="pl2">' + ks.map(function (k) {
-    var r = ROST[k];
-    return '<button data-rp="' + esc(k) + '" class="' + (XS.n === r.n ? "sel" : "") + '">' + esc(r.n) + "<small>" + esc((r.p || []).join(" ") || "Any") + "</small></button>";
+  // Only players already in this match's lineup (selected team) who aren't marked late yet.
+  var K = xsK(), ps = teamPlayers(XS.k).filter(function (p) { return !(p.from != null && p.from > K); });
+  if (!ps.length) return "";
+  return '<h3 class="xh">Who is late?</h3><div class="pl2">' + ps.map(function (p) {
+    return '<button data-rp="' + esc(p.n) + '" class="' + (XS.n === p.n ? "sel" : "") + '">' + esc(p.n) + "</button>";
   }).join("") + "</div>";
 }
 $("xsTeam").onclick = function (e) {
@@ -4207,12 +4185,7 @@ $("xsB").onclick = function (e) {
     K = xsK();
   $("xsE").textContent = "";
   if (XS.m === "late" && b.dataset.rp != null) {
-    var rr = ROST[b.dataset.rp];
-    if (rr) {
-      XS.n = rr.n;
-      XS.ps = (rr.p || []).filter(function (q) { return q === "ANY" || POS.indexOf(q) >= 0; });
-      if (!XS.ps.length) XS.ps = ["ANY"];
-    }
+    XS.n = b.dataset.rp;
     return rxs();
   }
   if (XS.m === "tr") {
@@ -4417,7 +4390,18 @@ $("xsB").onclick = function (e) {
     rebuildT(t, pl, pre, { t: "le", k: t, p: who, m: curMin(), j: nj * PM }, b);
   } else {
     var n = (XS.n || "").trim();
-    if (!n) return ($("xsE").textContent = "Write the player's name");
+    if (!n) return ($("xsE").textContent = "Pick the late player");
+    var me = pl.filter(function (p) { return p.n === n; })[0];
+    if (!me) return ($("xsE").textContent = "Pick a player from this match");
+    var J = XS.j && XS.j > K ? XS.j : K + 1;
+    me.from = J;
+    POS.forEach(function (q) {
+      if (pre[K] && pre[K][q] === n) {
+        var used = POS.map(function (x) { return pre[K][x]; }), sub = pl.filter(function (p) { return used.indexOf(p.n) < 0 && !(p.from != null && p.from > K); })[0];
+        if (sub) pre[K][q] = sub.n;
+      }
+    });
+    return rebuildT(t, pl, pre, { t: "l", k: t, p: n, m: curMin(), j: J * PM }, b);
     if (
       D.w.all.concat(D.b.all).some(function (x) {
         return x.toLowerCase() === n.toLowerCase();
