@@ -5482,3 +5482,43 @@ function pbtSync() {
 }
 setInterval(pbtSync, 500);
 pbtSync();
+
+/* ---------- 70-minute warning + pre-kickoff Check-in button ---------- */
+function w70Chk() {
+  var el = $("w70");
+  if (!el || FIVE || !MBX() || !D || !D.w) return el && (el.hidden = true);
+  var msgs = [];
+  ["w", "b"].forEach(function (t) {
+    var pl = teamPlayers(t),
+      m = {};
+    POS.forEach(function (q) {
+      if (q === "GK" || !D[t][q]) return;
+      D[t][q].forEach(function (n) {
+        m[n] = (m[n] || 0) + PM;
+      });
+    });
+    var low = pl.filter(function (p) {
+      return !(p.from > 0) && p.ret == null && (m[p.n] || 0) < 70;
+    });
+    if (low.length) {
+      var out = POS.filter(function (q) {
+          return q !== "GK";
+        }).length,
+        mx = Math.floor((NPd * out) / (NPd - MBX()));
+      msgs.push(
+        "<b>" + (t === "w" ? "White" : "Black") + ":</b> " +
+          low.map(function (p) { return esc(p.n) + " " + (m[p.n] || 0) + "'"; }).join(", ") +
+          (pl.length > mx ? " — " + pl.length + " players is too many for 70' each (max " + mx + ")" : ""),
+      );
+    }
+  });
+  el.innerHTML = msgs.length ? "⚠ Under 70 minutes<br>" + msgs.join("<br>") : "";
+  el.hidden = !msgs.length;
+  var cb = $("cib");
+  if (cb) cb.hidden = !(sec === 0 && !run) || document.body.classList.contains("viewer");
+}
+$("cibb").onclick = function () {
+  openXs("ci");
+};
+setInterval(w70Chk, 1500);
+setTimeout(w70Chk, 300);
