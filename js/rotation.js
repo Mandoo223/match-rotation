@@ -242,7 +242,10 @@ function genTeam(players, POSL, trials, pre, opt) {
   var TB = B * NP,
     MST = opt.ms || 2,
     MB = opt.mb != null ? opt.mb : null;
-  if (MB != null && !opt.mbSoft && B > 0 && TB - sumF > autoN * MB)
+  var lateN = names.filter(function (n) {
+    return FROM[n] > 0 || n in RET;
+  }).length;
+  if (MB != null && !opt.mbSoft && !lateN && B > 0 && TB - sumF > autoN * MB)
     return {
       err:
         "With " +
@@ -268,6 +271,8 @@ function genTeam(players, POSL, trials, pre, opt) {
   function capOf(n, lv) {
     if (n in FX) return FX[n];
     var c0 = lv >= 3 ? 99 : cap + (lv >= 2 ? 2 : 0);
+    // Late or injured players are exempt from the 70-minute minimum.
+    if (FROM[n] > 0 || n in RET) return Math.max(c0, 99);
     return MB != null && (lv < 3 || !opt.mbSoft) ? Math.min(c0, MB) : c0;
   }
   for (var pass = 0; pass < 2 && !best; pass++) {
