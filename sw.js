@@ -1,5 +1,5 @@
 var DB = "https://match-rotation-default-rtdb.firebaseio.com/m/notify.json";
-var CN = "kl-v5",
+var CN = "kl-v6",
   SHELL = [
     "./",
     "index.html",
@@ -53,7 +53,7 @@ self.addEventListener("fetch", function (e) {
   var u = new URL(q.url);
   if (u.origin === location.origin) {
     e.respondWith(
-      fetch(q)
+      fetch(q, q.mode === "navigate" ? { cache: "no-cache" } : undefined)
         .then(function (r) {
           if (r && r.ok) {
             var c = r.clone();
