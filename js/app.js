@@ -2379,10 +2379,7 @@ function lsum(m) {
   };
 }
 function getList() {
-  return fetch(FB + "/list.json")
-    .then(function (r) {
-      return r.json();
-    })
+  return getJ(FB + "/list.json")
     .then(function (L) {
       if (L) return L;
       return fetch(FB + "/matches.json")
