@@ -3558,3 +3558,6 @@ body.editing .bnav{display:none!important}
 #ed .edopen{background:#121815;border:1px solid rgba(241,210,122,.45);border-radius:18px;padding:12px;box-shadow:0 0 0 4px rgba(241,210,122,.06)}
 .eddone{width:100%;margin-top:10px;font:inherit;font-weight:800;padding:12px;border-radius:14px;border:1px solid rgba(241,210,122,.35);background:none;color:#f1d27a}
 body.editing #eds{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;width:auto;max-width:520px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.w70{margin:10px 0;padding:12px 14px;border-radius:14px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:#fecaca;font-size:14px;line-height:1.5}
+.cib{margin:10px 0}
+.cib button{width:100%;font:inherit;font-weight:800;font-size:16px;padding:14px;border-radius:16px;border:1px solid rgba(74,222,128,.45);background:rgba(74,222,128,.1);color:#86efac}
