@@ -156,3 +156,27 @@ Promise.race([
     setTimeout(r, 6000);
   }),
 ]).then(_boot);
+
+/* Auto-update: when the app comes back to the screen, reload if a newer version is published. */
+(function () {
+  var busy = false;
+  function chk() {
+    if (busy || document.visibilityState !== "visible" || !navigator.onLine) return;
+    busy = true;
+    fetch("index.html?u=" + Date.now(), { cache: "no-store" })
+      .then(function (r) {
+        return r.text();
+      })
+      .then(function (t) {
+        var m = t.match(/VER="(\d+)"/);
+        if (m && m[1] !== VER && !(window.run && window.sec > 0)) location.reload();
+      })
+      .catch(function () {})
+      .then(function () {
+        busy = false;
+      });
+  }
+  document.addEventListener("visibilitychange", chk);
+  setInterval(chk, 5 * 60 * 1000);
+  setTimeout(chk, 4000);
+})();
