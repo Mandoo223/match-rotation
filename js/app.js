@@ -5441,3 +5441,18 @@ $("time").onclick = function () {
   $("tfm").value = Math.floor(o._s / 60);
   o.hidden = false;
 };
+
+/* ---------- team switch inside the Players tab ---------- */
+$("pbt").onclick = function (e) {
+  var b = e.target.closest("[data-pt]");
+  if (!b) return;
+  $(b.dataset.pt === "w" ? "tw" : "tb").onclick();
+  pbtSync();
+};
+function pbtSync() {
+  [].forEach.call($("pbt").children, function (b) {
+    b.className = b.dataset.pt === team ? "on" : "";
+  });
+}
+setInterval(pbtSync, 500);
+pbtSync();
