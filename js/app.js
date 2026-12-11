@@ -3605,8 +3605,16 @@ var ED = null;
 function edRender() {
   var h = "";
   ED.pl.forEach(function (p, i) {
+    if (ED.op !== i) {
+      var sm = (p.p || []).map(posLabel).join(" · ") || "No position yet";
+      var tg = (p.sb ? '<em>Starts on bench</em>' : "") + (p.lock ? "<em>Main position only</em>" : "") + (p.off != null && p.off !== "" ? "<em>Bench " + (p.off === "0" ? "never" : p.off + "×") + "</em>" : "");
+      var badP = !(p.p && p.p.length) ;
+      h +=
+        '<button class="edrow' + (badP ? " bad" : "") + '" data-op="' + i + '"><span class="pnum">' + (i + 1) + '</span><span class="edm"><b>' + (esc(p.n) || "New player") + "</b><small>" + esc(sm) + "</small>" + (tg ? '<span class="edt">' + tg + "</span>" : "") + '</span><span class="chev">Edit ›</span></button>';
+      return;
+    }
     h +=
-      '<div class="pr2"><div class="prh"><span class="pnum">' +
+      '<div class="pr2 edopen"><div class="prh"><span class="pnum">' +
       (i + 1) +
       '</span><input data-i="' +
       i +
@@ -3638,7 +3646,7 @@ function edRender() {
         .join("") +
       "</div>" +
       moreOpts(p, i) +
-      "</div>";
+      '<button class="eddone" data-op="-1">Done</button></div>';
   });
   $("edl").innerHTML = h;
 }
@@ -3662,10 +3670,13 @@ $("edb").onclick = function () {
   $("an").hidden = true;
   $("edb").hidden = true;
   $("ed").hidden = false;
+  ED.op = -1;
+  document.body.classList.add("editing");
   $("ede").textContent = "";
   edRender();
 };
 function edClose() {
+  document.body.classList.remove("editing");
   $("ed").hidden = true;
   $("an").hidden = false;
   $("edb").hidden = false;
@@ -3682,6 +3693,13 @@ $("edl").oninput = function (e) {
 $("edl").onclick = function (e) {
   var b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.op != null) {
+    ED.op = +b.dataset.op;
+    edRender();
+    var o = $("edl").querySelector(".edopen");
+    if (o) o.scrollIntoView({ block: "start", behavior: "smooth" });
+    return;
+  }
   if (b.dataset.x != null) {
     ED.pl.splice(+b.dataset.x, 1);
     edRender();
@@ -3729,7 +3747,14 @@ $("edl").onchange = function (e) {
 };
 $("eda").onclick = function () {
   ED.pl.push({ n: "", o: null, p: [] });
+  ED.op = ED.pl.length - 1;
   edRender();
+  var o = $("edl").querySelector(".edopen");
+  if (o) {
+    o.scrollIntoView({ block: "start", behavior: "smooth" });
+    var inp = o.querySelector("input");
+    if (inp) inp.focus();
+  }
 };
 /* ---------- injury / late arrival ---------- */
 var XS = {};
@@ -4641,6 +4666,7 @@ $("eds").onclick = function () {
     rput("plan", { w: D.w, b: D.b });
     saveRost(pl);
     $("ed").hidden = true;
+    document.body.classList.remove("editing");
     $("an").hidden = false;
     $("edb").hidden = false;
     draw();
