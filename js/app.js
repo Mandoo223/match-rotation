@@ -2545,7 +2545,7 @@ function curPos() {
   return p;
 }
 function moreOpts(p, i) {
-  var adv = (p.off != null && p.off !== "") || p.lock;
+  var adv = (p.off != null && p.off !== "") || p.lock || p.sb;
   var opts = OFFV()
     .map(function (v) {
       return (
@@ -2579,6 +2579,13 @@ function moreOpts(p, i) {
     '" data-l="' +
     i +
     '"><span class="sw"></span></button></div>' +
+    (typeof sec === "undefined" || !(sec > 0)
+      ? '<div class="vrow"><div><b>Starts on the bench</b><small>He is not in the starting lineup</small></div><button class="vlk' +
+        (p.sb ? " on" : "") +
+        '" data-sb="' +
+        i +
+        '"><span class="sw"></span></button></div>'
+      : "") +
     (p.p && p.p.length >= 2 && p.p[0] !== "ANY"
       ? '<div class="vrow"><div><b>Plays more as</b><small>How his time is split between his positions</small></div><select class="mps" data-i="' +
         i +
@@ -2744,6 +2751,7 @@ function build() {
           return {
             n: p.n.trim(),
             off: p.off,
+        sb: p.sb,
             lock: p.lock || undefined,
             p: p.p.filter(function (q) {
               return q === "ANY" || f.pos.indexOf(q) >= 0;
@@ -2993,6 +3001,12 @@ function initHome() {
     var pl = CR.teams[CR.t].pl;
     if (b.dataset.x != null) {
       pl.splice(+b.dataset.x, 1);
+      LAST = null;
+      crRender();
+      return;
+    }
+    if (b.dataset.sb != null) {
+      pl[+b.dataset.sb].sb = !pl[+b.dataset.sb].sb;
       LAST = null;
       crRender();
       return;
@@ -3410,7 +3424,7 @@ function initHome() {
       else tm.gk = gk;
     }
     L.bench.forEach(function (n) {
-      pl.push({ n: uniq(n), p: [] });
+      pl.push({ n: uniq(n), p: [], sb: CR.sz === "5" ? undefined : 1 });
     });
     tm.pl = pl;
     LAST = null;
@@ -3568,6 +3582,7 @@ function teamPlayers(t) {
         n: p.n,
         p: p.p.slice(),
         off: p.off,
+        sb: p.sb,
         lock: p.lock,
         ret: p.ret,
         mp: p.mp,
@@ -3631,7 +3646,7 @@ $("edb").onclick = function () {
   ED = {
     t: team,
     pl: teamPlayers(team).map(function (p) {
-      return { n: p.n, o: p.n, p: p.p, off: p.off, lock: p.lock };
+      return { n: p.n, o: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock };
     }),
   };
   $("edgkl").hidden = POS.indexOf("GK") >= 0;
@@ -3669,6 +3684,11 @@ $("edl").onclick = function (e) {
   if (!b) return;
   if (b.dataset.x != null) {
     ED.pl.splice(+b.dataset.x, 1);
+    edRender();
+    return;
+  }
+  if (b.dataset.sb != null) {
+    ED.pl[+b.dataset.sb].sb = !ED.pl[+b.dataset.sb].sb;
     edRender();
     return;
   }
@@ -4154,7 +4174,7 @@ function rebuildT(t, pl, pre, ev, btn) {
   btn.disabled = true;
   genAsync(
     pl.map(function (p) {
-      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
+      return { n: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     }),
     POS,
     100,
@@ -4187,6 +4207,7 @@ function rebuildT(t, pl, pre, ev, btn) {
     players[t] = pl.map(function (p) {
       var o = { n: p.n, p: p.p };
       if (p.off != null) o.off = p.off;
+      if (p.sb) o.sb = 1;
       if (p.lock) o.lock = true;
       if (p.ret != null) o.ret = p.ret;
       if (p.mp) o.mp = p.mp;
@@ -4501,6 +4522,7 @@ $("eds").onclick = function () {
         o: p.o,
         p: p.p,
         off: p.off,
+        sb: p.sb,
         lock: p.lock,
         ret: p.ret,
         mp: p.mp,
@@ -4543,7 +4565,7 @@ $("eds").onclick = function () {
   me.disabled = true;
   genAsync(
     pl.map(function (p) {
-      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
+      return { n: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     }),
     POS,
     100,
@@ -4589,6 +4611,7 @@ $("eds").onclick = function () {
     players[t] = pl.map(function (p) {
       var o = { n: p.n, p: p.p };
       if (p.off != null) o.off = p.off;
+      if (p.sb) o.sb = 1;
       if (p.lock) o.lock = true;
       if (p.ret != null) o.ret = p.ret;
       if (p.mp) o.mp = p.mp;
@@ -4674,6 +4697,7 @@ function autoFixAny() {
             n: p.n,
             p: p.p,
             off: p.off,
+        sb: p.sb,
             lock: p.lock,
             ret: p.ret,
             mp: p.mp,
@@ -5087,7 +5111,7 @@ document.addEventListener("click", function (e) {
       return D[t].all.indexOf(p.n) >= 0;
     })
     .map(function (p) {
-      return { n: p.n, p: p.p, off: p.off, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
+      return { n: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     });
   b.textContent = "Balancing…";
   b.disabled = true;
