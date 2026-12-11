@@ -9,21 +9,23 @@
     create: [
       { el: "#csz", t: "No3 el match", d: "5 aw 7 aw 11." },
       { el: "#cpl .pr2", t: "El le3iba", d: "Ekteb el esm w dous 3ala marakzo. Awel markaz tedous 3aleh howa el asasy." },
+      { el: "#cpl .vmore", t: "More", d: "Law le3ib gay met2akhar, ekhtar emta hayewsal men Late. El met2akhar mesh lazem yel3ab 70'. W men hena 'Starts on the bench' law mesh fel asasy, w kam marra yo23od ber7a." },
       { el: "#cgen", t: "Build", d: "Byebny el rotation. Bos 3aleh w ba3daha save." },
     ],
     match: [
       { el: "#go", t: "Start", d: "Dous Start awel ma el match yebda2." },
       { el: "#chg", t: "Meen tale3 w meen dakhel", d: "El a7mar tale3, w el akhdar dakhel." },
       { el: "#qrb", t: "Link el ta7akom", d: "Dous QR w eb3at el link lel monazemeen bas, elly yefta7o yet7akem fel match. Law fat7 men icon el home screen: yedous 👁 View w yekteb el PIN marra wa7da." },
-      { el: ".bnav .fab", t: "Zorar el +", d: "Goal, kerout, esabat, taghyeer markaz, w el le3iba elly etakharo." },
+      { el: "#pinb", t: "2efl el match", d: "Dous 🔓 w 7ot PIN 4 ar2am. Kolo yetfarag, bas elly ma3ah el PIN bas yet7akem." },
+      { el: ".bnav .fab", t: "Zorar el +", d: "Goal, kerout, esabat, taghyeer markaz, w el le3iba elly etakharo. Law el met2akhar wesel: Late → Arrived. Law lessa: +10'. El app yezabat ba2y el match bas, elly fat mayetghayarsh." },
       { el: "#pa", full: 1, go: "pa", t: "Subs", d: "Kol el tabdeelat bta3et el match kollo, meen tale3 w meen dakhel fe kol wa2t." },
       { el: "#pb", full: 1, go: "pb", t: "Players", d: "Kam di2i2a le3eb kol wa7ed w fe anhy markaz. Men hena Edit team." },
       { el: "#pc", full: 1, go: "pc", t: "Log", d: "Kol elly 7asal fel match, w te2dar tenso5o aw teb3ato." },
-      { el: null, go: "m", t: "Naseeha", d: "E2leb el mobile bel 3ard 3ashan tetla3lak shasha kebira gamb el mal3ab." },
+      { el: null, go: "m", t: "Naseeha", d: "E2leb el mobile bel 3ard 3ashan tetla3lak shasha kebira gamb el mal3ab. W efta7 el match marra 3al net abl ma tenzel el mal3ab, ba3d keda yeshtaghal men gheer net w yesync lewa7do lama el net yerga3." },
     ],
   };
 
-  var OFF = { home: 0, create: 2, match: 5 }, TOT = 13;
+  var OFF = { home: 0, create: 2, match: 6 }, TOT = 15;
   var ov, spot, card, steps, i, key;
   function wait() {
     if (!ov) build();
