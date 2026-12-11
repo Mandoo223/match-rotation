@@ -2582,7 +2582,7 @@ function moreOpts(p, i, ed) {
     .join("");
   return (
     '<details class="vmore"' +
-    (adv || window["_mo" + i] ? " open" : "") +
+    (ed || adv || window["_mo" + i] ? " open" : "") +
     ' data-mo="' +
     i +
     '"><summary>⚙ More' +
