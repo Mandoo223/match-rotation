@@ -3801,7 +3801,7 @@ function rxs() {
         return XS.away[t + "|" + p.n];
       }).length;
     h +=
-      '<p class="xnote">Tap who is NOT here yet. They wait on the bench. When one shows up, open Late and press Arrived.</p><div class="pl2 ci">' +
+      '<p class="xnote">Tap who is NOT here yet. They wait on the bench and come in after the time you pick. Late → Arrived brings one in earlier.</p><div class="pl2 ci">' +
       ciP
         .map(function (p) {
           var a = XS.away[t + "|" + p.n];
@@ -3811,6 +3811,18 @@ function rxs() {
         })
         .join("") +
       "</div>";
+    if (XS.ciM == null) XS.ciM = 10;
+    if (nAway)
+      h +=
+        '<p class="xnote"><b>They will be late by</b></p><div class="pl2">' +
+        [10, 15, 20, 30, 0]
+          .map(function (v) {
+            return (
+              '<button data-cim="' + v + '" class="' + (XS.ciM === v ? "sel" : "") + '">' + (v ? v + "'" : "Don't know") + "</button>"
+            );
+          })
+          .join("") +
+        "</div>";
     h += nAway
       ? '<button class="xgo" id="xgo">Confirm — ' + nAway + " not here</button>"
       : '<p class="xnote">Everyone is here 👍</p>';
@@ -4231,6 +4243,10 @@ $("xsB").onclick = function (e) {
   var t = XS.k,
     K = xsK();
   $("xsE").textContent = "";
+  if (XS.m === "ci" && b.dataset.cim != null) {
+    XS.ciM = +b.dataset.cim;
+    return rxs();
+  }
   if (XS.m === "ci" && b.dataset.ci != null) {
     var ck = t + "|" + b.dataset.ci;
     XS.away[ck] = !XS.away[ck];
@@ -4368,8 +4384,9 @@ $("xsB").onclick = function (e) {
     if (!gone.length) return;
     if (pl.length - gone.length < POS.length)
       return ($("xsE").textContent = "Not enough players here to start");
+    var ciJ = XS.ciM ? Math.min(LP, K + Math.max(1, Math.ceil(XS.ciM / PM))) : LP + 1;
     gone.forEach(function (me) {
-      me.from = LP + 1;
+      me.from = ciJ;
     });
     POS.forEach(function (q) {
       var cur = pl.filter(function (p) {
@@ -4389,7 +4406,7 @@ $("xsB").onclick = function (e) {
       t,
       pl,
       pre,
-      { t: "l", k: t, p: gone.map(function (p) { return p.n; }).join(", "), m: curMin(), j: (LP + 1) * PM },
+      { t: "l", k: t, p: gone.map(function (p) { return p.n; }).join(", "), m: curMin(), j: ciJ * PM },
       b,
     );
     return;
