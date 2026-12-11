@@ -3528,3 +3528,16 @@ body.homeon > #welc{display:flex!important}
 .pitch .nm{display:inline-block;white-space:nowrap;max-width:22vw;font-size:11px!important;padding:1px 6px!important;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .chips button.grp{border-style:dashed}
 .chips button.grp.on{border-style:solid}
+#time{cursor:pointer}
+.tfix{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.tfix[hidden]{display:none}
+.tfc{width:100%;max-width:480px;background:#141a17;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;color:#fff}
+.tfv{font-size:44px;font-weight:900;text-align:center;color:#f1d27a;font-variant-numeric:tabular-nums}
+.tfb{display:flex;gap:8px}
+.tfb button{flex:1;font:inherit;font-weight:800;padding:12px;border-radius:14px;border:1px solid rgba(241,210,122,.3);background:#0c100e;color:#fff}
+.tfb button.on{background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405;border:0}
+.tfc label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;color:#cfd8d1}
+.tfc input{width:90px;font:inherit;font-size:18px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#0c100e;color:#fff;text-align:center}
+.pbt{display:flex;gap:6px;background:#0c100e;border:1px solid rgba(241,210,122,.15);border-radius:16px;padding:5px;margin-bottom:12px}
+.pbt button{flex:1;font:inherit;font-weight:800;font-size:15px;padding:10px;border:0;border-radius:12px;background:none;color:#8a958e}
+.pbt button.on{background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405}

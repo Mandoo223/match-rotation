@@ -5389,3 +5389,70 @@ function pinH(p) {
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; show(true); });
   if (ios) setTimeout(function () { show(false); }, 4000);
 })();
+
+/* ---------- manual clock fix: tap the clock ---------- */
+$("time").onclick = function () {
+  if (document.body.classList.contains("viewer")) return;
+  var o = document.getElementById("tfix");
+  if (!o) {
+    o = document.createElement("div");
+    o.id = "tfix";
+    o.className = "tfix";
+    o.innerHTML =
+      '<div class="tfc"><b>Fix the clock</b><div class="tfv" id="tfv"></div><div class="tfb">' +
+      [-60, -10, 10, 60]
+        .map(function (d) {
+          return '<button data-d="' + d + '">' + (d > 0 ? "+" : "−") + (Math.abs(d) >= 60 ? Math.abs(d) / 60 + "'" : Math.abs(d) + "s") + "</button>";
+        })
+        .join("") +
+      '</div><label>Set minute <input id="tfm" type="number" inputmode="numeric" min="0"></label><div class="tfb"><button id="tfx">Cancel</button><button id="tfok" class="on">Save</button></div></div>';
+    document.body.appendChild(o);
+    o.onclick = function (e) {
+      var b = e.target.closest("button");
+      if (e.target === o || (b && b.id === "tfx")) return (o.hidden = true);
+      if (!b) return;
+      if (b.dataset.d) o._s = Math.max(0, Math.min(MT, o._s + +b.dataset.d));
+      if (b.id === "tfok") {
+        var nb = o._s * 1000;
+        if (run) {
+          t0 = now();
+          base = nb;
+          rput && rput("clock", { base: base, t0: { ".sv": "timestamp" }, run: true });
+        } else base = nb;
+        sec = o._s;
+        save();
+        upd();
+        if (window.draw) draw();
+        return (o.hidden = true);
+      }
+      $("tfv").textContent = fmt(o._s);
+      $("tfm").value = Math.floor(o._s / 60);
+    };
+    $("tfm").oninput = function () {
+      var v = parseInt(this.value, 10);
+      if (!isNaN(v)) {
+        o._s = Math.max(0, Math.min(MT, v * 60));
+        $("tfv").textContent = fmt(o._s);
+      }
+    };
+  }
+  o._s = Math.floor(sec);
+  $("tfv").textContent = fmt(o._s);
+  $("tfm").value = Math.floor(o._s / 60);
+  o.hidden = false;
+};
+
+/* ---------- team switch inside the Players tab ---------- */
+$("pbt").onclick = function (e) {
+  var b = e.target.closest("[data-pt]");
+  if (!b) return;
+  $(b.dataset.pt === "w" ? "tw" : "tb").onclick();
+  pbtSync();
+};
+function pbtSync() {
+  [].forEach.call($("pbt").children, function (b) {
+    b.className = b.dataset.pt === team ? "on" : "";
+  });
+}
+setInterval(pbtSync, 500);
+pbtSync();
