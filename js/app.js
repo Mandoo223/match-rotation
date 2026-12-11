@@ -2544,8 +2544,25 @@ function curPos() {
   if (CR.rg) p.push("GK");
   return p;
 }
-function moreOpts(p, i) {
-  var adv = (p.off != null && p.off !== "") || p.lock || p.sb;
+function lateRow(p, i) {
+  var K = Math.min(LP, Math.floor(sec / PS)),
+    cur = p.from > 0 ? +p.from : 0,
+    opts = [0];
+  for (var k = K + 1; k <= LP && opts.length < 6; k++) opts.push(k);
+  opts.push(LP + 1);
+  return (
+    '<div class="vrow vlate"><div><b>Late</b><small>When he gets here. Late players don\'t need 70\'</small></div></div><div class="chips lch">' +
+    opts
+      .map(function (k) {
+        var on = k === 0 ? !cur : cur === k || (k === LP + 1 && cur > LP);
+        return '<button data-lf="' + k + '" data-li="' + i + '" class="' + (on ? "on" : "") + '">' + (k === 0 ? "On time" : k > LP ? "Not here" : k * PM + "'") + "</button>";
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function moreOpts(p, i, ed) {
+  var adv = (p.off != null && p.off !== "") || p.lock || p.sb || (ed && p.from > 0);
   var opts = OFFV()
     .map(function (v) {
       return (
@@ -2579,6 +2596,7 @@ function moreOpts(p, i) {
     '" data-l="' +
     i +
     '"><span class="sw"></span></button></div>' +
+    (ed && !FIVE ? lateRow(p, i) : "") +
     (typeof sec === "undefined" || !(sec > 0)
       ? '<div class="vrow"><div><b>Starts on the bench</b><small>He is not in the starting lineup</small></div><button class="vlk' +
         (p.sb ? " on" : "") +
@@ -3607,7 +3625,7 @@ function edRender() {
   ED.pl.forEach(function (p, i) {
     if (ED.op !== i) {
       var sm = (p.p || []).map(posLabel).join(" · ") || "No position yet";
-      var tg = (p.sb ? '<em>Starts on bench</em>' : "") + (p.lock ? "<em>Main position only</em>" : "") + (p.off != null && p.off !== "" ? "<em>Bench " + (p.off === "0" ? "never" : p.off + "×") + "</em>" : "");
+      var tg = (p.from > 0 ? "<em>" + (p.from > LP ? "Not here" : "Late " + p.from * PM + "'") + "</em>" : "") + (p.sb ? '<em>Starts on bench</em>' : "") + (p.lock ? "<em>Main position only</em>" : "") + (p.off != null && p.off !== "" ? "<em>Bench " + (p.off === "0" ? "never" : p.off + "×") + "</em>" : "");
       var badP = !(p.p && p.p.length) ;
       h +=
         '<button class="edrow' + (badP ? " bad" : "") + '" data-op="' + i + '"><span class="pnum">' + (i + 1) + '</span><span class="edm"><b>' + (esc(p.n) || "New player") + "</b><small>" + esc(sm) + "</small>" + (tg ? '<span class="edt">' + tg + "</span>" : "") + '</span><span class="chev">Edit ›</span></button>';
@@ -3645,7 +3663,7 @@ function edRender() {
         })
         .join("") +
       "</div>" +
-      moreOpts(p, i) +
+      moreOpts(p, i, 1) +
       '<button class="eddone" data-op="-1">Done</button></div>';
   });
   $("edl").innerHTML = h;
@@ -3654,7 +3672,7 @@ $("edb").onclick = function () {
   ED = {
     t: team,
     pl: teamPlayers(team).map(function (p) {
-      return { n: p.n, o: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock };
+      return { n: p.n, o: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     }),
   };
   $("edgkl").hidden = POS.indexOf("GK") >= 0;
@@ -3702,6 +3720,12 @@ $("edl").onclick = function (e) {
   }
   if (b.dataset.x != null) {
     ED.pl.splice(+b.dataset.x, 1);
+    edRender();
+    return;
+  }
+  if (b.dataset.lf != null) {
+    var lk = +b.dataset.lf;
+    ED.pl[+b.dataset.li].from = lk || undefined;
     edRender();
     return;
   }
@@ -4601,6 +4625,21 @@ $("eds").onclick = function () {
       });
       pre.push(a);
     }
+    // Someone marked late now: take him off the pitch for the current period.
+    POS.forEach(function (q) {
+      var cur = pl.filter(function (p) {
+        return p.n === pre[K][q];
+      })[0];
+      if (cur && cur.from > K) {
+        var used = POS.map(function (x) {
+            return pre[K][x];
+          }),
+          sub = pl.filter(function (p) {
+            return used.indexOf(p.n) < 0 && !(p.from > K);
+          })[0];
+        if (sub) pre[K][q] = sub.n;
+      }
+    });
   }
   this.textContent = "Building…";
   var me = this;
