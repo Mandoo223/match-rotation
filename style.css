@@ -3561,3 +3561,41 @@ body.editing #eds{position:fixed;left:16px;right:16px;bottom:calc(14px + env(saf
 .w70{margin:10px 0;padding:12px 14px;border-radius:14px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:#fecaca;font-size:14px;line-height:1.5}
 .cib{margin:10px 0}
 .cib button{width:100%;font:inherit;font-weight:800;font-size:16px;padding:14px;border-radius:16px;border:1px solid rgba(74,222,128,.45);background:rgba(74,222,128,.1);color:#86efac}
+
+/* ---- pro polish v4: check-in callout, motion layer ---- */
+.cib{margin:12px 0 4px}
+.cib button{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:18px;
+  border:1px solid rgba(74,222,128,.55);color:#dcfce7;
+  background:linear-gradient(135deg,rgba(34,197,94,.22),rgba(21,128,61,.12));
+  box-shadow:0 10px 30px -12px rgba(34,197,94,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  animation:ciIn .5s cubic-bezier(.2,.9,.3,1.2) both, ciGlow 2.4s ease-in-out .6s infinite}
+.cii{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:900;
+  color:#052e16;background:linear-gradient(180deg,#86efac,#22c55e);box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+.cit{flex:1;display:flex;flex-direction:column;gap:2px}
+.cit b{font-size:17px;color:#f0fdf4}
+.cit small{font-size:13px;font-weight:600;color:#86efac;opacity:.9}
+.cia{font-size:28px;color:#86efac;animation:ciArr 1.4s ease-in-out infinite}
+@keyframes ciIn{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ciGlow{50%{box-shadow:0 10px 36px -8px rgba(34,197,94,.8),inset 0 1px 0 rgba(255,255,255,.06)}}
+@keyframes ciArr{50%{transform:translateX(4px)}}
+.w70{animation:ciIn .4s ease both}
+/* score bump on goal */
+#sw.bump,#sk.bump{display:inline-block;animation:scBump .7s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes scBump{0%{transform:scale(1)}30%{transform:scale(1.45);text-shadow:0 0 28px rgba(241,210,122,.9)}100%{transform:scale(1)}}
+/* staggered entrance for match & home cards */
+body:not(.viewer) .card, .mc, .lh, .strip{animation:cardIn .45s cubic-bezier(.2,.8,.2,1) both}
+.card:nth-of-type(2){animation-delay:.04s}.card:nth-of-type(3){animation-delay:.08s}.card:nth-of-type(4){animation-delay:.12s}
+.card:nth-of-type(5){animation-delay:.16s}.card:nth-of-type(6){animation-delay:.2s}
+.mc:nth-child(2){animation-delay:.05s}.mc:nth-child(3){animation-delay:.1s}.mc:nth-child(4){animation-delay:.15s}.mc:nth-child(5){animation-delay:.2s}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* tactile press on every button */
+button{transition:transform .12s ease,filter .12s ease}
+button:active:not(:disabled){transform:scale(.96);filter:brightness(1.1)}
+/* running clock breathes */
+body.running .time{animation:clkB 2s ease-in-out infinite}
+@keyframes clkB{50%{box-shadow:0 0 0 6px rgba(241,210,122,.12),0 0 24px rgba(241,210,122,.35)}}
+/* progress bar shimmer */
+.pbar i{position:relative;overflow:hidden}
+.pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:pbS 2.2s ease-in-out infinite}
+@keyframes pbS{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion: reduce){.cib button,.cia,#sw.bump,#sk.bump,.card,.mc,body.running .time,.pbar i::after{animation:none!important}}

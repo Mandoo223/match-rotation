@@ -1282,8 +1282,15 @@ function tn(k) {
   return k === "w" ? "White" : "Black";
 }
 function drawEv() {
-  $("sw").textContent = score("w");
-  $("sk").textContent = score("b");
+  [["sw", score("w")], ["sk", score("b")]].forEach(function (a) {
+    var el = $(a[0]), v = String(a[1]);
+    if (el.textContent !== v && el.textContent !== "") {
+      el.classList.remove("bump");
+      void el.offsetWidth;
+      el.classList.add("bump");
+    }
+    el.textContent = v;
+  });
   var h = "", lastM = null;
   logItems().forEach(function (x) {
     var e = x.e;
