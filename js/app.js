@@ -1148,7 +1148,7 @@ function closeSh() {
   $("sh").style.display = "none";
 }
 function rsh() {
-  var T = { g: "Goal", y: "Yellow card", r: "Red card" }[SH.t];
+  var T = SH.card ? "Card" : { g: "Goal", y: "Yellow card", r: "Red card" }[SH.t];
   $("shT").textContent = SH.step
     ? "Assist for " + SH.p
     : T + " — minute " + curMin();
@@ -1174,7 +1174,10 @@ function rsh() {
           "</small></button>";
     });
   } else {
-    h = "<h3>On the pitch</h3>";
+    h =
+      (SH.card
+        ? '<div class="ctg"><button data-ct="y" class="' + (SH.t === "y" ? "on" : "") + '"><span class="ic yc"></span>Yellow</button><button data-ct="r" class="' + (SH.t === "r" ? "on" : "") + '"><span class="ic rc"></span>Red</button></div>'
+        : "") + "<h3>On the pitch</h3>";
     on.forEach(function (x) {
       h +=
         '<button data-n="' +
@@ -1216,6 +1219,10 @@ function nm(k, n) {
 $("shL").onclick = function (e) {
   var b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.ct) {
+    SH.t = b.dataset.ct;
+    return rsh();
+  }
   var n = b.dataset.n;
   if (SH.t === "g" && !SH.step) {
     SH.p = n;
@@ -1254,8 +1261,13 @@ $("sh").onclick = function (e) {
 document.querySelector(".ev").onclick = function (e) {
   var b = e.target.closest("button");
   if (!b) return;
-  if (b.dataset.x) openXs(b.dataset.x);
-  else openSh(b.dataset.e);
+  if (b.dataset.x === "here") openXs(sec === 0 && !run ? "ci" : "late");
+  else if (b.dataset.x) openXs(b.dataset.x);
+  else if (b.dataset.e === "c") {
+    openSh("y");
+    SH.card = 1;
+    rsh();
+  } else openSh(b.dataset.e);
 };
 function score(k) {
   return EV.filter(function (e) {
@@ -4844,7 +4856,7 @@ if (!MID) {
     esc2(SETUP.by) +
     " · " +
     esc2(SETUP.five ? "5-a-side" : SETUP.f) +
-    '</span><button id="qrb" class="pinb" aria-label="Invite with QR">QR</button><button id="pinb" class="pinb"></button>';
+    '</span><button id="qrb" class="pinb shb2" aria-label="Share and lock"><span class="shl" id="qrl"></span>Share</button><button id="pinb" class="pinb" hidden></button>';
   document.body.insertBefore(hb, document.body.firstChild);
   $("toHome").onclick = function (e) {
     e.preventDefault();
@@ -5345,6 +5357,8 @@ function pinH(p) {
   function ui() {
     var c = isCtl(), b = document.getElementById("pinb");
     document.body.classList.toggle("viewer", !c);
+    var ql = document.getElementById("qrl");
+    if (ql) ql.textContent = !SETUP.pin ? "" : c ? "🔒" : "👁";
     if (b) { b.textContent = !SETUP.pin ? "🔓" : c ? "🔒" : "👁 View"; b.setAttribute("aria-label", !SETUP.pin ? "Lock match" : c ? "Locked" : "View only"); }
   }
   var m = document.createElement("div");
@@ -5405,12 +5419,23 @@ function pinH(p) {
     s.onerror = function () { cb(true); };
     document.body.appendChild(s);
   }
-  function url() { return mode === "ctl" && SETUP.pin ? base + "&c=" + SETUP.pin : base; }
+  function ctl() { return !SETUP.pin || (window.klIsCtl && window.klIsCtl()); }
+  function url() { return mode === "ctl" && SETUP.pin && ctl() ? base + "&c=" + SETUP.pin : base; }
   function render() {
     var canCtl = SETUP.pin && window.klIsCtl && window.klIsCtl(), u = url(), svg = "";
     try { var q = qrcode(0, "M"); q.addData(u); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); } catch (e) { svg = '<div class="qre">QR needs a connection the first time</div>'; }
-    m.innerHTML = '<div class="pinc qrc"><b>Control link</b><p>' +
-      "Whoever scans this or opens the link can <u>control</u> the match. Share it only with the organisers.</p>" +
+    var c = ctl(), lockB = !c
+        ? '<button data-a="lock" class="qrl">🔑 Unlock with PIN</button>'
+        : SETUP.pin
+          ? '<button data-a="lock" class="qrl on">🔒 Locked · change or remove PIN</button>'
+          : '<button data-a="lock" class="qrl">🔓 Lock with a PIN</button>';
+    m.innerHTML = '<div class="pinc qrc"><b>' + (c && SETUP.pin ? "Control link" : c ? "Match link" : "Watch link") + '</b><p>' +
+      (c && SETUP.pin
+        ? "Whoever scans this or opens the link can <u>control</u> the match. Share it only with the organisers."
+        : c
+          ? "Anyone with this link can watch and control. Lock it with a PIN so only organisers control."
+          : "Anyone with this link can watch the match live.") +
+      "</p>" + lockB +
       '<div class="qrbox">' + svg + '</div><div class="qru">' + esc(u.replace(/^https?:\/\//, "")) + "</div>" +
       '<div class="pina"><button data-a="close">Close</button><button data-a="copy">Copy link</button>' + (navigator.share ? '<button data-a="share" class="pino">Share</button>' : "") + "</div>" +
       '<div class="qrh">Tip: after opening, tap <b>Share ⬆︎ → Add to Home Screen</b> to keep KoraLog like an app.</div></div>';
@@ -5423,6 +5448,12 @@ function pinH(p) {
     if (b.dataset.q) { mode = b.dataset.q; return render(); }
     var a = b.dataset.a;
     if (a === "close") return m.classList.remove("on");
+    if (a === "lock") {
+      m.classList.remove("on");
+      var pb = document.getElementById("pinb");
+      if (pb) pb.click();
+      return;
+    }
     if (a === "copy") {
       var done = function () { b.textContent = "Copied ✓"; };
       try { navigator.clipboard.writeText(url()).then(done, done); } catch (x) { done(); }

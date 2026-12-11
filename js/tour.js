@@ -15,9 +15,8 @@
     match: [
       { el: "#go", t: "Start", d: "Dous Start awel ma el match yebda2." },
       { el: "#chg", t: "Meen tale3 w meen dakhel", d: "El a7mar tale3, w el akhdar dakhel." },
-      { el: "#qrb", t: "Link el ta7akom", d: "Dous QR w eb3at el link lel monazemeen bas, elly yefta7o yet7akem fel match. Law fat7 men icon el home screen: yedous 👁 View w yekteb el PIN marra wa7da." },
-      { el: "#pinb", t: "2efl el match", d: "Dous 🔓 w 7ot PIN 4 ar2am. Kolo yetfarag, bas elly ma3ah el PIN bas yet7akem." },
-      { el: ".bnav .fab", t: "Zorar el +", d: "Goal, kerout, esabat, taghyeer markaz, w el le3iba elly etakharo. Law el met2akhar wesel: Late → Arrived. Law lessa: +10'. El app yezabat ba2y el match bas, elly fat mayetghayarsh." },
+      { el: "#qrb", t: "Share", d: "Men hena el link w el QR. W men nafs el makan 2efel el match b PIN 4 ar2am: kolo yetfarag, bas elly ma3ah el PIN yet7akem." },
+      { el: ".bnav .fab", t: "Zorar el +", d: "Goal, card (asfar aw a7mar), esabat, taghyeer markaz, w el le3iba elly etakharo. Law el met2akhar wesel: Who's here → Arrived. Law lessa: +10'. El app yezabat ba2y el match bas, elly fat mayetghayarsh." },
       { el: "#pa", full: 1, go: "pa", t: "Subs", d: "Kol el tabdeelat bta3et el match kollo, meen tale3 w meen dakhel fe kol wa2t." },
       { el: "#pb", full: 1, go: "pb", t: "Players", d: "Kam di2i2a le3eb kol wa7ed w fe anhy markaz. Men hena Edit team." },
       { el: "#pc", full: 1, go: "pc", t: "Log", d: "Kol elly 7asal fel match, w te2dar tenso5o aw teb3ato." },
@@ -25,7 +24,7 @@
     ],
   };
 
-  var OFF = { home: 0, create: 2, match: 6 }, TOT = 15;
+  var OFF = { home: 0, create: 2, match: 6 }, TOT = 14;
   var ov, spot, card, steps, i, key;
   function wait() {
     if (!ov) build();

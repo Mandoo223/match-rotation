@@ -3599,3 +3599,18 @@ body.running .time{animation:clkB 2s ease-in-out infinite}
 .pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:pbS 2.2s ease-in-out infinite}
 @keyframes pbS{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion: reduce){.cib button,.cia,#sw.bump,#sk.bump,.card,.mc,body.running .time,.pbar i::after{animation:none!important}}
+
+/* ---- simplify v5 ---- */
+.ctg{display:flex;gap:10px;margin:4px 0 12px}
+.ctg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:14px;font:inherit;font-weight:800;font-size:16px;color:#9fb0a8;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+.ctg button[data-ct=y].on{color:#fde68a;border-color:#facc15;background:rgba(250,204,21,.14);box-shadow:0 0 0 3px rgba(250,204,21,.15)}
+.ctg button[data-ct=r].on{color:#fecaca;border-color:#ef4444;background:rgba(239,68,68,.14);box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+.ic.cards{position:relative;display:inline-block;width:26px;height:24px;background:none!important;border:0!important}
+.ic.cards .ic{position:absolute;top:0}
+.ic.cards .yc{left:0;transform:rotate(-12deg)}.ic.cards .rc{left:10px;transform:rotate(10deg)}
+.shb2{display:inline-flex;align-items:center;gap:6px}
+.shl:empty{display:none}
+.qrl{display:block;width:100%;margin:4px 0 12px;padding:12px;border-radius:14px;font:inherit;font-weight:800;font-size:15px;color:#f1d27a;background:rgba(241,210,122,.08);border:1px dashed rgba(241,210,122,.45)}
+.qrl.on{border-style:solid;background:rgba(241,210,122,.14)}
+.ctg{grid-column:1/-1}
+.bnav ~ * .ev, .ev{grid-template-columns:repeat(3,1fr)!important}
