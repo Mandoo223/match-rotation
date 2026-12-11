@@ -3541,3 +3541,20 @@ body.homeon > #welc{display:flex!important}
 .pbt{display:flex;gap:6px;background:#0c100e;border:1px solid rgba(241,210,122,.15);border-radius:16px;padding:5px;margin-bottom:12px}
 .pbt button{flex:1;font:inherit;font-weight:800;font-size:15px;padding:10px;border:0;border-radius:12px;background:none;color:#8a958e}
 .pbt button.on{background:linear-gradient(90deg,#b8902a,#f1d27a);color:#1a1405}
+/* ---- Edit team: compact list ---- */
+body.editing .bnav{display:none!important}
+#ed{padding:0 4px 110px}
+#ed .hint2{padding:4px 2px 10px;font-size:13px}
+#edl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.edrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:#fff;background:#121815;border:1px solid rgba(241,210,122,.12);border-radius:16px;padding:12px 14px}
+.edrow.bad{border-color:rgba(239,68,68,.5)}
+.edrow .edm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.edrow b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edrow small{color:#f1d27a;font-weight:700;font-size:13px}
+.edrow.bad small{color:#f87171}
+.edt{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.edt em{font-style:normal;font-size:11px;font-weight:700;color:#cfd8d1;background:rgba(255,255,255,.07);border-radius:99px;padding:2px 8px}
+.edrow .chev{color:#8a958e;font-weight:700;font-size:13px;flex:none}
+#ed .edopen{background:#121815;border:1px solid rgba(241,210,122,.45);border-radius:18px;padding:12px;box-shadow:0 0 0 4px rgba(241,210,122,.06)}
+.eddone{width:100%;margin-top:10px;font:inherit;font-weight:800;padding:12px;border-radius:14px;border:1px solid rgba(241,210,122,.35);background:none;color:#f1d27a}
+body.editing #eds{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;width:auto;max-width:520px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.6)}
