@@ -224,12 +224,14 @@ function genTeam(players, POSL, trials, pre, opt) {
   var FX = {},
     RET = {},
     FROM = {},
+    SB = {},
     MPf = {};
   players.forEach(function (p) {
     if (p.mp) MPf[p.n] = p.mp;
     if (p.off != null && p.off !== "") FX[p.n] = +p.off;
     if (p.ret != null) RET[p.n] = +p.ret;
     if (p.from != null) FROM[p.n] = +p.from;
+    if (p.sb) SB[p.n] = 1;
   });
   var sumF = 0,
     autoN = 0;
@@ -276,7 +278,7 @@ function genTeam(players, POSL, trials, pre, opt) {
             return FX[n] !== 0;
           })
           .sort(function (a, b) {
-            return (FROM[a] > 0) - (FROM[b] > 0);
+            return (FROM[a] > 0 || !!SB[a]) - (FROM[b] > 0 || !!SB[b]);
           }),
         bench = ordN.slice(Math.max(0, ordN.length - B));
       if (bench.length < B) bench = names.slice(N - B);
