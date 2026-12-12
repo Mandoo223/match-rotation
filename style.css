@@ -1713,7 +1713,7 @@ body.evo .ev.evpop {
   }
 }
 
-body.homeon > *:not(#home):not(.acm) {
+body.homeon > *:not(#home):not(.acm):not(.sug) {
   display: none !important;
 }
 #home {
@@ -3663,3 +3663,15 @@ body.viewer .bnav{grid-template-columns:repeat(4,1fr)!important}
 #hv .hact{flex-basis:100%;justify-content:flex-start;margin-top:14px}
 #hv .hact > *{flex:1;justify-content:center;text-align:center}
 body #hv .hh{flex-wrap:wrap!important}
+.dot .i3{font-size:.78em;letter-spacing:-.02em}
+
+.sug{position:absolute;z-index:120;max-height:300px;overflow:auto;border-radius:14px;background:#141b17;border:1px solid rgba(241,210,122,.35);box-shadow:0 14px 40px rgba(0,0,0,.6);padding:4px}
+.sug button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:none;color:#eef;font:inherit;text-align:left}
+.sug button+button{border-top:1px solid rgba(255,255,255,.05)}
+.sug button:active{background:rgba(241,210,122,.12)}
+.sug small{color:#f1d27a;font-weight:700;white-space:nowrap}
+.sug .tk{opacity:.45}.sug .tk small{color:#9fb0a8}
+
+.mpd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:14px}
+.mpd b{color:#fde68a}
+.mpd button{flex:none;padding:8px 12px;border-radius:10px;border:0;font:inherit;font-weight:800;color:#1a1408;background:#f1d27a}

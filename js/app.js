@@ -690,6 +690,7 @@ function draw() {
   $("chg").innerHTML = h;
   var f = "",
     on = [];
+  var TNM = teamNames(team);
   var RGK = POS.indexOf("GK") >= 0,
     LPm = window._lpm,
     anim =
@@ -729,12 +730,7 @@ function draw() {
       ";color:" +
       (p === "GK" || d.dot === "#fff" ? "#111" : "#fff") +
       '">' +
-      esc(
-        String(nm || "")
-          .replace(/[^\p{L}\p{N}]/gu, "")
-          .slice(0, 2)
-          .toUpperCase(),
-      ) +
+      (function (x) { return x.length > 2 ? '<span class="i3">' + esc(x) + "</span>" : esc(x); })(((TNM[nm] || {}).i) || String(nm || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase()) +
       '</div><span class="nm' +
       (ch ? " c" : "") +
       (window.inBin &&
@@ -742,7 +738,7 @@ function draw() {
         ? " off"
         : "") +
       '" title="' + esc(nm) + '">' +
-      esc(nm) +
+      esc(((TNM[nm] || {}).s) || nm) +
       tags(team, p === "GK" ? "__gk" : nm) +
       '</span><div class="ps">' +
       L5(p) +
@@ -1218,6 +1214,45 @@ function rsh() {
     }
   }
   $("shL").innerHTML = h;
+}
+
+// names like "Youssef elsayed", "Youssef emam", "youssef karim" -> "Youssef El", "Youssef Em", "Youssef K"
+function nameMap(list) {
+  var L = (list || []).filter(Boolean), out = {};
+  // "New youssef karim" is how people mark a second Youssef: skip that first word
+  var w = function (n) {
+    var a = String(n).trim().split(/\s+/);
+    return a.length > 1 && /^new$/i.test(a[0]) ? a.slice(1).concat(["(new)"]) : a;
+  };
+  L.forEach(function (n) {
+    var a = w(n), f = a[0] || n, fl = f.toLowerCase();
+    var same = L.filter(function (m) { return m !== n && (w(m)[0] || "").toLowerCase() === fl; });
+    var cap = function (x) { return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; };
+    if (!same.length || a.length < 2) {
+      out[n] = { s: cap(f) + (same.length && a.length < 2 ? "" : ""), i: (f.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2) || "?").toUpperCase() };
+      return;
+    }
+    // shortest prefix of the 2nd word that tells them apart
+    var sec = a.slice(1).join(" "), k = 1;
+    while (k < sec.length && same.some(function (m) {
+      var b = w(m).slice(1).join(" ");
+      return b.slice(0, k).toLowerCase() === sec.slice(0, k).toLowerCase();
+    })) k++;
+    out[n] = { s: cap(f) + " " + cap(sec.slice(0, k).trim()), i: (f.charAt(0) + sec.slice(0, Math.min(k, 2))).toUpperCase() };
+  });
+  // still the same label (e.g. "youssef karim" and "New youssef karim"): show them in full
+  Object.keys(out).forEach(function (n) {
+    var dup = Object.keys(out).filter(function (m) { return m !== n && out[m].s.toLowerCase() === out[n].s.toLowerCase(); });
+    if (dup.length) dup.concat([n]).forEach(function (m) {
+      out[m].s = w(m).map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }).join(" ");
+      out[m].i = out[m].i.slice(0, 2) + (/\(new\)/.test(out[m].s) ? "+" : "");
+    });
+  });
+  return out;
+}
+function teamNames(t) {
+  var d = D && D[t];
+  return d ? nameMap((d.all || []).concat(d.gk && d.gk !== "GK" ? [d.gk] : [])) : {};
 }
 function nm(k, n) {
   return n === "__gk" ? (D[k].gk === "GK" ? "Goalkeeper" : D[k].gk) : n;
@@ -2766,7 +2801,7 @@ function crRender() {
         (i + 1) +
         '</span><input data-i="' +
         i +
-        '" list="rost" autocomplete="off" class="pn" placeholder="Player ' +
+        '" autocomplete="off" autocapitalize="words" class="pn" placeholder="Player ' +
         (i + 1) +
         '" value="' +
         esc2(p.n) +
@@ -5999,9 +6034,9 @@ function lineupCanvas(t) {
     x.beginPath(); x.arc(cx, cy, 42, 0, 7);
     x.fillStyle = p === "GK" ? "#f2b01e" : t === "w" ? "#f4f6f5" : "#151816"; x.fill();
     x.lineWidth = 5; x.strokeStyle = gold; x.stroke();
-    var ini = n.trim().slice(0, 2).toUpperCase();
-    txt(ini, cx, cy + 13, 34, p === "GK" || t === "w" ? "#111" : "#fff", "center", 900);
-    var nn = n.length > 13 ? n.slice(0, 12) + "…" : n, sz = fitT(nn, 220, 32);
+    var NMx = teamNames(t)[n] || {}, ini = NMx.i || n.trim().slice(0, 2).toUpperCase();
+    txt(ini, cx, cy + (ini.length > 2 ? 10 : 13), ini.length > 2 ? 26 : 34, p === "GK" || t === "w" ? "#111" : "#fff", "center", 900);
+    var nn = NMx.s || n, sz = fitT(nn, 220, 32);
     x.font = "800 " + sz + "px " + F;
     var tw = x.measureText(nn).width + 28;
     rr(cx - tw / 2, cy + 52, tw, sz + 18, (sz + 18) / 2); x.fillStyle = "rgba(0,0,0,.6)"; x.fill();
@@ -6083,7 +6118,7 @@ function shareLineup(btn) {
     }).sort(function (a, b) { return (ROST[a].n || "").localeCompare(ROST[b].n || ""); });
     var h = '<div class="pinc"><div class="mph"><b>My players</b><button data-a="close" class="mpx">✕</button></div>' +
       '<p>' + Object.keys(ROST).length + " players · only you can see this list. Names you type when creating a match come from here.</p>" +
-      '<div class="mpr"><input id="mpq" placeholder="Search or add a name" value="' + esc(Q) + '" autocomplete="off"><button data-a="add" class="pino">Add</button></div><div class="mpl2">';
+      '<div class="mpr"><input id="mpq" placeholder="Search or add a name" value="' + esc(Q) + '" autocomplete="off"><button data-a="add" class="pino">Add</button></div>' + dupH() + '<div class="mpl2">';
     keys.forEach(function (k) {
       var p = ROST[k], open = ED === k;
       h += '<div class="mpi' + (open ? " on" : "") + '"><button class="mpn" data-e="' + esc(k) + '"><b>' + esc(p.n) + "</b><small>" + (esc((p.p || []).join(" · ")) || "Any position") + "</small></button>";
@@ -6096,6 +6131,22 @@ function shareLineup(btn) {
     });
     if (!keys.length) h += '<div class="mpe">' + (Q ? "No player called “" + esc(Q) + "” yet — tap Add." : "No players yet. They're saved here when you create a match.") + "</div>";
     M.innerHTML = h + "</div></div>";
+  }
+  // the same person saved twice ("youssef karim" / "New youssef karim" / "Youssef  Karim")
+  function norm(n) { return String(n || "").toLowerCase().replace(/\bnew\b/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim(); }
+  function dups() {
+    var K = Object.keys(ROST), out = [];
+    K.forEach(function (a, i) {
+      K.slice(i + 1).forEach(function (b) {
+        if (norm(ROST[a].n) && norm(ROST[a].n) === norm(ROST[b].n)) out.push([a, b]);
+      });
+    });
+    return out;
+  }
+  function dupH() {
+    return dups().slice(0, 5).map(function (d) {
+      return '<div class="mpd"><span>Same person? <b>' + esc(ROST[d[0]].n) + "</b> and <b>" + esc(ROST[d[1]].n) + '</b></span><button data-mg="' + esc(d[0]) + "|" + esc(d[1]) + '">Merge</button></div>';
+    }).join("");
   }
   function openM() {
     Q = ""; ED = null;
@@ -6134,6 +6185,16 @@ function shareLineup(btn) {
       return render();
     }
     if (b.dataset.del) { save(b.dataset.del, null); ED = null; return render(); }
+    if (b.dataset.mg) {
+      var ks = b.dataset.mg.split("|"), A = ROST[ks[0]], B = ROST[ks[1]];
+      if (!A || !B) return render();
+      // keep the shorter, cleaner name; join their positions
+      var keep = norm(A.n).length && !/\bnew\b/i.test(A.n) ? ks[0] : ks[1], drop = keep === ks[0] ? ks[1] : ks[0];
+      var P = (ROST[keep].p || []).concat((ROST[drop].p || []).filter(function (q) { return (ROST[keep].p || []).indexOf(q) < 0; }));
+      save(keep, { n: ROST[keep].n, p: P, lock: ROST[keep].lock || null });
+      save(drop, null);
+      return render();
+    }
   });
   var bt = document.createElement("button");
   bt.id = "mplb";
@@ -6152,4 +6213,61 @@ function shareLineup(btn) {
     if (th && th.parentNode !== wrap) { wrap.insertBefore(th, wrap.firstChild); clearInterval(mv); }
     if (++tries > 30) clearInterval(mv);
   }, 100);
+})();
+
+
+/* ---------- player name suggestions: name + positions, clear even with many similar names ---------- */
+(function () {
+  var box = document.createElement("div");
+  box.className = "sug";
+  box.hidden = true;
+  document.body.appendChild(box);
+  var cur = null;
+  function hide() { box.hidden = true; cur = null; }
+  function used() {
+    try {
+      return CR.teams.w.pl.concat(CR.teams.b.pl).map(function (p) { return (p.n || "").trim().toLowerCase(); });
+    } catch (e) { return []; }
+  }
+  function show(inp) {
+    var q = inp.value.trim().toLowerCase(), u = used(), mine = q;
+    var L = Object.keys(ROST || {}).map(function (k) { return ROST[k]; }).filter(function (r) {
+      var n = (r.n || "").toLowerCase();
+      if (!q) return false;
+      if (n === mine) return false;
+      return n.split(/\s+/).some(function (w) { return w.indexOf(q) === 0; }) || n.indexOf(q) === 0;
+    }).sort(function (a, b) { return a.n.localeCompare(b.n); }).slice(0, 8);
+    if (!L.length) return hide();
+    cur = inp;
+    box.innerHTML = L.map(function (r) {
+      var taken = u.indexOf(r.n.toLowerCase()) >= 0;
+      return '<button type="button" data-n="' + esc(r.n) + '"' + (taken ? ' class="tk"' : "") + "><b>" + esc(r.n) + "</b><small>" +
+        (taken ? "already in a team" : esc((r.p || []).join(" · ")) || "Any position") + "</small></button>";
+    }).join("");
+    var rc = inp.getBoundingClientRect();
+    box.style.left = Math.max(8, rc.left) + "px";
+    box.style.width = Math.min(window.innerWidth - 16, Math.max(rc.width, 260)) + "px";
+    box.style.top = rc.bottom + window.scrollY + 4 + "px";
+    box.hidden = false;
+  }
+  document.addEventListener("input", function (e) {
+    if (e.target.classList && e.target.classList.contains("pn")) show(e.target);
+  });
+  document.addEventListener("focusin", function (e) {
+    if (!(e.target.classList && e.target.classList.contains("pn"))) hide();
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (!box.hidden && !box.contains(e.target) && e.target !== cur) hide();
+  });
+  box.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || !cur) return;
+    var inp = cur;
+    inp.value = b.dataset.n;
+    hide();
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  window.addEventListener("scroll", function () { if (cur) show(cur); }, { passive: true });
 })();
