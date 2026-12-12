@@ -6443,3 +6443,87 @@ function shareLineup(btn) {
   });
   window.addEventListener("scroll", hide, { passive: true });
 })();
+
+/* ---------- "Who am I?": each player opens the group link, picks his name, sees only his match ---------- */
+(function () {
+  if (!MID || !D || !D.w) return;
+  var KEY = "kl_me_" + MID;
+  var M = document.createElement("div");
+  M.className = "pinm mem";
+  document.body.appendChild(M);
+  var LCc = { A: "#e8b64a", M: "#3fb68b", D: "#4a8fe0", G: "#f2b01e" };
+  function me() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+  function setMe(v) { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} }
+  function timeline(t, n) {
+    var d = D[t], NPx = d[POS[0]] ? d[POS[0]].length : NPd, on = [];
+    for (var k = 0; k < NPx; k++) {
+      var q = null;
+      POS.forEach(function (p) { if (d[p][k] === n) q = p; });
+      if (!q && POS.indexOf("GK") < 0 && d.gk === n) q = "GK";
+      on.push(q);
+    }
+    var segs = [];
+    on.forEach(function (q, k) {
+      var L = segs[segs.length - 1];
+      if (L && L.q === q) L.n++; else segs.push({ q: q, k: k, n: 1 });
+    });
+    return { on: on, segs: segs, mins: on.filter(Boolean).length * PM, benches: segs.filter(function (s) { return !s.q; }).length };
+  }
+  function pick() {
+    var h = '<div class="pinc"><div class="mph"><b>Who are you?</b><button data-a="x" class="mpx">✕</button></div><p>Tap your name to see when you play and where.</p>';
+    ["w", "b"].forEach(function (t) {
+      var nm = teamNames(t), list = (D[t].all || []).concat(POS.indexOf("GK") < 0 && D[t].gk && D[t].gk !== "GK" ? [D[t].gk] : []);
+      h += '<h3 class="memh"><i class="memd ' + t + '"></i>' + (t === "w" ? "White" : "Black") + '</h3><div class="memg">' +
+        list.map(function (n) { return '<button data-t="' + t + '" data-n="' + esc(n) + '">' + esc(n) + "</button>"; }).join("") + "</div>";
+    });
+    M.innerHTML = h + "</div>";
+  }
+  function card(m) {
+    var t = m.t, n = m.n, T = timeline(t, n), cur = sec > 0 && sec < MT ? Math.min(LP, Math.floor(sec / PS)) : -1;
+    var lineOfQ = function (q) { return q === "GK" ? "G" : FIVE ? "M" : lineOf(q); };
+    var h = '<div class="pinc"><div class="mph"><span class="memt"><i class="memd ' + t + '"></i>' + (t === "w" ? "White" : "Black") + '</span><button data-a="x" class="mpx">✕</button></div>' +
+      '<div class="memn">' + esc(n) + "</div>";
+    // what's happening for me right now
+    if (cur >= 0) {
+      var nowQ = T.on[cur], nxt = null;
+      for (var k = cur + 1; k < T.on.length; k++) if (T.on[k] !== nowQ) { nxt = { k: k, q: T.on[k] }; break; }
+      h += '<div class="memnow ' + (nowQ ? "on" : "off") + '"><b>' + (nowQ ? "Now: " + (FIVE && nowQ !== "GK" ? "playing" : nowQ) : "Now: on the bench") + "</b>" +
+        (nxt ? "<small>" + (!nxt.q ? "You come off at " + nxt.k * PM + "'" : nowQ ? "At " + nxt.k * PM + "' you move to " + nxt.q : "You go in at " + nxt.k * PM + "'" + (FIVE ? "" : " · " + nxt.q)) + "</small>" : "<small>No more changes for you</small>") + "</div>";
+    }
+    h += '<div class="memtl">';
+    T.segs.forEach(function (s) {
+      var a = s.k * PM, b = (s.k + s.n) * PM, live = cur >= s.k && cur < s.k + s.n;
+      h += '<div class="memrow' + (live ? " mlv" : "") + (s.q ? "" : " mb0") + '"><span class="memtm">' + a + "' → " + Math.min(b, MT / 60) + "'</span>" +
+        (s.q ? '<span class="mempos" style="background:' + LCc[lineOfQ(s.q)] + '">' + (FIVE && s.q !== "GK" ? "Playing" : esc(s.q)) + "</span>" : '<span class="mempos mbn">Bench</span>') +
+        '<span class="memd2">' + s.n * PM + "'</span></div>";
+    });
+    h += '</div><div class="memsum"><span><b>' + T.mins + "'</b> playing</span><span><b>" + T.benches + "</b>× bench</span></div>" +
+      '<button data-a="ch" class="acx">Not you? Pick another name</button></div>';
+    M.innerHTML = h;
+  }
+  function render() { var m = me(); if (m && D[m.t] && (D[m.t].all || []).concat([D[m.t].gk]).indexOf(m.n) >= 0) card(m); else pick(); }
+  function openM() { M.classList.add("on"); render(); }
+  M.addEventListener("click", function (e) {
+    if (e.target === M) return M.classList.remove("on");
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.a === "x") return M.classList.remove("on");
+    if (b.dataset.a === "ch") { setMe(null); bt.innerHTML = "👤 Who am I?"; return pick(); }
+    if (b.dataset.n) { setMe({ t: b.dataset.t, n: b.dataset.n }); bt.innerHTML = "👤 " + esc(String(b.dataset.n).split(/\s+/)[0]); try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} return card(me()); }
+  });
+  setInterval(function () { if (M.classList.contains("on") && me()) card(me()); }, 5000);
+  var bt = document.createElement("button");
+  bt.id = "meb";
+  bt.className = "meb";
+  var m0 = me();
+  bt.innerHTML = m0 ? "👤 " + esc(String(m0.n).split(/\s+/)[0]) : "👤 Who am I?";
+  bt.onclick = openM;
+  var tb = document.querySelector(".topbar");
+  if (tb) tb.appendChild(bt); else document.body.appendChild(bt);
+  window.klMe = openM;
+  // first visit from the group link as a watcher: ask once
+  if (!m0 && document.body.classList.contains("viewer") && !sessionStorage.getItem("kl_me_ask")) {
+    try { sessionStorage.setItem("kl_me_ask", "1"); } catch (e) {}
+    setTimeout(openM, 1200);
+  }
+})();

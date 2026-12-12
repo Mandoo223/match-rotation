@@ -3708,3 +3708,29 @@ body #hv .hh{flex-wrap:wrap!important}
 @keyframes lnArm{to{box-shadow:0 0 0 6px rgba(220,38,38,.25)}}
 body.viewer .lnbt{display:none}
 .lnbt button{white-space:nowrap}
+/* Who am I */
+.meb{height:34px;padding:0 12px;border-radius:999px;font:inherit;font-weight:800;font-size:13px;color:#dcfce7;background:rgba(34,197,94,.14);border:1px solid rgba(74,222,128,.45);white-space:nowrap}
+.mem .pinc{text-align:left;width:100%;max-width:460px;max-height:88vh;overflow:auto}
+.memh{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:14px;color:#aeb9b4;text-transform:uppercase;letter-spacing:.08em}
+.memd{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #f1d27a}
+.memd.w{background:#f4f6f5}.memd.b{background:#141816}
+.memg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.memg button{padding:13px 10px;border-radius:14px;font:inherit;font-weight:800;font-size:15px;color:#eef;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);text-align:left}
+.memg button:active{background:rgba(241,210,122,.15)}
+.memt{display:flex;align-items:center;gap:8px;font-weight:800;color:#aeb9b4}
+.memn{font-size:32px;font-weight:900;color:#f3f6f4;margin:6px 0 12px;animation:cardIn .35s ease both}
+.memnow{padding:12px 14px;border-radius:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:2px}
+.memnow.on{background:rgba(34,197,94,.14);border:1px solid rgba(74,222,128,.45)}
+.memnow.off{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.memnow b{font-size:18px}.memnow small{font-size:14px;color:#f1d27a;font-weight:700}
+.memtl{display:flex;flex-direction:column;gap:6px}
+.memrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);animation:cardIn .35s ease both}
+.memrow:nth-child(2){animation-delay:.04s}.memrow:nth-child(3){animation-delay:.08s}.memrow:nth-child(4){animation-delay:.12s}.memrow:nth-child(5){animation-delay:.16s}.memrow:nth-child(6){animation-delay:.2s}
+.memrow.mlv{outline:2px solid #f1d27a;background:rgba(241,210,122,.08)}
+.memtm{width:118px;white-space:nowrap;font-weight:800;font-size:16px;color:#d7dfdb;font-variant-numeric:tabular-nums}
+.mempos{flex:1;text-align:center;padding:7px 10px;border-radius:999px;font-weight:900;font-size:16px;color:#0b0f0d}
+.mempos.mbn{color:#9fb0a8;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 8px,rgba(255,255,255,.02) 8px 16px);border:1px solid rgba(255,255,255,.1)}
+.memd2{width:44px;text-align:right;font-weight:800;color:#8fa29a;font-size:14px}
+.memsum{display:flex;justify-content:space-around;margin:14px 0 4px;padding:12px;border-radius:14px;background:rgba(241,210,122,.08);font-size:15px;color:#d7dfdb}
+.memsum b{color:#f1d27a;font-size:20px}
+.mem{z-index:130}
