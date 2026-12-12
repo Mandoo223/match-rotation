@@ -277,7 +277,10 @@ function genTeam(players, POSL, trials, pre, opt) {
   }
   for (var pass = 0; pass < 2 && !best; pass++) {
     var HARD = pass === 0;
+    var T0 = Date.now();
     for (var tr = 0; tr < trials || (!best && pass === 1 && tr < 300); tr++) {
+      // spend at most ~1.2 s looking for a better rotation, but always try at least 30
+      if (best && opt.tmax && tr >= 30 && Date.now() - T0 > opt.tmax) break;
       var ordN = names
           .filter(function (n) {
             return FX[n] !== 0;

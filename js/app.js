@@ -4550,9 +4550,10 @@ function rebuildT(t, pl, pre, ev, btn, xo) {
       return { n: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     }),
     POS,
-    40,
+    120,
     pre,
     {
+      tmax: 800,
       five: FIVE,
       mb: MBX(),
       mbm: 70,
@@ -5001,9 +5002,10 @@ $("eds").onclick = function () {
       return { n: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     }),
     POS,
-    40,
+    120,
     pre,
     {
+      tmax: 800,
       five: FIVE,
       mb: MBX(),
       mbm: 70,
