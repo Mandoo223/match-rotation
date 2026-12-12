@@ -165,6 +165,10 @@ with sync_playwright() as p:
         m.evaluate("EV=EV.filter(function(e){return e.t!=='g'});run=false;sec=MT;base=MT*1000;draw();upd()")
         m.wait_for_timeout(1300)
         assert m.evaluate("!document.getElementById('pkb').hidden"), "button hidden"
+        assert m.evaluate("document.querySelector('.pkq').classList.contains('on')"), "draw question not shown"
+        m.screenshot(path="/tmp/pkq.png")
+        m.click(".pkq button[data-q=pk]"); m.wait_for_timeout(300)
+        m.click(".pkm .pino"); m.wait_for_timeout(200)
         m.screenshot(path="/tmp/pk0.png"); print("PKB", m.evaluate("(function(){var b=document.getElementById(\"pkb\");var r=b.getBoundingClientRect();return JSON.stringify(r)+getComputedStyle(b.parentNode).display+\" \"+(document.elementFromPoint(r.x+5,r.y+5)||{}).className})()")); m.click("#pkb", timeout=4000); m.wait_for_timeout(300)
         seq=[("w",1),("b",1),("w",1),("b",0),("w",1),("b",1),("w",1),("b",0)]
         for k,ok in seq:

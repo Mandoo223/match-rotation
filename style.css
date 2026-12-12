@@ -3794,3 +3794,8 @@ body.board .lnx{display:block;position:fixed;top:calc(10px + env(safe-area-inset
 @media (orientation:portrait){body.board.mview .land{grid-template-columns:1fr;align-content:center}}
 .bdb{background:transparent!important;border:1px solid rgba(241,210,122,.45)!important;color:#f1d27a!important}
 body.board .lnsc{font-size:min(9vh,64px);color:#fff;font-weight:900}
+
+.pkq .pinc{text-align:center}
+.pkqb{display:grid;gap:10px;margin-top:14px}
+.pkqb button{font:inherit;font-weight:800;font-size:16px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e8efe9}
+.pkqb .pino{background:linear-gradient(180deg,#f1d27a,#c9a24a);color:#1a1408;border:0}

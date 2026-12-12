@@ -6701,6 +6701,29 @@ function pkWin() {
     if (!bt.hidden) bt.textContent = pkTxt() ? "🥅 Penalties " + pens("w") + "-" + pens("b") : "🥅 Penalties";
   }
   bt.onclick = function () { render(); M.classList.add("on"); };
+  // full time on a draw: ask once — finish as a draw, or go to penalties
+  var Q = document.createElement("div");
+  Q.className = "pinm pkq";
+  document.body.appendChild(Q);
+  var wasEnd = null;
+  function ask() {
+    Q.innerHTML = '<div class="pinc"><b>Full time · ' + score("w") + " – " + score("b") + '</b><p>It\'s a draw. How do you want to finish?</p>' +
+      '<div class="pkqb"><button data-q="fin">🤝 Finish as a draw</button><button data-q="pk" class="pino">🥅 Penalties</button></div></div>';
+    Q.classList.add("on");
+  }
+  Q.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (e.target !== Q && !b) return;
+    Q.classList.remove("on");
+    if (b && b.dataset.q === "pk") bt.onclick();
+  });
+  setInterval(function () {
+    var end = !run && sec >= MT, key = "kl_pkq_" + DB;
+    if (wasEnd === false && end && score("w") === score("b") && !document.body.classList.contains("viewer") && !pkTxt()) {
+      try { if (!localStorage.getItem(key)) { localStorage.setItem(key, "1"); ask(); } } catch (x) { ask(); }
+    }
+    wasEnd = end;
+  }, 700);
   M.addEventListener("click", function (e) {
     if (e.target === M) return M.classList.remove("on");
     var b = e.target.closest("button");
