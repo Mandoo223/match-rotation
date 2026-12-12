@@ -106,6 +106,12 @@ with sync_playwright() as p:
     check("no freezes > 200ms during match", not [x for x in lt if x > 200], lt)
     check("no interval leak", iv < 3, iv)
 
+    # every animation used in CSS must have its @keyframes
+    import re as _re
+    _css = open(__file__.rsplit("/tests/", 1)[0] + "/style.css").read()
+    _kf = set(_re.findall(r"@keyframes\s+([\w-]+)", _css))
+    _used = set(x for a in _re.findall(r"animation(?:-name)?\s*:\s*([^;}]+)", _css) for x in _re.findall(r"[A-Za-z][\w-]*", a)) - {"infinite","forwards","both","linear","ease","alternate","none","backwards","normal","reverse","s","ms","cubic-bezier","ease-in","ease-out","ease-in-out","steps","var","paused","running","end","start","important"}
+    check("all CSS animations exist", not (_used - _kf), sorted(_used - _kf)[:10])
     # ---- explore: every + menu action, taps, poster, landscape, end ----
     cons = []
     m.evaluate("""window._xs=[];new MutationObserver(function(ms){ms.forEach(function(mu){mu.addedNodes.forEach(function(n){if(n.querySelectorAll){var q=n.matches&&n.matches('img[src=x]')?[n]:[...n.querySelectorAll('img[src=x]')];q.forEach(function(i){var p=i;var path=[];while(p&&p!==document.body){path.push((p.id?'#'+p.id:'')+(p.className&&p.className.baseVal===undefined?'.'+String(p.className).split(' ')[0]:''));p=p.parentNode}_xs.push(path.join('<')+' :: '+new Error().stack.split('\\n').slice(1,4).join('|'))})}})})}).observe(document,{childList:true,subtree:true})""")
