@@ -7,6 +7,8 @@
 //   VAPID_PRIVATE_D  – private key "d" (base64url)
 //   VAPID_PUBLIC     – public key (base64url, same as VPUB in js/app.js)
 //   VAPID_SUBJECT    – "mailto:you@example.com"
+//   FB_SECRET        – Firebase Realtime Database secret: lets this worker write
+//                      matches for the app after checking who is asking (see /api/write)
 
 const FB = "https://match-rotation-default-rtdb.firebaseio.com/m";
 const PUB = "BPsjJo702JkWwnwVyl34NMKEHdouhP7TFXR0UsEQWY11z4943rSnNJ2EwRippeVw-47pjKJWKDGZfrho0e-b6lc"; // public key, same as VPUB in the app
@@ -16,8 +18,10 @@ export default {
   async scheduled(_ev, env, ctx) {
     ctx.waitUntil(run(env));
   },
-  // no public endpoints that send anything: notifications only come from the schedule
-  async fetch() {
+  // notifications only come from the schedule; the only public endpoint is the checked write API
+  async fetch(req, env) {
+    const u = new URL(req.url);
+    if (u.pathname === "/api/write") return writeApi(req, env);
     return new Response("KoraLog push worker\n");
   },
 };
@@ -154,4 +158,106 @@ async function sendPush(env, sub, text) {
     },
     body,
   });
+}
+
+
+/* ======================================================================
+   Write API: every change to a match goes through here.
+   The phone sends its sign-in token + the changes; the worker checks who it
+   is and whether they may control that match, refuses old versions of the
+   rotation, keeps the full history of every rotation version, then writes.
+   ====================================================================== */
+const ORIGINS = ["https://mandoo223.github.io"];
+const API_KEY = "AIzaSyCMIxGN-hUd3CpuM-uv9ZJyjRMD8uYculA";
+const ADMIN = "mandodoak12@gmail.com";
+function cors(req) {
+  const o = req.headers.get("origin") || "";
+  return {
+    "access-control-allow-origin": ORIGINS.includes(o) ? o : ORIGINS[0],
+    "access-control-allow-methods": "POST, OPTIONS",
+    "access-control-allow-headers": "content-type",
+    "access-control-max-age": "86400",
+    vary: "origin",
+  };
+}
+function jres(req, code, obj) {
+  return new Response(JSON.stringify(obj), { status: code, headers: { "content-type": "application/json", ...cors(req) } });
+}
+async function sget(env, path) {
+  const r = await fetch(FB + path + ".json?auth=" + encodeURIComponent(env.FB_SECRET), { cf: { cacheTtl: 0 } });
+  return r.ok ? r.json() : null;
+}
+async function sput(env, path, method, v) {
+  const r = await fetch(FB + path + ".json?auth=" + encodeURIComponent(env.FB_SECRET), {
+    method, body: method === "DELETE" ? undefined : JSON.stringify(v),
+  });
+  return r.ok;
+}
+async function whoIs(tok) {
+  if (!tok) return null;
+  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + API_KEY, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idToken: tok }),
+  });
+  if (!r.ok) return null;
+  const j = await r.json(), x = j.users && j.users[0];
+  return x ? { uid: x.localId, email: (x.email || "").toLowerCase(), ver: !!x.emailVerified } : null;
+}
+// paths a phone may change inside a match
+const OKP = /^(clock|plan|rev|ev|ev\/[\w-]+|hist\/\d+|upd\/[\w]+|subs\/[\w-]+|setup\/(plan|players|open|arch|pin|locked|name|f|iv|ms|rg|size|pos|xy|by|at)|)$/;
+async function writeApi(req, env) {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
+  if (req.method !== "POST") return jres(req, 405, { err: "POST only" });
+  if (!env.FB_SECRET) return jres(req, 503, { err: "not set up" });
+  let b;
+  try { b = await req.json(); } catch (e) { return jres(req, 400, { err: "bad json" }); }
+  const mid = String(b.mid || ""), ops = Array.isArray(b.ops) ? b.ops.slice(0, 20) : [];
+  if (!/^[\w-]{3,40}$/.test(mid) || !ops.length) return jres(req, 400, { err: "bad request" });
+  const me = await whoIs(b.tok);
+  if (!me) return jres(req, 401, { err: "sign-in expired" });
+  const admin = me.email === ADMIN && me.ver;
+  const [owner, open, name, rev, pin, ed, org] = await Promise.all([
+    sget(env, "/matches/" + mid + "/setup/owner"), sget(env, "/matches/" + mid + "/setup/open"),
+    sget(env, "/matches/" + mid + "/setup/name"), sget(env, "/matches/" + mid + "/rev"),
+    sget(env, "/pins/" + mid), sget(env, "/eds/" + mid + "/" + me.uid), sget(env, "/orgs/" + me.uid),
+  ]);
+  const exists = name != null, isOrg = !!org;
+  const creating = !exists && ops.length === 1 && ops[0].p === "" && ops[0].m === "PUT";
+  const may = admin || (creating && isOrg) || (owner && owner === me.uid) || open === true ||
+    (pin && ed === pin) || (exists && !owner && !pin && isOrg);
+  if (!may) return jres(req, 403, { err: "no control" });
+  for (const o of ops) {
+    const p = String(o.p == null ? "" : o.p), m = o.m || "PUT";
+    if (p === "@list" || p.indexOf("@list/") === 0) { if (!/^@list(\/(arch|run|base|t0|sk|sw|name|by|at|f|size|mt))?$/.test(p)) return jres(req, 400, { err: "path " + p }); continue; }
+    if (!["PUT", "PATCH", "DELETE"].includes(m) || !OKP.test(p)) return jres(req, 400, { err: "path " + p });
+    if (p === "" && m !== "PATCH" && !creating && !admin) return jres(req, 403, { err: "whole match" });
+    if (m === "DELETE" && p === "") return jres(req, 403, { err: "delete match" });
+    if (m === "PATCH" && o.v && typeof o.v === "object") {
+      for (const k of Object.keys(o.v)) if (!OKP.test(k)) return jres(req, 400, { err: "path " + k });
+    }
+    if (p === "setup/open" && !(admin || (owner && owner === me.uid))) return jres(req, 403, { err: "owner only" });
+    if (creating) o.v = Object.assign({}, o.v, { setup: Object.assign({}, o.v && o.v.setup, { owner: me.uid }) });
+  }
+  // the rotation is versioned: a save must carry exactly the next number
+  for (const o of ops) {
+    const v = o.v || {};
+    const nr = o.p === "rev" ? v : o.p === "" && o.m === "PATCH" ? v.rev : null;
+    if (nr != null && !creating && +nr !== (+rev || 0) + 1) return jres(req, 409, { err: "newer version on the server", rev: +rev || 0 });
+  }
+  for (const o of ops) {
+    const p = String(o.p == null ? "" : o.p);
+    const path = p.indexOf("@list") === 0 ? "/list/" + mid + p.slice(5) : "/matches/" + mid + (p ? "/" + p : "");
+    const ok = await sput(env, path, o.m || "PUT", o.v);
+    if (!ok) return jres(req, 502, { err: "write failed" });
+    // full history: every rotation version is kept
+    const v = o.v || {};
+    const plan = p === "setup/plan" ? v : p === "" ? (o.m === "PATCH" ? v["setup/plan"] : v.setup && v.setup.plan) : null;
+    if (plan && p.indexOf("@list") !== 0) {
+      const nr = p === "" && o.m === "PATCH" ? v.rev : p === "" ? 1 : (+rev || 0);
+      await sput(env, "/hx/" + mid + "/" + String(nr || Date.now()).padStart(6, "0"), "PUT", {
+        at: { ".sv": "timestamp" }, by: me.email ? me.email.split("@")[0] : "guest", plan,
+        players: p === "" ? (o.m === "PATCH" ? v["setup/players"] || null : (v.setup && v.setup.players) || null) : null,
+      });
+    }
+  }
+  return jres(req, 200, { ok: true });
 }

@@ -249,7 +249,9 @@ function klSafety(box) {
   Promise.all([
     fetch(AUD + ".json?orderBy=%22$key%22&limitToLast=40").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
     fetch(BKP + ".json?shallow=true").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch(HXU + ".json?shallow=true").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
   ]).then(function (rs) {
+    var hx = Object.keys(rs[2] || {}).sort().reverse();
     var A = rs[0] || {}, ks = Object.keys(A).sort().reverse(), bks = Object.keys(rs[1] || {}).sort().reverse();
     var ctl = window.klIsCtl && klIsCtl();
     var h = '<details class="kaud"><summary>📜 Changes (' + ks.length + ")</summary>" +
@@ -259,9 +261,28 @@ function klSafety(box) {
       h += '<details class="kaud"><summary>🛟 Backups (' + bks.length + ")</summary>" +
         (bks.length ? bks.map(function (k) { return '<div class="kar"><span>' + klHm(+k) + '</span><span>Backup<small>every 5 min</small></span><button data-bk="' + esc(k) + '">Restore</button></div>'; }).join("") : '<p class="mpe">First backup in a few minutes.</p>') +
         "</details>";
+    if (ctl && hx.length)
+      h += '<details class="kaud"><summary>🕘 Every rotation version (' + hx.length + ")</summary>" +
+        hx.map(function (k) { return '<div class="kar"><span>v' + (+k) + '</span><span>Rotation version ' + (+k) + "<small>" + (+k === REV ? "current" : "saved on the server") + "</small></span>" + (+k === REV ? "" : '<button data-hx="' + esc(k) + '">Restore</button>') + "</div>"; }).join("") +
+        "</details>";
     box.innerHTML = h;
   });
 }
+var HXU = DB.replace("/matches/", "/hx/");
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-hx]");
+  if (!b || !(window.klIsCtl && klIsCtl())) return;
+  if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Akid? dos tany"; setTimeout(function () { b.dataset.arm = ""; b.textContent = "Restore"; }, 3000); return; }
+  b.textContent = "…";
+  fetch(HXU + "/" + b.dataset.hx + ".json").then(function (r) { return r.json(); }).then(function (x) {
+    if (!x || !x.plan) return;
+    D = x.plan;
+    if (x.players && SETUP) SETUP.players = x.players;
+    savePlan(x.players || null);
+    klToast("Rage3t le version " + (+b.dataset.hx) + " ✓");
+    try { draw(); } catch (y) {}
+  });
+});
 document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("[data-bk]");
   if (!b || !(window.klIsCtl && klIsCtl())) return;

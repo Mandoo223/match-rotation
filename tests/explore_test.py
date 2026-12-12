@@ -25,7 +25,7 @@ def check(name, ok, info=""):
 
 
 def block(page):
-    page.route(lambda u: "firebaseio" in u or "googleapis" in u, lambda r: r.abort())
+    page.route(lambda u: "firebaseio" in u or "googleapis" in u or "workers.dev" in u, lambda r: r.abort())
 
 
 with sync_playwright() as p:
@@ -68,7 +68,7 @@ with sync_playwright() as p:
     m.add_init_script("(function(){var of=window.fetch;window.fetch=function(u){if(String(u)==='null'||u==null)console.warn('NULLFETCH '+new Error().stack.split('\\n').slice(1,5).join(' | '));return of.apply(this,arguments)}})()")
     m.on("console", lambda c: print(c.text[:400]) if "NULLFETCH" in c.text else None)
     m.route(
-        lambda u: "firebaseio" in u or "googleapis" in u,
+        lambda u: "firebaseio" in u or "googleapis" in u or "workers.dev" in u,
         lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"},
                             body=json.dumps(setup) if "setup.json" in r.request.url else "null"),
     )
@@ -257,7 +257,7 @@ with sync_playwright() as p:
     v = browser.new_page(viewport={"width": 390, "height": 844})
     v.on("pageerror", lambda e: errors.append("viewer: " + str(e)))
     v.add_init_script(skip_tour + ";localStorage.removeItem('kl_acc')")
-    v.route(lambda u: "firebaseio" in u or "googleapis" in u,
+    v.route(lambda u: "firebaseio" in u or "googleapis" in u or "workers.dev" in u,
             lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"},
                                 body=json.dumps(dict(setup, owner="someone")) if "setup.json" in r.request.url else "null"))
     v.goto(URL + "#m=test"); v.wait_for_timeout(2500)

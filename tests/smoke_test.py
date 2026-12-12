@@ -25,7 +25,7 @@ def check(name, ok, info=""):
 
 
 def block(page):
-    page.route(lambda u: "firebaseio" in u or "googleapis" in u, lambda r: r.abort())
+    page.route(lambda u: "firebaseio" in u or "googleapis" in u or "workers.dev" in u, lambda r: r.abort())
 
 
 with sync_playwright() as p:
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     m.on("pageerror", lambda e: errors.append(str(e)))
     m.add_init_script(skip_tour)
     m.route(
-        lambda u: "firebaseio" in u or "googleapis" in u,
+        lambda u: "firebaseio" in u or "googleapis" in u or "workers.dev" in u,
         lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"},
                             body=json.dumps(setup) if "setup.json" in r.request.url else "null"),
     )

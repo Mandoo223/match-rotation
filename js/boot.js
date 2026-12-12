@@ -13,13 +13,37 @@ var MID = (location.hash.match(/m=([\w-]+)/) || [])[1] || null,
 var LEG = MID === "boudy";
 var AK = "AIzaSyCMIxGN-hUd3CpuM-uv9ZJyjRMD8uYculA",
   AUTH = "";
+var KW = "https://koralog-push.mandodoak12.workers.dev/api/write";
 (function () {
   var f0 = window.fetch;
-  window.fetch = function (u, o) {
+  function direct(u, o) {
     if (typeof u === "string" && AUTH && u.indexOf("firebaseio.com") >= 0)
       u +=
         (u.indexOf("?") >= 0 ? "&" : "?") + "auth=" + encodeURIComponent(AUTH);
     return f0.call(window, u, o);
+  }
+  // Every change to a match goes through the KoraLog server, which checks who
+  // is asking and refuses old versions. If that server isn't reachable yet,
+  // fall back to writing directly (the database rules still protect it).
+  window.fetch = function (u, o) {
+    var m = o && o.method;
+    var hit = typeof u === "string" && m && m !== "GET" &&
+      u.match(/firebaseio\.com\/m\/(matches|list)\/([\w-]+)(\/[^?]*)?\.json/);
+    if (!hit) return direct(u, o);
+    var mid = hit[2], rest = (hit[3] || "").replace(/^\//, "");
+    var p = hit[1] === "list" ? "@list" + (rest ? "/" + rest : "") : rest;
+    var v = null;
+    try { v = o.body == null ? null : JSON.parse(o.body); } catch (e) { return direct(u, o); }
+    return f0.call(window, KW, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ tok: AUTH, mid: mid, ops: [{ p: p, m: m, v: v }] }),
+    }).then(function (r) {
+      if (r.status === 503 || r.status === 404) return direct(u, o);
+      // 403 = no control, 409 = someone saved a newer version: the app treats both like a refused write
+      if (r.status === 403 || r.status === 409) return new Response("null", { status: 401 });
+      return r;
+    }, function () { return direct(u, o); });
   };
 })();
 function authGet(force) {

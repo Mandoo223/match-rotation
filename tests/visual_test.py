@@ -49,7 +49,7 @@ def shot(page, name, full=False):
 
 
 def route(pg):
-    pg.route(lambda u: "firebaseio" in u or "googleapis" in u,
+    pg.route(lambda u: "firebaseio" in u or "googleapis" in u or "workers.dev" in u,
              lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"},
                                  body=json.dumps(SETUP) if "setup.json" in r.request.url else "null"))
 

@@ -42,7 +42,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.add_init_script("localStorage.setItem('rot1','{}');localStorage.setItem('kl_welcome','1');localStorage.setItem('kl_acc',JSON.stringify({email:'mandodoak12@gmail.com',uid:'t',name:'Mando'}))")
     page.route(
-        lambda u: "firebaseio" in u or "googleapis" in u,
+        lambda u: "firebaseio" in u or "googleapis" in u or "workers.dev" in u,
         lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"},
                             body=json.dumps(LIST) if "list.json" in r.request.url else "null"),
     )
