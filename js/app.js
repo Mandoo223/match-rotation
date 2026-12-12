@@ -752,6 +752,7 @@ function draw() {
       .filter(function (x) {
         return on.indexOf(x) < 0;
       })
+      .map(esc)
       .join(", ");
   var a = '<div class="tl2">',
     cur = CONF;

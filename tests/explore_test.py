@@ -50,8 +50,10 @@ with sync_playwright() as p:
             box.fill(EVIL if i == 0 else f"{team}{i}")
         page.evaluate("CR.teams[CR.t].pl.forEach(function(p){p.p=['ANY']})")
         page.fill("#cgk", team + "gk")
+    page.evaluate("window._clt=[];new PerformanceObserver(function(l){l.getEntries().forEach(function(e){_clt.push(Math.round(e.duration))})}).observe({entryTypes:['longtask']});window._ct0=performance.now()")
     page.click("#cgen")
     page.wait_for_timeout(8000)
+    print("build longtasks", page.evaluate("_clt"))
     check("7-a-side rotation builds", page.inner_text("#cerr") == "", page.inner_text("#cerr"))
     setup = page.evaluate(
         """(function(){var f=FORMS[CR.f];return {iv:CR.iv,ms:CR.ms,rg:CR.rg,size:CR.sz,name:'T',by:'me',at:1,f:CR.f,
@@ -91,8 +93,23 @@ with sync_playwright() as p:
     check("second yellow adds red", m.evaluate("EV.some(function(e){return e.t==='r'&&e.y2})"))
     check("names never run as code", not m.evaluate("!!window._x"))
 
+    # ---- performance: long tasks, draw cost, timer leaks ----
+    m.evaluate("""window._lt=[];new PerformanceObserver(function(l){l.getEntries().forEach(function(e){_lt.push(Math.round(e.duration))})}).observe({entryTypes:['longtask']});
+      window._iv=0;var si=setInterval;window.setInterval=function(){_iv++;return si.apply(this,arguments)};""")
+    t = m.evaluate("(function(){var a=performance.now();for(var i=0;i<50;i++)draw();return (performance.now()-a)/50})()")
+    for k in range(60):
+        m.evaluate(f"sec=PS*2+30+{k}*60;base=sec*1000;t0=now();draw()")
+        m.wait_for_timeout(120)
+    lt = m.evaluate("_lt"); iv = m.evaluate("_iv")
+    print("draw ms", round(t, 2), "longtasks", lt[:10], "intervals", iv)
+    check("draw under 16ms", t < 16, t)
+    check("no freezes > 200ms during match", not [x for x in lt if x > 200], lt)
+    check("no interval leak", iv < 3, iv)
+
     # ---- explore: every + menu action, taps, poster, landscape, end ----
     cons = []
+    m.evaluate("""window._xs=[];new MutationObserver(function(ms){ms.forEach(function(mu){mu.addedNodes.forEach(function(n){if(n.querySelectorAll){var q=n.matches&&n.matches('img[src=x]')?[n]:[...n.querySelectorAll('img[src=x]')];q.forEach(function(i){var p=i;var path=[];while(p&&p!==document.body){path.push((p.id?'#'+p.id:'')+(p.className&&p.className.baseVal===undefined?'.'+String(p.className).split(' ')[0]:''));p=p.parentNode}_xs.push(path.join('<')+' :: '+new Error().stack.split('\\n').slice(1,4).join('|'))})}})})}).observe(document,{childList:true,subtree:true})""")
+    m.on("requestfailed", lambda r: cons.append("REQ " + r.resource_type + " " + r.url[-60:]) if "firebaseio" not in r.url and "googleapis" not in r.url else None)
     m.on("console", lambda c: cons.append(c.text) if c.type == "error" else None)
     def tryit(name, fn):
         try:
@@ -126,6 +143,10 @@ with sync_playwright() as p:
         tryit("tab " + v, lambda v=v: (m.evaluate(f"document.querySelector('.bnav button[data-v={v}]').click()"), m.wait_for_timeout(250)))
     tryit("end match", lambda: m.evaluate("sec=MT*60+5>0?sec:sec; if(typeof endMatch==='function') endMatch(); draw()"))
     m.wait_for_timeout(800)
+    tryit("who am I", lambda: (m.evaluate("var b=document.getElementById('meb');b&&b.click()"), m.wait_for_timeout(400), m.evaluate("var b=document.querySelector('.mem.on button[data-n], .mem.on .pinc button:nth-of-type(2)');b&&b.click()"), m.wait_for_timeout(400), closeall()))
+    tryit("share sheet", lambda: (m.evaluate("var b=document.getElementById('qrb');b&&b.click()"), m.wait_for_timeout(500), closeall()))
+    m.wait_for_timeout(500)
+    print("XS", m.evaluate("_xs"))
     check("explore: no console errors", not cons, cons[:5])
 
     # viewer (no account) opens the same match
