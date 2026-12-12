@@ -6159,7 +6159,7 @@ function lineupCanvas(t) {
   var hY = gTop + 46;
   for (var k3 = 0; k3 < NPx; k3++) txt(String(k3 * PM), gx + k3 * cellW + cellW / 2, hY, 20, "#8fa29a", "center", 800);
   txt("min", gx + NPx * cellW + totW / 2, hY, 20, "#8fa29a", "center", 800);
-  var rowH = Math.min(48, (H - 80 - (hY + 24)) / Math.max(1, plist.length));
+  var rowH = Math.min(48, (H - 128 - (hY + 24)) / Math.max(1, plist.length));
   x.strokeStyle = "rgba(255,255,255,.05)"; x.lineWidth = 2;
   for (var k5 = 1; k5 < NPx; k5++) { x.beginPath(); x.moveTo(gx + k5 * cellW, hY + 20); x.lineTo(gx + k5 * cellW, hY + 24 + plist.length * rowH); x.stroke(); }
   plist.forEach(function (pp, ri) {
@@ -6191,7 +6191,23 @@ function lineupCanvas(t) {
     });
     txt(pp.mins + "'", gx + NPx * cellW + totW / 2, cy2 + 1, Math.round(rowH * 0.5), pp.mins >= 70 || FIVE ? gold : "#f87171", "center", 900);
   });
-  txt("Made with KoraLog", W / 2, H - 42, 24, "rgba(241,210,122,.7)", "center", 700);
+  // a friendly line so nobody minds 70 vs 80
+  var played = plist.map(function (pp) { return pp.mins; }).filter(function (v) { return v > 0; });
+  if (played.length) {
+    var lo = Math.min.apply(0, played), hi = Math.max.apply(0, played);
+    var ar = function (v) { return String(v).replace(/\d/g, function (c) { return "٠١٢٣٤٥٦٧٨٩"[c]; }); };
+    var note = lo === hi ? "الكل بيلعب " + ar(lo) + " دقيقة بالظبط ⚽" : "الكل بيلعب بين " + ar(lo) + " و " + ar(hi) + " دقيقة · التقسيم بالعدل والدور بيلف ⚽";
+    var ny = H - 92;
+    x.font = "800 28px " + F;
+    var nw = Math.min(W - 120, x.measureText(note).width + 56);
+    rr(W / 2 - nw / 2, ny - 30, nw, 60, 30);
+    x.fillStyle = "rgba(241,210,122,.12)"; x.fill();
+    x.strokeStyle = "rgba(241,210,122,.4)"; x.lineWidth = 2; x.stroke();
+    x.save(); x.direction = "rtl";
+    txt(note, W / 2, ny + 2, fitT(note, nw - 40, 28, 800), "#f6e7b8", "center", 800);
+    x.restore();
+  }
+  txt("Made with KoraLog", W / 2, H - 34, 22, "rgba(241,210,122,.6)", "center", 700);
   return c;
 }
 function shareLineup(btn) {
