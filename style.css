@@ -3614,3 +3614,11 @@ body.running .time{animation:clkB 2s ease-in-out infinite}
 .qrl.on{border-style:solid;background:rgba(241,210,122,.14)}
 .ctg{grid-column:1/-1}
 .bnav ~ * .ev, .ev{grid-template-columns:repeat(3,1fr)!important}
+
+/* editing a team: no bottom bar or + menu in the way */
+body.editing .bnav, body.editing .ev.evpop{display:none!important}
+body.editing #ed{padding-bottom:40px}
+
+.pnh{opacity:.85;border-style:dashed!important}
+.pnt{font-size:13px;font-weight:800;color:#fca5a5;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);padding:4px 10px;border-radius:99px}
+.pnx{font-size:14px;color:#9fb0a8;margin-top:8px;line-height:1.5}.pnx b{color:#f1d27a}

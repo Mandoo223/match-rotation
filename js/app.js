@@ -590,6 +590,12 @@ function analysis() {
       return b.on.filter(Boolean).length - a.on.filter(Boolean).length;
     })
     .forEach(function (p) {
+      var me = teamPlayers(team).filter(function (x) { return x.n === p.n; })[0];
+      if (me && me.from > LP && !p.on.some(Boolean)) {
+        h += '<div class="pcd pnh"><div class="pch"><b>' + esc(p.n) + '</b><span class="pnt">Not here yet</span></div>' +
+          '<div class="pnx">When he arrives: <b>+ → Who\'s here → Arrived</b>. He joins at the next substitution.</div></div>';
+        return;
+      }
       var pos = [],
         pm = {},
         off = [];
@@ -2001,6 +2007,12 @@ $("nb").onclick = function () {
   ev.addEventListener("click", function () {
     document.body.classList.remove("evo");
   });
+  // tap anywhere outside closes the + menu
+  document.addEventListener("click", function (e) {
+    if (!document.body.classList.contains("evo")) return;
+    if (e.target.closest(".ev") || e.target.closest(".bnav")) return;
+    document.body.classList.remove("evo");
+  }, true);
   show("m");
 })();
 
@@ -3723,6 +3735,11 @@ $("edb").onclick = function () {
   $("an").hidden = true;
   $("edb").hidden = true;
   $("ed").hidden = false;
+  document.body.classList.remove("evo");
+  document.body.classList.add("editing");
+  setTimeout(function () {
+    $("ed").scrollIntoView({ block: "start" });
+  }, 0);
   ED.op = -1;
   document.body.classList.add("editing");
   $("ede").textContent = "";
@@ -3733,6 +3750,7 @@ function edClose() {
   $("ed").hidden = true;
   $("an").hidden = false;
   $("edb").hidden = false;
+  document.body.classList.remove("editing");
 }
 $("edc").onclick = edClose;
 $("edx").onclick = function () {
