@@ -1624,8 +1624,14 @@ function obAdd(u, body, tn) {
   OB = OB.filter(function (x) {
     return x.u !== u;
   });
-  OB.push({ u: u, b: body });
+  OB.push({ u: u, b: body, at: tn || Math.round(now()) });
   obSave();
+}
+// a queued change is stale if someone else changed the same thing after it was made
+var STALE = /\/(setup\/plan|plan|setup\/players|clock)\.json$/;
+function updUrl(u) {
+  var m = u.match(/^(.*\/matches\/[^/]+)\/(.*)\.json$/);
+  return m ? m[1] + "/upd/" + m[2].replace(/\//g, "_") + ".json" : null;
 }
 var _obBusy = false;
 var _nrT = 0;
@@ -1651,9 +1657,20 @@ function obFlush() {
       obSave();
       return true;
     }
-    var it = OB[0];
-    return fetch(it.u, { method: "PUT", body: it.b })
+    var it = OB[0], uu = STALE.test(it.u) ? updUrl(it.u) : null;
+    var chk = uu && it.at ? fetch(uu).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null);
+    return chk.then(function (srv) {
+      if ((srv && srv > it.at) || (STALE.test(it.u) && !it.at)) {
+        // newer change already on the server: never overwrite it with an old one
+        OB.shift();
+        obSave();
+        if (window.pull) setTimeout(pull, 200);
+        return "skip";
+      }
+      return fetch(it.u, { method: "PUT", body: it.b });
+    })
       .then(function (r) {
+        if (r === "skip") return step();
         if (r.status === 401 || r.status === 403) {
           // first time: maybe the sign-in token expired, refresh and retry
           if (!it.au) {
@@ -1667,6 +1684,7 @@ function obFlush() {
           noRights();
           return step();
         }
+        if (r.ok && STALE.test(it.u) && updUrl(it.u)) fetch(updUrl(it.u), { method: "PUT", body: '{".sv":"timestamp"}' }).catch(function () {});
         if (!r.ok && r.status >= 400 && r.status < 500) {
           it.bad = (it.bad || 0) + 1;
           if (it.bad < 3) throw 0;
@@ -1728,6 +1746,7 @@ function rput(k, v) {
     fetch(u, { method: "PUT", body: body })
       .then(function (r) {
         if (!r.ok) throw 0;
+        if (STALE.test(u) && updUrl(u)) fetch(updUrl(u), { method: "PUT", body: '{".sv":"timestamp"}' }).catch(function () {});
       })
       .catch(function () {
         obAdd(u, body, tn);

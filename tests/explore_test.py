@@ -161,6 +161,12 @@ with sync_playwright() as p:
         print('HISTU', m.evaluate("!!document.getElementById('histu')")); m.evaluate("draw();var b=document.getElementById('histu');b.click();b.click()"); m.wait_for_timeout(500)
         assert m.evaluate("JSON.stringify(D)") != before, "plan not restored"
     tryit("undo rotation change", undo)
+    def stale():
+        r = m.evaluate("""(async function(){var puts=[];var of=window.fetch;window.fetch=function(u,o){u=String(u);if(/\\/upd\\//.test(u)&&!(o&&o.method))return Promise.resolve(new Response('999999999999'));if(o&&o.method==='PUT')puts.push(u);return Promise.resolve(new Response('null'))};
+          OB=[{u:DB+'/setup/plan.json',b:'{}',at:5},{u:DB+'/clock.json',b:'{}'},{u:DB+'/ev/x.json',b:'{}',at:5}];_obBusy=false;await obFlush();window.fetch=of;return JSON.stringify({left:OB.length,puts:puts.filter(function(x){return !/upd/.test(x)})})})()""")
+        import json as _j; d = _j.loads(r)
+        assert d["left"] == 0 and len(d["puts"]) == 1 and "/ev/" in d["puts"][0], r
+    tryit("old offline changes never overwrite newer ones", stale)
     tryit("+10 late", lambda: (m.evaluate("openXs('late')"), m.wait_for_timeout(300), closeall()))
     tryit("tap player", lambda: (m.evaluate("var p=document.querySelector('#pitch .pp, #pitch [data-n], #pitch .pl');p&&p.click()"), m.wait_for_timeout(400)))
     tryit("lineup poster", lambda: m.evaluate("typeof lineupCanvas==='function' ? (lineupCanvas('w')||1) : 1"))
