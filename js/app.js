@@ -6034,9 +6034,8 @@ function lineupCanvas(t) {
     if (n && (p !== "GK" || RGK)) starters.push(n);
   });
   var bench = (d.all || []).filter(function (n) { return starters.indexOf(n) < 0; });
-  var PX = 50, PY = 300, PW = W - 100, PH = 1060;
-  var subTop = PY + PH + 60 + 150, RH = 74;
-  var H = Math.max(1920, subTop + 100 + rows.length * RH + 100);
+  var PX = 50, PY = 285, PW = W - 100, PH = 860;
+  var subTop = PY + PH + 165, H = 1920;
   var c = document.createElement("canvas"), x = c.getContext("2d");
   c.width = W; c.height = H;
   function rr(a, b, w, h, r) {
@@ -6100,7 +6099,7 @@ function lineupCanvas(t) {
     var n = p === "GK" && !RGK ? (d.gk === "GK" ? "Goalkeeper" : d.gk) : d[p][0];
     if (!n || !XY[p]) return;
     var cx = PX + (XY[p][0] / 100) * PW, cy = PY + (XY[p][1] / 100) * PH - 30;
-    cy = Math.max(PY + 70, Math.min(PY + PH - 130, cy));
+    cy = Math.max(PY + 62, Math.min(PY + PH - 150, cy));
     var col = LCc[posOf(p)], info = NM[n] || {}, ini = info.i || n.slice(0, 2).toUpperCase();
     x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 18; x.shadowOffsetY = 6;
     x.beginPath(); x.arc(cx, cy, 50, 0, 7);
@@ -6121,7 +6120,7 @@ function lineupCanvas(t) {
     if (pt) pill(pt, cx, cy + 60 + sz + 20 + 26, col, "#0b0f0d", 22, 12);
   });
   // legend
-  var lgY = PY + PH + 46, lx = 70;
+  var lgY = PY + PH + 38, lx = 70;
   [["Attack", "A"], ["Midfield", "M"], ["Defense", "D"], ["Keeper", "G"]].forEach(function (L) {
     if (FIVE && (L[1] === "A" || L[1] === "D")) return;
     x.beginPath(); x.arc(lx + 10, lgY, 10, 0, 7); x.fillStyle = LCc[L[1]]; x.fill();
@@ -6129,7 +6128,7 @@ function lineupCanvas(t) {
     x.font = "700 24px " + F; lx += 30 + x.measureText(L[0]).width + 36;
   });
   // bench
-  var by = PY + PH + 110;
+  var by = PY + PH + 96;
   txt("BENCH", 70, by, 28, gold, "left", 900);
   var bx = 200;
   bench.forEach(function (n) {
@@ -6140,30 +6139,47 @@ function lineupCanvas(t) {
     txt(s2, bx + w / 2, by + 1, 30, "#eef3f0", "center", 800); bx += w + 12;
   });
   if (!bench.length) txt("—", 200, by, 30, "#9fb0a8", "left", 700);
-  // substitutions timeline
+  // substitutions: minute blocks in two columns, always fits the screen
   txt("SUBSTITUTIONS", 70, subTop, 28, gold, "left", 900);
-  var colO = 300, colI = 640, y0 = subTop + 100, lastM = null;
-  if (rows.length) {
-    txt("OUT", colO, subTop + 40, 22, "#f87171", "left", 900);
-    txt("IN", colI, subTop + 40, 22, "#4ade80", "left", 900);
-  }
-  rows.forEach(function (r, i) {
-    var y = y0 + i * RH;
-    if (r.m !== lastM) {
-      if (lastM !== null) { x.fillStyle = "rgba(255,255,255,.07)"; x.fillRect(70, y - RH / 2, W - 140, 2); }
-      pill(r.m + "'", 112, y, "rgba(241,210,122,.16)", gold, 28, 16);
-      lastM = r.m;
-    }
-    var pt = posTxt(r.q);
-    if (pt) pill(pt, 226, y, LCc[posOf(r.q)], "#0b0f0d", 22, 12);
-    var on = (NM[r.o] && NM[r.o].s) || r.o, inn = (NM[r.i] && NM[r.i].s) || r.i;
-    txt("▼", colO, y, 26, "#f87171", "left", 900);
-    txt(on, colO + 38, y + 1, fitT(on, colI - colO - 70, 32, 800), "#fecaca", "left", 800);
-    txt("▲", colI, y, 26, "#4ade80", "left", 900);
-    txt(inn, colI + 38, y + 1, fitT(inn, W - 70 - colI - 38, 32, 800), "#dcfce7", "left", 800);
+  txt("▼ out", 360, subTop + 1, 22, "#f87171", "left", 900);
+  txt("▲ in", 470, subTop + 1, 22, "#4ade80", "left", 900);
+  var blocks = [];
+  rows.forEach(function (r) {
+    var b = blocks[blocks.length - 1];
+    if (!b || b.m !== r.m) blocks.push((b = { m: r.m, r: [] }));
+    b.r.push(r);
   });
-  if (!rows.length) txt("No substitutions", 70, y0, 30, "#9fb0a8", "left", 700);
-  txt("Made with KoraLog", W / 2, H - 50, 26, "rgba(241,210,122,.75)", "center", 700);
+  var top = subTop + 44, avail = H - 90 - top, HB = 46, RH2 = 50;
+  var need = function (L) { return L.reduce(function (n, b) { return n + HB + b.r.length * RH2 + 10; }, 0); };
+  // split so both columns are about the same height
+  var cut = 0, best = 1e9;
+  for (var j = 0; j <= blocks.length; j++) {
+    var dd = Math.max(need(blocks.slice(0, j)), need(blocks.slice(j)));
+    if (dd < best) { best = dd; cut = j; }
+  }
+  var f = Math.min(1, avail / Math.max(1, best));
+  [blocks.slice(0, cut), blocks.slice(cut)].forEach(function (col, ci) {
+    var X = 60 + ci * ((W - 120) / 2 + 10), CW = (W - 120) / 2 - 10, y = top;
+    col.forEach(function (b) {
+      rr(X, y, CW, (HB + b.r.length * RH2) * f, 18 * f); x.fillStyle = "rgba(255,255,255,.035)"; x.fill();
+      pill(b.m + "'", X + 48 * f + 6, y + (HB / 2) * f + 4, "rgba(241,210,122,.18)", gold, Math.round(26 * f), 14 * f);
+      b.r.forEach(function (r, i) {
+        var yy = y + (HB + i * RH2 + RH2 / 2) * f;
+        var pt = posTxt(r.q), xx = X + 18;
+        if (pt) { var pw = pill(pt, X + 18 + 34 * f, yy, LCc[posOf(r.q)], "#0b0f0d", Math.round(20 * f), 10 * f); xx = X + 18 + 34 * f + pw / 2 + 12; }
+        var on = (NM[r.o] && NM[r.o].s) || r.o, inn = (NM[r.i] && NM[r.i].s) || r.i;
+        var half = (X + CW - 14 - xx) / 2;
+        var fz = Math.round(28 * f);
+        txt("▼", xx, yy, Math.round(20 * f), "#f87171", "left", 900);
+        txt(on, xx + 24 * f, yy + 1, fitT(on, half - 30 * f, fz, 800), "#fecaca", "left", 800);
+        txt("▲", xx + half, yy, Math.round(20 * f), "#4ade80", "left", 900);
+        txt(inn, xx + half + 24 * f, yy + 1, fitT(inn, half - 30 * f, fz, 800), "#dcfce7", "left", 800);
+      });
+      y += (HB + b.r.length * RH2 + 10) * f;
+    });
+  });
+  if (!rows.length) txt("No substitutions", 70, top + 30, 30, "#9fb0a8", "left", 700);
+  txt("Made with KoraLog", W / 2, H - 42, 24, "rgba(241,210,122,.7)", "center", 700);
   return c;
 }
 function shareLineup(btn) {
