@@ -3896,14 +3896,24 @@ function rxs() {
   if (XS.m === "ci") {
     $("xsT").textContent = "Check-in";
     XS.away = XS.away || {};
-    var ciP = teamPlayers(t).filter(function (p) {
-        return !(p.from != null && p.from > K);
-      }),
+    XS.ciI = XS.ciI || {};
+    var ciP = teamPlayers(t);
+    if (!XS.ciI[t]) {
+      // players already marked "not here" start as ✕ — tap them when they arrive
+      XS.ciI[t] = 1;
+      ciP.forEach(function (p) {
+        if (p.from != null && p.from > K) XS.away[t + "|" + p.n] = true;
+      });
+    }
+    var wasOff = function (p) { return p.from != null && p.from > K; },
       nAway = ciP.filter(function (p) {
-        return XS.away[t + "|" + p.n];
+        return XS.away[t + "|" + p.n] && !wasOff(p);
+      }).length,
+      nBack = ciP.filter(function (p) {
+        return !XS.away[t + "|" + p.n] && wasOff(p);
       }).length;
     h +=
-      '<p class="xnote">Tap who is NOT here yet. They wait on the bench and come in after the time you pick. Late → Arrived brings one in earlier.</p><div class="pl2 ci">' +
+      '<p class="xnote">Tap a name to switch ✓ here / ✕ not here. When someone arrives, tap him back to ✓ and confirm.</p><div class="pl2 ci">' +
       ciP
         .map(function (p) {
           var a = XS.away[t + "|" + p.n];
@@ -3925,9 +3935,12 @@ function rxs() {
           })
           .join("") +
         "</div>";
-    h += nAway
-      ? '<button class="xgo" id="xgo">Confirm — ' + nAway + " not here</button>"
-      : '<p class="xnote">Everyone is here 👍</p>';
+    var still = ciP.filter(function (p) { return XS.away[t + "|" + p.n]; }).length;
+    h += nAway || nBack
+      ? '<button class="xgo" id="xgo">Confirm' + (nBack ? " — " + nBack + " arrived" : "") + (nAway ? " — " + nAway + " not here" : "") + "</button>"
+      : still
+        ? '<p class="xnote">' + still + " not here yet. Tap a name when he arrives.</p>"
+        : '<p class="xnote">Everyone is here 👍</p>';
     $("xsB").innerHTML = h;
     return;
   }
@@ -4291,7 +4304,7 @@ function rebuildT(t, pl, pre, ev, btn) {
       return { n: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     }),
     POS,
-    100,
+    40,
     pre,
     {
       five: FIVE,
@@ -4481,9 +4494,15 @@ $("xsB").onclick = function (e) {
   var pl = teamPlayers(t);
   if (XS.m === "ci") {
     var gone = pl.filter(function (p) {
-      return XS.away[t + "|" + p.n] && !(p.from != null && p.from > K);
+        return XS.away[t + "|" + p.n] && !(p.from != null && p.from > K);
+      }),
+      back = pl.filter(function (p) {
+        return !XS.away[t + "|" + p.n] && p.from != null && p.from > K;
+      });
+    if (!gone.length && !back.length) return;
+    back.forEach(function (me) {
+      delete me.from;
     });
-    if (!gone.length) return;
     if (pl.length - gone.length < POS.length)
       return ($("xsE").textContent = "Not enough players here to start");
     var ciJ = XS.ciM ? Math.min(LP, K + Math.max(1, Math.ceil(XS.ciM / PM))) : LP + 1;
@@ -4508,7 +4527,9 @@ $("xsB").onclick = function (e) {
       t,
       pl,
       pre,
-      { t: "l", k: t, p: gone.map(function (p) { return p.n; }).join(", "), m: curMin(), j: ciJ * PM },
+      gone.length
+        ? { t: "l", k: t, p: gone.map(function (p) { return p.n; }).join(", "), m: curMin(), j: ciJ * PM }
+        : { t: "l", k: t, p: back.map(function (p) { return p.n; }).join(", "), m: curMin(), j: K * PM },
       b,
     );
     return;
@@ -4702,7 +4723,7 @@ $("eds").onclick = function () {
       return { n: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
     }),
     POS,
-    100,
+    40,
     pre,
     {
       five: FIVE,
