@@ -416,7 +416,7 @@ function genTeam(players, POSL, trials, pre, opt) {
             if (BB < 0) break;
             BB = Math.min(BB, MS);
             var ab = bench.filter(function (n) {
-              return !(FROM[n] > k);
+              return !(FROM[n] > k) && !(RET[n] > k);
             });
             BB = Math.min(BB, ab.length);
             if (cand.length < BB) continue;

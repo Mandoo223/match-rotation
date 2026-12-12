@@ -53,4 +53,12 @@ function on(plan, n, k, pos) { return pos.some((q) => plan[q][k] === n); }
   for (let k = 0; k < 9; k++) POS.forEach((q) => { if (r.plan[q][k] === "any") lines[lineOf(q)] = 1; });
   check("Any player uses 2+ lines", Object.keys(lines).length >= 2, Object.keys(lines).join(""));
 }
+// light injury with a later return: he must not come back before his minute
+{
+  const pl = [...Array(12)].map((_, i) => ({ n: "p" + i, p: [POS[i % 10], POS[(i + 3) % 10]] }));
+  pl[0].ret = 4;
+  const r = genTeam(pl, POS, 40, null, { np: 9, m: 0, ms: 2, mb: 2, mbm: 70 });
+  const early = [1, 2, 3].some((k) => POS.some((q) => r.plan && r.plan[q][k] === "p0"));
+  check("injured player waits until his return minute", !r.err && !early, r.err || "came back early");
+}
 process.exit(fail ? 1 : 0);

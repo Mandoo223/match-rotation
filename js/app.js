@@ -4260,6 +4260,8 @@ function rxs() {
       onN = on.map(function (x) {
         return x.n;
       });
+    if (XS.rt == null || XS.rt <= K || XS.rt >= NPd) XS.rt = Math.min(K + 1, NPd - 1);
+    var RT = XS.rt;
     var canL = K + 1 < NPd,
       onNs = onField(t, K).map(function (x) {
         return x.n;
@@ -4300,15 +4302,20 @@ function rxs() {
         ? '<button data-lt="1" class="' +
           (XS.lt ? "on" : "") +
           '"><i>🩹</i><b>Light</b><small>Back at ' +
-          (K + 1) * PM +
+          RT * PM +
           "'</small></button>"
         : "") +
       "</div>";
+    if (XS.lt && canL) {
+      h += '<p class="xnote"><b>Back at minute</b></p><div class="rtp">';
+      for (var rk = K + 1; rk < NPd; rk++) h += '<button data-rt="' + rk + '" class="' + (rk === RT ? "on" : "") + '">' + rk * PM + "'</button>";
+      h += "</div>";
+    }
     h +=
       '<p class="xnote">' +
       (XS.lt
         ? "Who got a knock? He leaves now and comes back on at minute " +
-          (K + 1) * PM +
+          RT * PM +
           ". The rotation is rebuilt around it."
         : "Who got injured? He leaves now and the rest of the match is rebuilt without him.") +
       '</p><div class="pl2">';
@@ -4658,8 +4665,14 @@ $("xsB").onclick = function (e) {
     rebuildT(t, pl2, pre2, { t: "iv", k: t, p: sn, m: curMin() }, b);
     return;
   }
+  if (b.dataset.rt != null) {
+    XS.rt = +b.dataset.rt;
+    rxs();
+    return;
+  }
   if (b.dataset.lt != null) {
     XS.lt = b.dataset.lt === "1";
+    XS.rt = null;
     rxs();
     return;
   }
@@ -4803,13 +4816,13 @@ $("xsB").onclick = function (e) {
       if (pre[K][q] === XS.p) pre[K][q] = XS.y;
     });
     pl.forEach(function (p) {
-      if (p.n === XS.p) p.ret = K + 1;
+      if (p.n === XS.p) p.ret = Math.max(K + 1, XS.rt || K + 1);
     });
     rebuildT(
       t,
       pl,
       pre,
-      { t: "i", lt: 1, k: t, p: XS.p, a: XS.y, m: curMin(), j: (K + 1) * PM },
+      { t: "i", lt: 1, k: t, p: XS.p, a: XS.y, m: curMin(), j: Math.max(K + 1, XS.rt || K + 1) * PM },
       b,
     );
     return;

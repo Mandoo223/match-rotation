@@ -3815,3 +3815,4 @@ body.viewer #histu{display:none}
 #kbar{position:fixed;left:0;right:0;top:0;z-index:300;display:none;align-items:center;justify-content:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#5b1a1a;color:#fff;font-weight:800;font-size:13px;text-align:center}
 #kbar.on{display:flex}#kbar.st{background:#7a4b00}
 #kbar button{font:inherit;font-weight:900;padding:6px 12px;border-radius:10px;border:0;background:#fff;color:#111}
+.rtp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.rtp button{font:inherit;font-weight:800;padding:9px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#e8efe9}.rtp button.on{background:linear-gradient(180deg,#f1d27a,#c9a24a);color:#1a1408;border:0}
