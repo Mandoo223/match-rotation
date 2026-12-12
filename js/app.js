@@ -5395,6 +5395,15 @@ function pinH(p) {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
 }
+// owner device: opened once with #owner=<secret>, controls every match
+var OWNER_H = "3c7b729d3f1decb1";
+try {
+  var om = location.hash.match(/[&#]owner=(\d+)/);
+  if (om) {
+    if (pinH(om[1]) === OWNER_H) localStorage.setItem("kl_owner", OWNER_H);
+    history.replaceState(null, "", location.pathname + location.search + (MID ? "#m=" + MID : ""));
+  }
+} catch (e) {}
 (function () {
   if (!MID || !SETUP) return;
   var K = "kl_ctl_" + MID;
@@ -5423,6 +5432,7 @@ function pinH(p) {
   function isCtl() {
     try {
       if (!SETUP.pin) return true;
+      if (localStorage.getItem("kl_owner") === OWNER_H) return true;
       if (localStorage.getItem(K) === SETUP.pin) return remember(SETUP.pin), true;
       if (myPins().indexOf(SETUP.pin) >= 0) return localStorage.setItem(K, SETUP.pin), true;
       return false;
@@ -5448,7 +5458,7 @@ function pinH(p) {
     else if (SETUP.pin) h = "<b>Match locked</b><p>Only people with the PIN can control it. Set a new PIN or remove the lock.</p>";
     else h = "<b>Lock this match</b><p>Set a 4-digit PIN. Everyone can still watch, but only people with the PIN can control it.</p>";
     m.innerHTML = '<div class="pinc">' + h +
-      '<input id="pini" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4-digit PIN"><div class="pine" id="pine"></div><div class="pina">' +
+      '<input id="pini" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4-digit PIN"><div class="pine" id="pine"></div><div class="pina">' +
       (c && SETUP.pin ? '<button data-a="rm" class="pinx">Remove lock</button>' : "") +
       '<button data-a="close">Cancel</button><button data-a="ok" class="pino">' + (c ? "Save PIN" : "Unlock") + "</button></div></div>";
     m.classList.add("on");
@@ -5463,6 +5473,10 @@ function pinH(p) {
     if (a === "rm") {
       SETUP.pin = null; rput("setup/pin", null);
       try { localStorage.removeItem(K); } catch (x) {}
+      m.classList.remove("on"); return ui();
+    }
+    if (/^\d{8}$/.test(v) && pinH(v) === OWNER_H) {
+      try { localStorage.setItem("kl_owner", OWNER_H); } catch (x) {}
       m.classList.remove("on"); return ui();
     }
     if (!/^\d{4}$/.test(v)) { document.getElementById("pine").textContent = "Enter 4 digits"; return; }
