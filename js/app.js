@@ -658,7 +658,7 @@ function analysis() {
     });
   $("anT").textContent =
     "Player summary — " + (team === "w" ? "White" : "Black");
-  $("an").innerHTML = fairH() + h;
+  $("an").innerHTML = h;
 }
 function draw() {
   var d = D[team];
@@ -2994,6 +2994,10 @@ function saveRost(pl) {
   pl.forEach(function (p) {
     if (p.n) rp[rkey(p.n)] = { n: p.n, p: p.p, lock: p.lock || null };
   });
+  try {
+    var g = JSON.parse(localStorage.getItem("kl_rgone") || "[]").filter(function (x) { return !rp[x]; });
+    localStorage.setItem("kl_rgone", JSON.stringify(g));
+  } catch (e) {}
   fetch(rosterU(), {
     method: "PATCH",
     body: JSON.stringify(rp),
@@ -3027,6 +3031,16 @@ function loadRost() {
     })
     .then(function (o) {
       ROST = o || {};
+      // names the organiser merged/deleted stay gone even if the server copy is stale
+      try {
+        var gone = JSON.parse(localStorage.getItem("kl_rgone") || "[]");
+        gone.forEach(function (k) {
+          if (ROST[k]) {
+            delete ROST[k];
+            fetch(rosterU().replace(".json", "/" + encodeURIComponent(k) + ".json"), { method: "DELETE" }).catch(function () {});
+          }
+        });
+      } catch (e) {}
       $("rost").innerHTML = Object.keys(ROST)
         .map(function (k) {
           return (
@@ -5235,152 +5249,6 @@ $("shr").onclick = function () {
   shareCard(this);
 };
 
-function fairData(t) {
-  var d = D[t],
-    FXp = {};
-  teamPlayers(t).forEach(function (p) {
-    if (p.off != null && p.off !== "") FXp[p.n] = 1;
-  });
-  var names = d.all.slice(),
-    S = POS.length,
-    K = Math.min(NPd, Math.floor(sec / PS) + (sec > 0 ? 1 : 0)),
-    rows = names.map(function (n) {
-      var pl = 0,
-        tot = 0;
-      for (var k = 0; k < NPd; k++) {
-        var on = POS.some(function (q) {
-          return d[q][k] === n;
-        });
-        if (on) {
-          tot++;
-          if (k < K) pl++;
-        }
-      }
-      return { n: n, pl: pl * PM, tot: tot * PM };
-    });
-  var fx = rows.filter(function (r) {
-      return FXp[r.n];
-    }),
-    fr = rows.filter(function (r) {
-      return !FXp[r.n];
-    }),
-    left =
-      NPd * S * PM -
-      fx.reduce(function (a, r) {
-        return a + r.tot;
-      }, 0),
-    fair = fr.length ? left / fr.length : 0;
-  rows.forEach(function (r) {
-    r.fx = !!FXp[r.n];
-    r.d = r.fx ? 0 : Math.round(r.tot - fair);
-  });
-  return {
-    rows: rows.sort(function (a, b) {
-      return a.d - b.d;
-    }),
-    fair: Math.round(fair),
-    S: S,
-  };
-}
-function fairH() {
-  return "";
-  if (!D || !D[team] || !D[team].all) return "";
-  var F = fairData(team),
-    bad = F.rows.filter(function (r) {
-      return !r.fx && Math.abs(r.d) > PM;
-    }).length,
-    h =
-      '<div class="fair"><div class="fairh"><div><b>Fairness</b><small>Fair share ≈ ' +
-      F.fair +
-      "' each · " +
-      (bad
-        ? bad + " player" + (bad > 1 ? "s" : "") + " off balance"
-        : "everyone balanced ✓") +
-      "</small></div>" +
-      (bad && sec < MT
-        ? '<button class="fairb" id="fairb">Balance now</button>'
-        : "") +
-      "</div>";
-  var mx =
-    Math.max.apply(
-      null,
-      F.rows
-        .map(function (r) {
-          return r.tot;
-        })
-        .concat([F.fair]),
-    ) || 1;
-  F.rows.forEach(function (r) {
-    var cl = r.d < -PM ? "lo" : r.d > PM ? "hi" : "ok";
-    h +=
-      '<div class="frow ' +
-      cl +
-      '"><span class="fn">' +
-      esc(r.n) +
-      '</span><span class="fbar"><i style="width:' +
-      (r.tot / mx) * 100 +
-      '%"></i><em style="left:' +
-      (F.fair / mx) * 100 +
-      '%"></em><u style="width:' +
-      (r.pl / mx) * 100 +
-      '%"></u></span><span class="fd">' +
-      (r.fx ? "set" : (r.d > 0 ? "+" : "") + r.d + "'") +
-      "</span></div>";
-  });
-  return (
-    h +
-    '<div class="flg"><span><u></u>played</span><span><i></i>planned</span><span><em></em>fair share</span></div></div>'
-  );
-}
-document.addEventListener("click", function (e) {
-  var b = e.target.closest && e.target.closest("#fairb");
-  if (!b) return;
-  var t = team,
-    K = Math.min(LP, Math.floor(sec / PS)),
-    pre = null;
-  if (sec > 0) {
-    pre = [];
-    for (var k = 0; k <= K; k++) {
-      var a = {};
-      POS.forEach(function (q) {
-        a[q] = D[t][q][k];
-      });
-      pre.push(a);
-    }
-  }
-  var pl = teamPlayers(t)
-    .filter(function (p) {
-      return D[t].all.indexOf(p.n) >= 0;
-    })
-    .map(function (p) {
-      return { n: p.n, p: p.p, off: p.off, sb: p.sb, lock: p.lock, ret: p.ret, mp: p.mp, from: p.from };
-    });
-  b.textContent = "Balancing…";
-  b.disabled = true;
-  genAsync(pl, POS, 100, pre, {
-    five: FIVE,
-    mb: MBX(),
-    mbm: 70,
-    mbSoft: 0,
-    np: NPd,
-    m: MSUB,
-    ms: Math.max(2, Math.ceil(20 / PM)),
-  }).then(function (g) {
-    if (g.err) {
-      b.textContent = g.err;
-      return;
-    }
-    var np = g.plan;
-    np.gk = D[t].gk;
-    np.dot = D[t].dot;
-    var nd = { w: D.w, b: D.b };
-    nd[t] = np;
-    D = nd;
-    rput("setup/plan", D);
-    rput("plan", { w: D.w, b: D.b });
-    draw();
-  });
-});
 
 function flipP(d) {
   var p = $("pitch");
@@ -6357,6 +6225,11 @@ function shareLineup(btn) {
       method: v ? "PUT" : "DELETE",
       body: v ? JSON.stringify(v) : undefined,
     }).catch(function () {});
+    try {
+      var g = JSON.parse(localStorage.getItem("kl_rgone") || "[]").filter(function (x) { return x !== k; });
+      if (!v) g.push(k);
+      localStorage.setItem("kl_rgone", JSON.stringify(g.slice(-300)));
+    } catch (e) {}
     if (v) ROST[k] = v;
     else delete ROST[k];
   }
@@ -6401,7 +6274,7 @@ function shareLineup(btn) {
     M.classList.add("on");
     render();
     loadRost();
-    setTimeout(render, 900);
+    setTimeout(function () { if (M.classList.contains("on")) render(); }, 900);
   }
   M.addEventListener("input", function (e) {
     if (e.target.id !== "mpq") return;
