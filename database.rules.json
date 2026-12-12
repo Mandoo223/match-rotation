@@ -1,0 +1,37 @@
+{
+  "rules": {
+    "m": {
+      "matches": {
+        "$mid": {
+          ".read": true,
+          ".write": "auth != null && (!data.exists() || !data.child('setup/owner').exists() && !root.child('m/pins/' + $mid).exists() || data.child('setup/owner').val() === auth.uid || root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val())",
+          "subs": { "$k": { ".write": "auth != null" } }
+        }
+      },
+      "list": {
+        ".read": true,
+        "$mid": {
+          ".write": "auth != null && (!root.child('m/matches/' + $mid).exists() || !root.child('m/matches/' + $mid + '/setup/owner').exists() && !root.child('m/pins/' + $mid).exists() || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid || root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val())"
+        }
+      },
+      "pins": {
+        "$mid": {
+          ".read": false,
+          ".write": "auth != null && (!root.child('m/matches/' + $mid + '/setup/owner').exists() && (!data.exists() || root.child('m/eds/' + $mid + '/' + auth.uid).val() === data.val()) || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid)"
+        }
+      },
+      "eds": {
+        "$mid": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && (newData.val() === root.child('m/pins/' + $mid).val() || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid || !root.child('m/pins/' + $mid).exists())"
+          }
+        }
+      },
+      "roster": { ".read": true, ".write": "auth != null" },
+      "match": { ".read": true, ".write": "auth != null" },
+      "subs": { ".read": false, ".write": "auth != null" },
+      "nstate": { ".read": true, ".write": "auth != null" }
+    }
+  }
+}

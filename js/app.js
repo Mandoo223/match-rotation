@@ -1642,6 +1642,12 @@ function apply(o) {
   if (o.setup && o.setup.plan && o.setup.plan.w && o.setup.plan.b) {
     D = o.setup.plan;
     if (o.setup.players && SETUP) SETUP.players = o.setup.players;
+    if (SETUP) {
+      SETUP.locked = o.setup.locked || null;
+      SETUP.owner = o.setup.owner || null;
+      SETUP.pin = o.setup.pin || null;
+      if (window.klPinUi) klPinUi();
+    }
   }
   var c = o.clock || { base: 0, t0: 0, run: false };
   var oe = o.ev || {};
@@ -5407,20 +5413,62 @@ try {
 } catch (e) {}
 (function () {
   if (!MID || !SETUP) return;
-  var K = "kl_ctl_" + MID;
+  // PIN lock. The PIN hash lives in /pins/<id> (nobody can read it once the
+  // database rules are on). Unlocking writes /eds/<id>/<uid>=hash, which the
+  // rules accept only when it matches. SETUP.locked tells everyone it's locked.
+  var K = "kl_ctl_" + MID,
+    PINU = FB + "/pins/" + MID + ".json";
+  function edU() { return FB + "/eds/" + MID + "/" + (myUid() || "x") + ".json"; }
+  function locked() { return !!(SETUP.locked || SETUP.pin); }
+  function put(u, v) {
+    return fetch(u, { method: v === null ? "DELETE" : "PUT", body: v === null ? undefined : JSON.stringify(v) })
+      .then(function (r) { return r.ok; })
+      .catch(function () { return false; });
+  }
+  // true/false when the PIN can be checked here (old matches, or rules not on yet); null when only the server can tell
+  function localCheck(hh) {
+    if (SETUP.pin) return Promise.resolve(hh === SETUP.pin);
+    return fetch(PINU)
+      .then(function (r) { return r.ok ? r.json().then(function (v) { return v ? v === hh : null; }) : null; })
+      .catch(function () { return null; });
+  }
+  function tryUnlock(hh) {
+    return localCheck(hh).then(function (ok) {
+      if (ok === false) return false;
+      return put(edU(), hh).then(function (w) {
+        if (!w) return false;
+        try { localStorage.setItem(K, hh); } catch (x) {}
+        remember(hh);
+        return true;
+      });
+    });
+  }
+  function setPin(hh) {
+    // order matters for the database rules: PIN first, then my editor key, then the public flag
+    return put(PINU, hh)
+      .then(function () { return put(edU(), hh); })
+      .then(function () {
+        try { localStorage.setItem(K, hh); } catch (x) {}
+        remember(hh);
+        SETUP.locked = true;
+        rput("setup/locked", true);
+        if (SETUP.pin) { SETUP.pin = null; rput("setup/pin", null); }
+        return true;
+      });
+  }
+  function clearPin() {
+    put(PINU, null);
+    SETUP.locked = null;
+    SETUP.pin = null;
+    rput("setup/locked", null);
+    rput("setup/pin", null);
+  }
   try {
     var pend = localStorage.getItem("kl_ctl_pending");
     if (pend && SETUP.pin === pend) { localStorage.setItem(K, pend); localStorage.removeItem("kl_ctl_pending"); }
   } catch (e) {}
-  try {
-    var cm = location.hash.match(/[&#]c=([0-9a-f]+)/);
-    if (cm) {
-      if (SETUP.pin && cm[1] === SETUP.pin) localStorage.setItem(K, cm[1]);
-      history.replaceState(null, "", location.pathname + location.search + "#m=" + MID);
-    }
-  } catch (e) {}
   window.klIsCtl = function () { return isCtl(); };
-  // the owner usually reuses one PIN: any PIN this phone ever set or unlocked opens every match with it
+  window.klCtlHash = function () { try { return localStorage.getItem(K) || SETUP.pin || ""; } catch (e) { return SETUP.pin || ""; } };
   function myPins() {
     try { return JSON.parse(localStorage.getItem("kl_mypins") || "[]"); } catch (e) { return []; }
   }
@@ -5433,26 +5481,50 @@ try {
   function isCtl() {
     try {
       if (SETUP.owner && SETUP.owner === myUid()) return true;
-      if (!SETUP.pin) return true;
+      if (!locked()) return true;
       if (localStorage.getItem("kl_owner") === OWNER_H) return true;
-      if (localStorage.getItem(K) === SETUP.pin) return remember(SETUP.pin), true;
-      if (myPins().indexOf(SETUP.pin) >= 0) return localStorage.setItem(K, SETUP.pin), true;
-      return false;
-    } catch (e) { return !SETUP.pin; }
+      var mine = localStorage.getItem(K);
+      if (SETUP.pin) return mine === SETUP.pin;
+      return !!mine;
+    } catch (e) { return !locked(); }
   }
   function ui() {
     var c = isCtl(), b = document.getElementById("pinb");
-    try {
-      if (c && !SETUP.owner && myAcc() && myUid()) { SETUP.owner = myUid(); rput("setup/owner", SETUP.owner); }
-    } catch (e) {}
     document.body.classList.toggle("viewer", !c);
     var ql = document.getElementById("qrl");
-    if (ql) ql.textContent = !SETUP.pin ? "" : c ? "🔒" : "👁";
-    // viewers need a visible way to unlock control
-    var pbv = document.getElementById("pinb");
-    if (pbv) pbv.hidden = c;
-    if (b) { b.textContent = !SETUP.pin ? "🔓" : c ? "🔒" : "🔑 Unlock"; b.setAttribute("aria-label", !SETUP.pin ? "Lock match" : c ? "Locked" : "View only"); }
+    if (ql) ql.textContent = !locked() ? "" : c ? "🔒" : "👁";
+    if (b) {
+      b.hidden = c;
+      b.textContent = !locked() ? "🔓" : c ? "🔒" : "🔑 Unlock";
+      b.setAttribute("aria-label", !locked() ? "Lock match" : c ? "Locked" : "View only");
+    }
   }
+  window.klPinUi = ui;
+  // one-time jobs once we know who we are
+  authGet().then(function () {
+    try {
+      // control link (#...&c=<hash>)
+      var cm = location.hash.match(/[&#]c=([0-9a-f]+)/);
+      if (cm) {
+        history.replaceState(null, "", location.pathname + location.search + "#m=" + MID);
+        tryUnlock(cm[1]).then(ui);
+      }
+      // signed-in organiser opening a match he controls: it becomes his
+      if (isCtl() && !SETUP.owner && myAcc() && myUid()) { SETUP.owner = myUid(); rput("setup/owner", SETUP.owner); }
+      // move an old readable PIN to the private place
+      if (SETUP.pin && isCtl()) setPin(SETUP.pin);
+      // a PIN this phone used before may open this match too
+      if (locked() && !isCtl() && !cm) {
+        var L = myPins().slice(), next = function () {
+          var h = L.pop();
+          if (!h) return;
+          tryUnlock(h).then(function (ok) { if (ok) ui(); else next(); });
+        };
+        next();
+      }
+    } catch (e) {}
+    ui();
+  });
   var m = document.createElement("div");
   m.className = "pinm";
   m.id = "pinm";
@@ -5460,11 +5532,11 @@ try {
   function open() {
     var c = isCtl(), h;
     if (!c) h = "<b>View only</b><p>Enter the PIN to control this match (clock, substitutions, events).</p>";
-    else if (SETUP.pin) h = "<b>Match locked</b><p>Only people with the PIN can control it. Set a new PIN or remove the lock.</p>";
+    else if (locked()) h = "<b>Match locked</b><p>Only people with the PIN can control it. Set a new PIN or remove the lock.</p>";
     else h = "<b>Lock this match</b><p>Set a 4-digit PIN. Everyone can still watch, but only people with the PIN can control it.</p>";
     m.innerHTML = '<div class="pinc">' + h +
       '<input id="pini" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4-digit PIN"><div class="pine" id="pine"></div><div class="pina">' +
-      (c && SETUP.pin ? '<button data-a="rm" class="pinx">Remove lock</button>' : "") +
+      (c && locked() ? '<button data-a="rm" class="pinx">Remove lock</button>' : "") +
       '<button data-a="close">Cancel</button><button data-a="ok" class="pino">' + (c ? "Save PIN" : "Unlock") + "</button></div></div>";
     m.classList.add("on");
     setTimeout(function () { var i = document.getElementById("pini"); if (i) i.focus(); }, 50);
@@ -5473,10 +5545,11 @@ try {
     var b = e.target.closest("button");
     if (e.target === m) return m.classList.remove("on");
     if (!b) return;
-    var a = b.dataset.a, v = (document.getElementById("pini").value || "").trim();
+    var a = b.dataset.a, v = (document.getElementById("pini").value || "").trim(),
+      er = function (t) { document.getElementById("pine").textContent = t; };
     if (a === "close") return m.classList.remove("on");
     if (a === "rm") {
-      SETUP.pin = null; rput("setup/pin", null);
+      clearPin();
       try { localStorage.removeItem(K); } catch (x) {}
       m.classList.remove("on"); return ui();
     }
@@ -5484,14 +5557,15 @@ try {
       try { localStorage.setItem("kl_owner", OWNER_H); } catch (x) {}
       m.classList.remove("on"); return ui();
     }
-    if (!/^\d{4}$/.test(v)) { document.getElementById("pine").textContent = "Enter 4 digits"; return; }
+    if (!/^\d{4}$/.test(v)) return er("Enter 4 digits");
     var hh = pinH(v);
-    if (!isCtl()) {
-      if (hh !== SETUP.pin) { document.getElementById("pine").textContent = "Wrong PIN"; return; }
-    } else { SETUP.pin = hh; rput("setup/pin", hh); }
-    try { localStorage.setItem(K, hh); } catch (x) {}
-    remember(hh);
-    m.classList.remove("on"); ui();
+    b.disabled = true;
+    (isCtl() ? setPin(hh).then(function () { return true; }) : tryUnlock(hh)).then(function (ok) {
+      b.disabled = false;
+      if (!ok) return er(navigator.onLine ? "Wrong PIN" : "No internet — try again");
+      m.classList.remove("on");
+      ui();
+    });
   });
   var b = document.getElementById("pinb");
   if (b) b.onclick = open;
@@ -5516,18 +5590,19 @@ try {
     s.onerror = function () { cb(true); };
     document.body.appendChild(s);
   }
-  function ctl() { return !SETUP.pin || (window.klIsCtl && window.klIsCtl()); }
-  function url() { return mode === "ctl" && SETUP.pin && ctl() ? base + "&c=" + SETUP.pin : base; }
+  function lk() { return !!(SETUP.locked || SETUP.pin); }
+  function ctl() { return !lk() || (window.klIsCtl && window.klIsCtl()); }
+  function url() { var h = window.klCtlHash && window.klCtlHash(); return mode === "ctl" && lk() && ctl() && h ? base + "&c=" + h : base; }
   function render() {
     var canCtl = SETUP.pin && window.klIsCtl && window.klIsCtl(), u = url(), svg = "";
     try { var q = qrcode(0, "M"); q.addData(u); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); } catch (e) { svg = '<div class="qre">QR needs a connection the first time</div>'; }
     var c = ctl(), lockB = !c
         ? '<button data-a="lock" class="qrl">🔑 Unlock with PIN</button>'
-        : SETUP.pin
+        : lk()
           ? '<button data-a="lock" class="qrl on">🔒 Locked · change or remove PIN</button>'
           : '<button data-a="lock" class="qrl">🔓 Lock with a PIN</button>';
-    m.innerHTML = '<div class="pinc qrc"><b>' + (c && SETUP.pin ? "Control link" : c ? "Match link" : "Watch link") + '</b><p>' +
-      (c && SETUP.pin
+    m.innerHTML = '<div class="pinc qrc"><b>' + (c && lk() ? "Control link" : c ? "Match link" : "Watch link") + '</b><p>' +
+      (c && lk()
         ? "Whoever scans this or opens the link can <u>control</u> the match. Share it only with the organisers."
         : c
           ? "Anyone with this link can watch and control. Lock it with a PIN so only organisers control."
