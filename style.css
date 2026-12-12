@@ -3799,3 +3799,4 @@ body.board .lnsc{font-size:min(9vh,64px);color:#fff;font-weight:900}
 .pkqb{display:grid;gap:10px;margin-top:14px}
 .pkqb button{font:inherit;font-weight:800;font-size:16px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e8efe9}
 .pkqb .pino{background:linear-gradient(180deg,#f1d27a,#c9a24a);color:#1a1408;border:0}
+.nrt{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:200;background:#2a1414;border:1px solid #e5484d;color:#fca5a5;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;max-width:90vw;text-align:center;animation:pop .3s ease}

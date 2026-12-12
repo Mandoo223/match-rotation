@@ -1623,6 +1623,20 @@ function obAdd(u, body, tn) {
   obSave();
 }
 var _obBusy = false;
+var _nrT = 0;
+function noRights() {
+  if (Date.now() - _nrT < 8000) return;
+  _nrT = Date.now();
+  try {
+    var t = document.createElement("div");
+    t.className = "nrt";
+    t.textContent = "You can't control this match — showing the live version";
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 4000);
+  } catch (e) {}
+  setTimeout(function () { if (window.pull) pull(); if (window.klPinUi) klPinUi(); }, 300);
+}
+setInterval(function () { if (OB.length && navigator.onLine) obFlush(); }, 15000);
 function obFlush() {
   if (_obBusy || !OB.length) return Promise.resolve(!OB.length);
   _obBusy = true;
@@ -1636,8 +1650,17 @@ function obFlush() {
     return fetch(it.u, { method: "PUT", body: it.b })
       .then(function (r) {
         if (r.status === 401 || r.status === 403) {
-          if (window.authGet) authGet(true);
-          throw 0;
+          // first time: maybe the sign-in token expired, refresh and retry
+          if (!it.au) {
+            it.au = 1;
+            if (window.authGet) authGet(true);
+            throw 0;
+          }
+          // still refused = no control rights on this match: drop the change and show the real match
+          OB.shift();
+          obSave();
+          noRights();
+          return step();
         }
         if (!r.ok && r.status >= 400 && r.status < 500) {
           it.bad = (it.bad || 0) + 1;
