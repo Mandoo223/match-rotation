@@ -75,6 +75,10 @@
         ".read": true,
         ".write": "auth != null",
         ".validate": "newData.child('ts').isNumber() || !newData.exists()"
+      },
+      "notify": {
+        ".read": true,
+        ".write": "auth != null && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists())"
       }
     }
   }
