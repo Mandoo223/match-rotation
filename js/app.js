@@ -1743,7 +1743,8 @@ function chkVer() {
     })
     .then(function (t) {
       var m = t.match(/var VER="(\d+)"/);
-      if (m && m[1] !== VER) location.reload();
+      // never reload in the middle of a running match; pick it up at the next pause/visit
+      if (m && m[1] !== VER && !(run && sec > 0)) location.reload();
     })
     .catch(function () {});
 }
@@ -1752,19 +1753,37 @@ setInterval(chkVer, 60000);
 document.addEventListener("visibilitychange", function () {
   if (document.visibilityState === "visible") chkVer();
 });
+var pullT = null, pullBusy = 0, pullAgain = 0;
 function pull() {
+  // coalesce bursts of live events into one fetch, never two at once
+  if (pullT) return;
+  pullT = setTimeout(function () {
+    pullT = null;
+    if (pullBusy) return (pullAgain = 1);
+    pull0();
+  }, 350);
+}
+function pull0() {
   if (OB.length) {
     obFlush().then(function (ok) {
       if (ok) pull();
     });
     return;
   }
+  pullBusy = 1;
   fetch(DB + ".json")
     .then(function (r) {
       return r.json();
     })
     .then(apply)
-    .catch(function () {});
+    .catch(function () {})
+    .then(function () {
+      pullBusy = 0;
+      if (pullAgain) {
+        pullAgain = 0;
+        pull();
+      }
+    });
 }
 try {
   if (MID) var es = new EventSource(DB + ".json");
@@ -5140,6 +5159,7 @@ function fairData(t) {
   };
 }
 function fairH() {
+  return "";
   if (!D || !D[team] || !D[team].all) return "";
   var F = fairData(team),
     bad = F.rows.filter(function (r) {
