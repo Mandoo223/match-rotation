@@ -1810,7 +1810,7 @@ try {
 } catch (e) {}
 
 var VPUB =
-  "BMGr3YJsFqrWXXVWf_8faD1sMPUVulMV7j80WcWzMIHsHDEsjhLU3i1JVpNI0kHs-A-jv655eef3BLur2n2TWcM";
+  "BPsjJo702JkWwnwVyl34NMKEHdouhP7TFXR0UsEQWY11z4943rSnNJ2EwRippeVw-47pjKJWKDGZfrho0e-b6lc";
 function u8(b) {
   var p = "=".repeat((4 - (b.length % 4)) % 4),
     r = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")),
@@ -1841,13 +1841,35 @@ function saveSub(sub) {
   j.t = Date.now();
   rput((LEG ? "../subs/" : "subs/") + subKey(sub), j);
 }
+function sameKey(s) {
+  try {
+    var a = new Uint8Array(s.options.applicationServerKey), b = u8(VPUB);
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  } catch (e) {
+    return true;
+  }
+}
+function freshSub(reg) {
+  return reg.pushManager.getSubscription().then(function (s) {
+    if (s && sameKey(s)) return s;
+    return (s ? s.unsubscribe() : Promise.resolve()).then(function () {
+      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VPUB) });
+    });
+  });
+}
 var swReg = null;
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker
     .register("sw.js")
     .then(function (r) {
       swReg = r;
-      return r.pushManager && r.pushManager.getSubscription();
+      if (!r.pushManager) return null;
+      return r.pushManager.getSubscription().then(function (s) {
+        // made with an older server key: swap it silently (permission is already given)
+        return s && !sameKey(s) ? freshSub(r).catch(function () { return null; }) : s;
+      });
     })
     .then(function (s) {
       if (s) {
@@ -1930,15 +1952,7 @@ $("nb").onclick = function () {
     .then(function (reg) {
       swReg = reg;
       hint("Step 3/3: subscribing…");
-      return reg.pushManager.getSubscription().then(function (s) {
-        return (
-          s ||
-          reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: u8(VPUB),
-          })
-        );
-      });
+      return freshSub(reg);
     })
     .then(function (s) {
       saveSub(s);

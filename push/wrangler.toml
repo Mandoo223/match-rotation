@@ -1,0 +1,11 @@
+name = "koralog-push"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+VAPID_PUBLIC = "BPsjJo702JkWwnwVyl34NMKEHdouhP7TFXR0UsEQWY11z4943rSnNJ2EwRippeVw-47pjKJWKDGZfrho0e-b6lc"
+VAPID_SUBJECT = "mailto:koralog@example.com"
+# VAPID_PRIVATE_D is a secret:  npx wrangler secret put VAPID_PRIVATE_D
