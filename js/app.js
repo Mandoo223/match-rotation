@@ -5410,8 +5410,23 @@ function pinH(p) {
     }
   } catch (e) {}
   window.klIsCtl = function () { return isCtl(); };
+  // the owner usually reuses one PIN: any PIN this phone ever set or unlocked opens every match with it
+  function myPins() {
+    try { return JSON.parse(localStorage.getItem("kl_mypins") || "[]"); } catch (e) { return []; }
+  }
+  function remember(h) {
+    try {
+      var L = myPins();
+      if (h && L.indexOf(h) < 0) { L.push(h); localStorage.setItem("kl_mypins", JSON.stringify(L.slice(-20))); }
+    } catch (e) {}
+  }
   function isCtl() {
-    try { return !SETUP.pin || localStorage.getItem(K) === SETUP.pin; } catch (e) { return !SETUP.pin; }
+    try {
+      if (!SETUP.pin) return true;
+      if (localStorage.getItem(K) === SETUP.pin) return remember(SETUP.pin), true;
+      if (myPins().indexOf(SETUP.pin) >= 0) return localStorage.setItem(K, SETUP.pin), true;
+      return false;
+    } catch (e) { return !SETUP.pin; }
   }
   function ui() {
     var c = isCtl(), b = document.getElementById("pinb");
@@ -5456,6 +5471,7 @@ function pinH(p) {
       if (hh !== SETUP.pin) { document.getElementById("pine").textContent = "Wrong PIN"; return; }
     } else { SETUP.pin = hh; rput("setup/pin", hh); }
     try { localStorage.setItem(K, hh); } catch (x) {}
+    remember(hh);
     m.classList.remove("on"); ui();
   });
   var b = document.getElementById("pinb");
