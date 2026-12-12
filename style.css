@@ -1685,7 +1685,7 @@ body.evo .ev.evpop {
   }
 
 
-body.homeon > *:not(#home):not(.acm):not(.sug) {
+body.homeon > :where(*:not(#home):not(.acm):not(.sug)) {
   display: none !important;
 }
 #home {
