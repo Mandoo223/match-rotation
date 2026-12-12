@@ -1748,6 +1748,10 @@ setInterval(syncT, 60000);
 document.addEventListener("visibilitychange", function () {
   if (document.visibilityState === "visible") syncT();
 });
+function busyUi() {
+  if (window.OB && OB.length) return true;
+  return !!document.querySelector('.sh[style*="flex"], .pinm.on, body.evo, body.editing');
+}
 function chkVer() {
   fetch(location.pathname + "?u=" + Date.now(), { cache: "no-store" })
     .then(function (r) {
@@ -1756,7 +1760,9 @@ function chkVer() {
     .then(function (t) {
       var m = t.match(/var VER="(\d+)"/);
       // never reload in the middle of a running match; pick it up at the next pause/visit
-      if (m && m[1] !== VER && !(run && sec > 0)) location.reload();
+      // update even mid-match (the clock is saved and resumes), but never while
+      // something is open on screen or changes are still waiting to upload
+      if (m && m[1] !== VER && !busyUi()) location.reload();
     })
     .catch(function () {});
 }

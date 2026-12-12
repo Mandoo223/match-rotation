@@ -186,7 +186,7 @@ Promise.race([
       })
       .then(function (t) {
         var m = t.match(/VER="(\d+)"/);
-        if (m && m[1] !== VER && !(window.run && window.sec > 0)) location.reload();
+        if (m && m[1] !== VER && !(window.busyUi && busyUi())) location.reload();
       })
       .catch(function () {})
       .then(function () {
