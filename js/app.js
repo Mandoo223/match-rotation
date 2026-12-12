@@ -6034,7 +6034,7 @@ function lineupCanvas(t) {
     if (n && (p !== "GK" || RGK)) starters.push(n);
   });
   var bench = (d.all || []).filter(function (n) { return starters.indexOf(n) < 0; });
-  var PX = 50, PY = 285, PW = W - 100, PH = 860;
+  var PX = 50, PY = 388, PW = W - 100, PH = 770;
   var subTop = PY + PH + 165, H = 1920;
   var c = document.createElement("canvas"), x = c.getContext("2d");
   c.width = W; c.height = H;
@@ -6080,13 +6080,30 @@ function lineupCanvas(t) {
     return c2 * PM;
   }).filter(function (v) { return v > 0; });
   var rangeChip = mm.length ? (Math.min.apply(0, mm) === Math.max.apply(0, mm) ? "Everyone " + mm[0] + "'" : "Everyone " + Math.min.apply(0, mm) + "–" + Math.max.apply(0, mm) + "'") : "";
-  var chips = [SETUP.f || "", MT / 60 + " min", "Sub every " + PM + "'", rangeChip].filter(Boolean), cx0 = 70;
+  var chips = [SETUP.f || "", MT / 60 + " min", "Sub every " + PM + "'"].filter(Boolean), cx0 = 70;
   chips.forEach(function (ch) {
     x.font = "800 26px " + F; var w = x.measureText(ch).width + 36;
     rr(cx0, 206, w, 50, 25); x.fillStyle = "rgba(255,255,255,.06)"; x.fill();
     x.strokeStyle = "rgba(255,255,255,.12)"; x.lineWidth = 2; x.stroke();
     txt(ch, cx0 + w / 2, 232, 26, "#d7dfdb", "center", 800); cx0 += w + 14;
   });
+  // two clear lines for the players, full width, above the pitch
+  if (mm.length) {
+    var lo = Math.min.apply(0, mm), hi = Math.max.apply(0, mm);
+    var ar = function (v) { return String(v).replace(/\d/g, function (c) { return "٠١٢٣٤٥٦٧٨٩"[c]; }); };
+    var l1 = lo === hi ? "الكل بيلعب " + ar(lo) + " دقيقة" : "الكل بيلعب بين " + ar(lo) + " و " + ar(hi) + " دقيقة";
+    var l2 = "اللي ييجي قبل أو بعد وقته المتفق عليه، ممكن يغيّر مواعيد دخول غيره";
+    var bx0 = 50, bw0 = W - 100, by0 = 278, bh0 = 92;
+    rr(bx0, by0, bw0, bh0, 22);
+    x.fillStyle = "rgba(241,210,122,.10)"; x.fill();
+    x.fillStyle = gold; rr(bx0 + bw0 - 10, by0 + 16, 5, bh0 - 32, 3); x.fill();
+    x.save(); x.direction = "rtl"; x.textAlign = "right"; x.textBaseline = "middle";
+    x.font = "800 " + fitT(l1, bw0 - 60, 30, 800) + "px " + F; x.fillStyle = "#f6e7b8";
+    x.fillText(l1, bx0 + bw0 - 28, by0 + 30);
+    x.font = "600 " + fitT(l2, bw0 - 60, 23, 600) + "px " + F; x.fillStyle = "#cdd6d2";
+    x.fillText(l2, bx0 + bw0 - 28, by0 + 66);
+    x.restore();
+  }
   // pitch
   var pg = x.createLinearGradient(0, PY, 0, PY + PH);
   pg.addColorStop(0, "#22643b"); pg.addColorStop(1, "#174a2c");
@@ -6108,22 +6125,22 @@ function lineupCanvas(t) {
     cy = Math.max(PY + 62, Math.min(PY + PH - 150, cy));
     var col = LCc[posOf(p)], info = NM[n] || {}, ini = info.i || n.slice(0, 2).toUpperCase();
     x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 18; x.shadowOffsetY = 6;
-    x.beginPath(); x.arc(cx, cy, 50, 0, 7);
+    x.beginPath(); x.arc(cx, cy, 42, 0, 7);
     x.fillStyle = p === "GK" ? "#f2b01e" : t === "w" ? "#f6f7f6" : "#151816"; x.fill(); x.restore();
-    x.lineWidth = 7; x.strokeStyle = col; x.beginPath(); x.arc(cx, cy, 50, 0, 7); x.stroke();
-    txt(ini, cx, cy + 2, ini.length > 2 ? 30 : 38, p === "GK" || t === "w" ? "#111" : "#fff", "center", 900);
+    x.lineWidth = 6; x.strokeStyle = col; x.beginPath(); x.arc(cx, cy, 42, 0, 7); x.stroke();
+    txt(ini, cx, cy + 2, ini.length > 2 ? 26 : 32, p === "GK" || t === "w" ? "#111" : "#fff", "center", 900);
     var gap = 260;
     POS.forEach(function (q) {
       if (q === p || !XY[q] || Math.abs(XY[q][1] - XY[p][1]) > 6) return;
       gap = Math.min(gap, (Math.abs(XY[q][0] - XY[p][0]) / 100) * PW - 24);
     });
-    var nn = info.s || n, sz = fitT(nn, Math.max(150, gap - 30), 32, 800);
+    var nn = info.s || n, sz = fitT(nn, Math.max(150, gap - 30), 28, 800);
     x.font = "800 " + sz + "px " + F;
     var tw = x.measureText(nn).width + 30;
-    rr(cx - tw / 2, cy + 60, tw, sz + 20, (sz + 20) / 2); x.fillStyle = "rgba(6,10,8,.78)"; x.fill();
-    txt(nn, cx, cy + 60 + (sz + 20) / 2 + 1, sz, "#fff", "center", 800);
+    rr(cx - tw / 2, cy + 50, tw, sz + 16, (sz + 16) / 2); x.fillStyle = "rgba(6,10,8,.78)"; x.fill();
+    txt(nn, cx, cy + 50 + (sz + 16) / 2 + 1, sz, "#fff", "center", 800);
     var pt = posTxt(p);
-    if (pt) pill(pt, cx, cy + 60 + sz + 20 + 26, col, "#0b0f0d", 22, 12);
+    if (pt) pill(pt, cx, cy + 50 + sz + 16 + 20, col, "#0b0f0d", 19, 10);
   });
   // legend
   var lgY = PY + PH + 38, lx = 70;
