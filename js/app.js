@@ -6074,7 +6074,13 @@ function lineupCanvas(t) {
   txt(tn[0], 110, 122, 52, t === "w" ? "#111" : "#fff", "center", 900);
   txt(tn + " LINEUP", 196, 92, 30, gold, "left", 900);
   txt(nm, 196, 146, fitT(nm, W - 260, 58), "#f3f6f4", "left", 900);
-  var chips = [SETUP.f || "", MT / 60 + " min", "Sub every " + PM + "'"].filter(Boolean), cx0 = 70;
+  var mm = (d.all || []).map(function (n) {
+    var c2 = 0;
+    POS.forEach(function (q) { (d[q] || []).forEach(function (v) { if (v === n) c2++; }); });
+    return c2 * PM;
+  }).filter(function (v) { return v > 0; });
+  var rangeChip = mm.length ? (Math.min.apply(0, mm) === Math.max.apply(0, mm) ? "Everyone " + mm[0] + "'" : "Everyone " + Math.min.apply(0, mm) + "–" + Math.max.apply(0, mm) + "'") : "";
+  var chips = [SETUP.f || "", MT / 60 + " min", "Sub every " + PM + "'", rangeChip].filter(Boolean), cx0 = 70;
   chips.forEach(function (ch) {
     x.font = "800 26px " + F; var w = x.measureText(ch).width + 36;
     rr(cx0, 206, w, 50, 25); x.fillStyle = "rgba(255,255,255,.06)"; x.fill();
@@ -6156,29 +6162,7 @@ function lineupCanvas(t) {
   });
   var gTop = subTop - 10, nameW = 230, totW = 78, gx = 60 + nameW, cellW = (W - 120 - nameW - totW) / NPx;
   txt("WHO PLAYS WHEN", 70, gTop, 28, gold, "left", 900);
-  // friendly note right next to the table title, so nobody minds 70 vs 80
-  var played = plist.map(function (pp) { return pp.mins; }).filter(function (v) { return v > 0; });
-  if (played.length) {
-    var lo = Math.min.apply(0, played), hi = Math.max.apply(0, played);
-    var ar = function (v) { return String(v).replace(/\d/g, function (c) { return "٠١٢٣٤٥٦٧٨٩"[c]; }); };
-    var note = lo === hi ? "الكل بيلعب " + ar(lo) + " دقيقة ⚽" : "الكل بيلعب بين " + ar(lo) + " و " + ar(hi) + " دقيقة ⚽";
-    var note2 = "التأخير ممكن يغيّر مواعيد دخول غيره";
-    // solid gold card with dark text: modern and easy to spot
-    var n1 = note.replace(" ⚽", "");
-    x.font = "900 24px " + F; var w1 = x.measureText(n1).width;
-    x.font = "700 20px " + F; var w2 = x.measureText(note2).width;
-    var nw = Math.min(W - 400, Math.max(w1, w2) + 44), nx = W - 60 - nw;
-    var gg = x.createLinearGradient(nx, 0, nx + nw, 0);
-    gg.addColorStop(0, "#c9a24a"); gg.addColorStop(1, "#f1d27a");
-    x.save(); x.shadowColor = "rgba(241,210,122,.35)"; x.shadowBlur = 22;
-    rr(nx, gTop - 32, nw, 68, 20); x.fillStyle = gg; x.fill(); x.restore();
-    x.save(); x.direction = "rtl"; x.textAlign = "right"; x.textBaseline = "middle";
-    x.font = "900 " + fitT(n1, nw - 40, 24, 900) + "px " + F; x.fillStyle = "#17120a";
-    x.fillText(n1, nx + nw - 22, gTop - 12);
-    x.font = "700 " + fitT(note2, nw - 40, 20, 700) + "px " + F; x.fillStyle = "rgba(23,18,10,.75)";
-    x.fillText(note2, nx + nw - 22, gTop + 17);
-    x.restore();
-  }
+
   var hY = gTop + 46;
   for (var k3 = 0; k3 < NPx; k3++) txt(String(k3 * PM), gx + k3 * cellW + cellW / 2, hY, 20, "#8fa29a", "center", 800);
   txt("min", gx + NPx * cellW + totW / 2, hY, 20, "#8fa29a", "center", 800);
