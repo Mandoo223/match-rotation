@@ -81,7 +81,9 @@ with sync_playwright() as p:
     m.click("#xsB .pl2 button >> nth=0")
     m.click("#xsB .pl2 >> nth=1 >> button >> nth=0")
     m.click("#xgo")
-    m.wait_for_timeout(5000)
+    m.wait_for_timeout(2500)
+    m.evaluate("var k=document.querySelector('.kcm [data-a=ok]');k&&k.click()")
+    m.wait_for_timeout(1500)
     check("light injury logged", m.evaluate("EV.some(function(e){return e.t==='i'&&e.lt})"))
     n = m.evaluate("onField('w',xsK())[0].n")
     for _ in range(2):

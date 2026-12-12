@@ -1497,7 +1497,8 @@ function drawEv() {
     var hl = HIST[hks[hks.length - 1]], tm = new Date(hl.at);
     h = '<div class="hist"><div><b>🔁 Rotation changed</b><small>' + esc(hl.by) + " · " + ("0" + tm.getHours()).slice(-2) + ":" + ("0" + tm.getMinutes()).slice(-2) + " · minute " + hl.m + (hks.length > 1 ? " · " + hks.length + " changes saved" : "") + '</small></div><button id="histu">↶ Undo</button></div>' + h;
   }
-  $("log").innerHTML = h || '<div style="color:var(--mute)">Nothing yet.</div>';
+  $("log").innerHTML = (h || '<div style="color:var(--mute)">Nothing yet.</div>') + '<div id="ksafe"></div>';
+  if (window.klSafety) klSafety($("ksafe"));
   sinbin();
 }
 $("log").onclick = function (e) {
@@ -1722,7 +1723,8 @@ function rput(k, v) {
     while (ks.length > 8) { var old = ks.shift(); delete HIST[old]; setTimeout(rput.bind(null, "hist/" + old, null), 0); }
     setTimeout(rput.bind(null, "hist/" + hk, he), 0);
   }
-  if (k === "setup/plan") try { _lastPlan = JSON.stringify(v); } catch (e) {}
+  if (k === "setup/plan") try { _lastPlan = JSON.stringify(v); _knownUpd = Math.round(now()) + 3000; } catch (e) {}
+  if (window.klAudit) klAudit(k, v);
   if (k === "setup/players") try { _lastPl = JSON.stringify(v); } catch (e) {}
   var body = JSON.stringify(v),
     tn = Math.round(now()),
@@ -1755,8 +1757,11 @@ function rput(k, v) {
     obAdd(u, body, tn);
   }
 }
+var _knownUpd = 0, _lastSync = 0;
 function apply(o) {
   o = o || {};
+  _lastSync = Date.now();
+  if (o.upd && o.upd.setup_plan) _knownUpd = Math.max(_knownUpd, +o.upd.setup_plan || 0);
   if (o.setup && o.setup.plan && o.setup.plan.w && o.setup.plan.b) {
     D = o.setup.plan;
     if (o.setup.players && SETUP) SETUP.players = o.setup.players;
@@ -1884,6 +1889,7 @@ function chkVer() {
       // update even mid-match (the clock is saved and resumes), but never while
       // something is open on screen or changes are still waiting to upload
       if (m && m[1] !== VER && !busyUi()) location.reload();
+      else if (m && m[1] !== VER && !window._stale) { window._stale = 1; if (window.klPinUi) klPinUi(); if (window.klBar) klBar(); }
     })
     .catch(function () {});
 }
@@ -4512,6 +4518,7 @@ function rebuildT(t, pl, pre, ev, btn) {
     var np = g.plan;
     np.gk = D[t].gk;
     np.dot = D[t].dot;
+    klCommit(D[t], np, xsK(), function () {
     var nd = { w: D.w, b: D.b };
     nd[t] = np;
     D = nd;
@@ -4538,6 +4545,7 @@ function rebuildT(t, pl, pre, ev, btn) {
     closeXs();
     lastP = per = xsK();
     draw();
+    });
   });
 }
 $("xsB").onclick = function (e) {
@@ -4952,6 +4960,7 @@ $("eds").onclick = function () {
     var np = g.plan;
     np.gk = POS.indexOf("GK") >= 0 ? "" : $("edgk").value.trim() || "GK";
     np.dot = D[t].dot;
+    klCommit(D[t], np, run || sec > 0 ? Math.min(Math.floor(sec / PS), NPd - 1) : 0, function () {
     var nd = { w: D.w, b: D.b };
     nd[t] = np;
     D = nd;
@@ -4994,6 +5003,7 @@ $("eds").onclick = function () {
     $("an").hidden = false;
     $("edb").hidden = false;
     draw();
+    });
   });
 };
 function anyBad(t) {
@@ -5043,6 +5053,8 @@ function anyBad(t) {
   return bad;
 }
 function autoFixAny() {
+  // disabled: it silently rebuilt the rotation on any phone that opened the match before kick-off
+  return;
   if (FIVE) return;
   if (window._afx || run || sec > 0 || !D || !D.w) return;
   window._afx = 1;
@@ -5570,6 +5582,7 @@ try {
   }
   function isCtl() {
     try {
+      if (window._stale) return false; // old version of the app: update first
       if (SETUP.open) return true; // owner opened control to everyone
       if (SETUP.owner && SETUP.owner === myUid()) return true;
       if (localStorage.getItem("kl_owner") === OWNER_H) return true;
@@ -6904,3 +6917,153 @@ document.addEventListener("click", function (e) {
   rput("plan", { w: D.w, b: D.b });
   try { draw(); } catch (x) {}
 });
+
+/* ======================================================================
+   Safety net: confirm big changes, block conflicting edits, audit log,
+   automatic backups, sync status bar, stale-version lock
+   ====================================================================== */
+function klToast(msg, bad) {
+  try {
+    var t = document.createElement("div");
+    t.className = "nrt" + (bad ? "" : " ok");
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 5000);
+  } catch (e) {}
+}
+// how many slots change from period k on
+function klDiff(a, b, k) {
+  var n = 0, ps = POS.filter(function (q) { return a && a[q] && b && b[q]; });
+  ps.forEach(function (q) {
+    for (var i = k; i < Math.max(a[q].length, b[q].length); i++) if (a[q][i] !== b[q][i]) n++;
+  });
+  return n;
+}
+// 3 + 4: ask first, then make sure nobody changed the rotation meanwhile
+function klCommit(oldT, newT, k, doIt, onNo) {
+  var n = klDiff(oldT, newT, k);
+  var M = document.createElement("div");
+  M.className = "pinm on kcm";
+  M.innerHTML = '<div class="pinc"><b>Akid?</b><p>El tabdelat hatet8ayar: <b>' + n + "</b> ta8yeer" + (k ? " men d2i2a " + k * PM : "") + '.</p><p class="kcs">Law 7ad tany bey3addel delwa2ty, el ta8yeer bta3o hayeb2a el asas.</p><div class="pina"><button data-a="no">La2, rage3</button><button data-a="ok" class="pino">Aywa, 3addel</button></div></div>';
+  document.body.appendChild(M);
+  M.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b && e.target !== M) return;
+    var ok = b && b.dataset.a === "ok";
+    M.remove();
+    if (!ok) { if (onNo) onNo(); try { rxs(); } catch (x) {} return; }
+    var uu = DB + "/upd/setup_plan.json";
+    fetch(uu).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (srv) {
+      if (srv && _knownUpd && srv > _knownUpd + 1000) {
+        klToast("Fe 7ad 3addel el tabdelat abl ma enta t3addel. Shof el ta8yeer el awel w ba3den 3addel tany.", 1);
+        try { closeXs(); } catch (x) {}
+        pull();
+        return;
+      }
+      doIt();
+    });
+  });
+}
+
+// 2: who changed what, and when
+var AUD = DB.replace("/matches/", "/aud/");
+var BKP = DB.replace("/matches/", "/bk/");
+var _lastRun = null;
+function klWho() {
+  var a = window.myAcc && myAcc();
+  return (a && (a.name || String(a.email || "").split("@")[0])) || "Guest";
+}
+function klAudit(k, v) {
+  if (!MID || !/\/matches\//.test(DB)) return;
+  var what = null;
+  if (k === "setup/plan") what = "Rotation";
+  else if (k === "setup/players") what = "Players";
+  else if (k === "setup/open") what = v ? "Opened control to everyone" : "Closed control";
+  else if (k === "clock") {
+    if (v && _lastRun !== null && !!v.run === _lastRun) return;
+    _lastRun = !!(v && v.run);
+    what = v && v.run ? "Clock started" : "Clock paused";
+  } else if (k === "ev") what = "Log rewritten";
+  else if (k.indexOf("ev/") === 0) what = v ? "Event: " + (v.t || "") + (v.p ? " " + v.p : "") : "Event deleted";
+  if (!what) return;
+  var e = { at: { ".sv": "timestamp" }, by: klWho(), dev: window.klDevName ? klDevName() : "", w: String(what).slice(0, 80), m: typeof curMin === "function" ? curMin() : 0 };
+  fetch(AUD + "/" + Date.now() + Math.floor(Math.random() * 90 + 10) + ".json", { method: "PUT", body: JSON.stringify(e) }).catch(function () {});
+}
+
+// 1: backup every 5 minutes while this phone controls the match
+var _bkSig = "";
+function klBackup(force) {
+  if (!MID || !/\/matches\//.test(DB) || !(window.klIsCtl && klIsCtl())) return;
+  var st = { clock: { base: base, t0: t0, run: run }, plan: D, players: (SETUP && SETUP.players) || null, ev: EV.length ? evObj() : null };
+  var sig = JSON.stringify([st.plan, st.players, st.ev, run]);
+  if (!force && sig === _bkSig) return;
+  _bkSig = sig;
+  st.at = { ".sv": "timestamp" };
+  st.by = klWho();
+  st.m = curMin();
+  fetch(BKP + "/" + Date.now() + ".json", { method: "PUT", body: JSON.stringify(st) }).then(function () {
+    return fetch(BKP + ".json?shallow=true").then(function (r) { return r.json(); });
+  }).then(function (ks) {
+    ks = Object.keys(ks || {}).sort();
+    ks.slice(0, Math.max(0, ks.length - 24)).forEach(function (k) { fetch(BKP + "/" + k + ".json", { method: "DELETE" }).catch(function () {}); });
+  }).catch(function () {});
+}
+setInterval(klBackup, 5 * 60 * 1000);
+setTimeout(function () { klBackup(); }, 20000);
+
+// Log tab: history of changes + backups to restore
+function klHm(t) { var d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+function klSafety(box) {
+  if (!box || !MID) return;
+  Promise.all([
+    fetch(AUD + ".json?orderBy=%22$key%22&limitToLast=40").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch(BKP + ".json?shallow=true").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+  ]).then(function (rs) {
+    var A = rs[0] || {}, ks = Object.keys(A).sort().reverse(), bks = Object.keys(rs[1] || {}).sort().reverse();
+    var ctl = window.klIsCtl && klIsCtl();
+    var h = '<details class="kaud"><summary>📜 Changes (' + ks.length + ")</summary>" +
+      (ks.length ? ks.map(function (k) { var e = A[k]; return '<div class="kar"><span>' + klHm(e.at) + "</span><span>" + esc(e.w) + "<small>" + esc(e.by) + (e.dev ? " · " + esc(e.dev) : "") + " · " + e.m + "'</small></span></div>"; }).join("") : '<p class="mpe">Nothing yet.</p>') +
+      "</details>";
+    if (ctl)
+      h += '<details class="kaud"><summary>🛟 Backups (' + bks.length + ")</summary>" +
+        (bks.length ? bks.map(function (k) { return '<div class="kar"><span>' + klHm(+k) + '</span><span>Backup<small>every 5 min</small></span><button data-bk="' + esc(k) + '">Restore</button></div>'; }).join("") : '<p class="mpe">First backup in a few minutes.</p>') +
+        "</details>";
+    box.innerHTML = h;
+  });
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-bk]");
+  if (!b || !(window.klIsCtl && klIsCtl())) return;
+  if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Akid? dos tany"; setTimeout(function () { b.dataset.arm = ""; b.textContent = "Restore"; }, 3000); return; }
+  b.textContent = "…";
+  klBackup(true);
+  fetch(BKP + "/" + b.dataset.bk + ".json").then(function (r) { return r.json(); }).then(function (st) {
+    if (!st || !st.plan) return;
+    D = st.plan;
+    if (st.players && SETUP) { SETUP.players = st.players; rput("setup/players", st.players); }
+    rput("setup/plan", D);
+    rput("plan", { w: D.w, b: D.b });
+    rput("ev", st.ev || null);
+    if (st.clock) { base = st.clock.base; t0 = st.clock.t0; run = st.clock.run; rput("clock", st.clock); }
+    klToast("Rage3t el backup bta3 " + klHm(+b.dataset.bk) + " ✓");
+    setTimeout(pull, 500);
+  });
+});
+
+// 5 + 7: a bar that says loudly when this phone is not in sync or out of date
+function klBar() {
+  var el = document.getElementById("kbar");
+  if (!el) { el = document.createElement("div"); el.id = "kbar"; document.body.appendChild(el); }
+  var msg = "", act = "";
+  if (window._stale) { msg = "⚠️ Fe update gdeed. El t7akom 2afel le7d ma t3mel update."; act = '<button onclick="location.reload()">Update</button>'; }
+  else if (!navigator.onLine) msg = "📴 Mafeesh net — el ta8yeerat mt5azzena 3al mobile" + (OB.length ? " (" + OB.length + ")" : "");
+  else if (OB.length && OB[0].at && now() - OB[0].at > 15000) msg = "⏳ " + OB.length + " ta8yeer lessa mat ba3atoush";
+  else if (MID && _lastSync && Date.now() - _lastSync > 45000 && document.visibilityState === "visible") msg = "🔌 Mesh mtzamen men " + Math.round((Date.now() - _lastSync) / 1000) + " sanya";
+  el.innerHTML = msg ? "<span>" + msg + "</span>" + act : "";
+  el.className = msg ? "on" + (window._stale ? " st" : "") : "";
+}
+setInterval(klBar, 3000);
+window.addEventListener("online", klBar);
+window.addEventListener("offline", klBar);
+// keep in sync even if the live stream silently dies
+setInterval(function () { if (MID && document.visibilityState === "visible" && Date.now() - _lastSync > 30000) pull(); }, 15000);

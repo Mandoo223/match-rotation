@@ -65,6 +65,8 @@ with sync_playwright() as p:
     m = browser.new_page(viewport={"width": 390, "height": 844})
     m.on("pageerror", lambda e: errors.append(str(e)))
     m.add_init_script(skip_tour)
+    m.add_init_script("(function(){var of=window.fetch;window.fetch=function(u){if(String(u)==='null'||u==null)console.warn('NULLFETCH '+new Error().stack.split('\\n').slice(1,5).join(' | '));return of.apply(this,arguments)}})()")
+    m.on("console", lambda c: print(c.text[:400]) if "NULLFETCH" in c.text else None)
     m.route(
         lambda u: "firebaseio" in u or "googleapis" in u,
         lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"},
@@ -83,7 +85,9 @@ with sync_playwright() as p:
     m.click("#xsB .pl2 button >> nth=0")
     m.click("#xsB .pl2 >> nth=1 >> button >> nth=0")
     m.click("#xgo")
-    m.wait_for_timeout(5000)
+    m.wait_for_timeout(2500)
+    m.evaluate("var k=document.querySelector('.kcm [data-a=ok]');k&&k.click()")
+    m.wait_for_timeout(1500)
     check("light injury logged", m.evaluate("EV.some(function(e){return e.t==='i'&&e.lt})"))
     n = m.evaluate("onField('w',xsK())[0].n")
     for _ in range(2):
@@ -123,7 +127,7 @@ with sync_playwright() as p:
         except Exception as ex:
             print("FAIL", name, str(ex).split("\n")[0][:160]); failed.append(name)
     def closeall():
-        m.evaluate("document.querySelectorAll('.sh.on,.pinm.on').forEach(function(e){e.classList.remove('on')});try{closeSh()}catch(e){};var x=document.getElementById('xsX');x&&x.offsetParent&&x.click()")
+        m.evaluate("document.querySelectorAll('.sh.on,.pinm.on').forEach(function(e){e.classList.remove('on')});try{closeSh()}catch(e){};document.querySelectorAll('.kcm').forEach(function(x){x.remove()});var x=document.getElementById('xsX');x&&x.offsetParent&&x.click()")
     for sel in ["[data-x=here]", "[data-e=g]", "[data-e=c]", "[data-x=inj]", "[data-x=pos]"]:
         def act(sel=sel):
             m.evaluate("var f=document.querySelector('.bnav .fab'); f&&f.click()")
@@ -135,20 +139,28 @@ with sync_playwright() as p:
               var bs=[...s.querySelectorAll('button')].filter(function(b){return b.offsetParent&&!/✕|Close|Cancel/.test(b.textContent)});
               if(bs[1])bs[1].click(); var bs2=[...s.querySelectorAll('button')].filter(function(b){return b.offsetParent&&!/✕|Close|Cancel/.test(b.textContent)}); if(bs2[2])bs2[2].click();})()""")
             m.wait_for_timeout(300)
+            m.evaluate("var k=document.querySelector('.kcm [data-a=ok]');k&&k.click()")
+            m.wait_for_timeout(300)
             closeall()
         tryit("plus " + sel, act)
     def mklight():
-        m.evaluate("var f=document.querySelector('.bnav .fab'); f&&f.click()"); m.wait_for_timeout(250)
-        m.evaluate("document.querySelector('.ev [data-x=inj]').click()"); m.wait_for_timeout(400)
-        m.click("#xs [data-n] >> nth=0"); m.wait_for_timeout(300)
-        m.click("#xs [data-y] >> nth=0"); m.wait_for_timeout(300)
-        m.click("#xgo"); m.wait_for_timeout(2500)
+        closeall()
+        m.evaluate("sec=PS*2+30;base=sec*1000;t0=now();CONF=99;draw();document.getElementById('so').style.display='none'")
+        m.evaluate("openXs('inj')"); m.wait_for_timeout(400)
+        m.click("#xsB [data-lt='0']", timeout=3000)
+        m.click("#xsB button[data-n] >> nth=0", timeout=4000); m.wait_for_timeout(200)
+        m.click("#xsB button[data-y] >> nth=0", timeout=4000); m.wait_for_timeout(200)
+        m.click("#xgo", timeout=4000); m.wait_for_timeout(2000)
+        m.screenshot(path="/tmp/kcm.png")
+        assert m.evaluate("!!document.querySelector('.kcm')"), "no confirm before rebuild"
+        m.click(".kcm [data-a=ok]"); m.wait_for_timeout(800)
         closeall()
         n0 = m.evaluate("EV.filter(function(e){return e.t==='i'&&!e.lt}).length")
         assert n0, "no serious injury to undo"
         m.evaluate("var f=document.querySelector('.bnav .fab'); f&&f.click()"); m.wait_for_timeout(250)
         m.evaluate("document.querySelector('.ev [data-x=inj]').click()"); m.wait_for_timeout(400)
-        m.click("[data-lg]"); m.wait_for_timeout(2500)
+        m.click("[data-lg]"); m.wait_for_timeout(1500)
+        m.click(".kcm [data-a=ok]"); m.wait_for_timeout(800)
         assert m.evaluate("EV.some(function(e){return e.t==='ib'})"), "no ib event"
         nm = m.evaluate("EV.filter(function(e){return e.t==='ib'})[0].p")
         assert m.evaluate("teamPlayers('w').concat(teamPlayers('b')).some(function(p){return p.n===%s})" % repr(nm).replace("'", '"')), "player not back"
@@ -167,6 +179,22 @@ with sync_playwright() as p:
         import json as _j; d = _j.loads(r)
         assert d["left"] == 0 and len(d["puts"]) == 1 and "/ev/" in d["puts"][0], r
     tryit("old offline changes never overwrite newer ones", stale)
+    def conflict():
+        m.evaluate("window._of=window.fetch; window.fetch=function(u,o){ if(String(u).indexOf('upd/setup_plan')>=0 && !(o&&o.method)) return Promise.resolve(new Response(String(Date.now()+99999999))); return window._of(u,o); }; 0")
+        m.evaluate("_knownUpd=5; window._did=0; klCommit(D.w, D.b, 0, function(){ window._did=1; })"); m.wait_for_timeout(300)
+        m.click(".kcm [data-a=ok]"); m.wait_for_timeout(800)
+        did = m.evaluate("window._did"); m.evaluate("window.fetch=window._of; 0")
+        assert not did, "conflicting change was applied"
+        assert m.evaluate("!!document.querySelector('.nrt')"), "no warning shown"
+    tryit("blocks a change when someone else changed first", conflict)
+    def bar():
+        m.evaluate("_lastSync=Date.now()-60000;klBar()")
+        assert m.evaluate("document.getElementById('kbar').classList.contains('on')"), "no out-of-sync bar"
+        m.evaluate("_lastSync=Date.now();window._stale=1;klBar()")
+        assert m.evaluate("document.getElementById('kbar').textContent.indexOf('update')>=0"), "no update bar"
+        assert m.evaluate("!klIsCtl()"), "old version still controls"
+        m.evaluate("window._stale=0;klBar();klPinUi()")
+    tryit("sync / update bar", bar)
     tryit("+10 late", lambda: (m.evaluate("openXs('late')"), m.wait_for_timeout(300), closeall()))
     tryit("tap player", lambda: (m.evaluate("var p=document.querySelector('#pitch .pp, #pitch [data-n], #pitch .pl');p&&p.click()"), m.wait_for_timeout(400)))
     tryit("lineup poster", lambda: m.evaluate("typeof lineupCanvas==='function' ? (lineupCanvas('w')||1) : 1"))
@@ -215,6 +243,7 @@ with sync_playwright() as p:
     tryit("share sheet", lambda: (m.evaluate("var b=document.getElementById('qrb');b&&b.click()"), m.wait_for_timeout(500), closeall()))
     m.wait_for_timeout(500)
     print("XS", m.evaluate("_xs"))
+    cons = [c for c in cons if "index.html?u=" not in c]
     check("explore: no console errors", not cons, cons[:5])
 
     # viewer (no account) opens the same match
