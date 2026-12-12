@@ -154,6 +154,13 @@ with sync_playwright() as p:
         assert m.evaluate("teamPlayers('w').concat(teamPlayers('b')).some(function(p){return p.n===%s})" % repr(nm).replace("'", '"')), "player not back"
         closeall()
     tryit("serious -> light", mklight)
+    def undo():
+        before = m.evaluate("JSON.stringify(D)")
+        assert m.evaluate("Object.keys(HIST).length"), "no history after rebuilds"
+        m.evaluate("document.querySelector('.bnav button[data-v=m]').click()"); m.wait_for_timeout(300)
+        print('HISTU', m.evaluate("!!document.getElementById('histu')")); m.evaluate("draw();var b=document.getElementById('histu');b.click();b.click()"); m.wait_for_timeout(500)
+        assert m.evaluate("JSON.stringify(D)") != before, "plan not restored"
+    tryit("undo rotation change", undo)
     tryit("+10 late", lambda: (m.evaluate("openXs('late')"), m.wait_for_timeout(300), closeall()))
     tryit("tap player", lambda: (m.evaluate("var p=document.querySelector('#pitch .pp, #pitch [data-n], #pitch .pl');p&&p.click()"), m.wait_for_timeout(400)))
     tryit("lineup poster", lambda: m.evaluate("typeof lineupCanvas==='function' ? (lineupCanvas('w')||1) : 1"))

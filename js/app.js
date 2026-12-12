@@ -1492,6 +1492,11 @@ function drawEv() {
   });
   if (pkTxt())
     h += '<div class="lg"><span class="m">PK</span><span>🥅 Penalties · White ' + pens("w") + " – " + pens("b") + " Black<small>" + pkWin() + "</small></span><span></span></div>";
+  var hks = Object.keys(HIST || {}).sort();
+  if (hks.length) {
+    var hl = HIST[hks[hks.length - 1]], tm = new Date(hl.at);
+    h = '<div class="hist"><div><b>🔁 Rotation changed</b><small>' + esc(hl.by) + " · " + ("0" + tm.getHours()).slice(-2) + ":" + ("0" + tm.getMinutes()).slice(-2) + " · minute " + hl.m + (hks.length > 1 ? " · " + hks.length + " changes saved" : "") + '</small></div><button id="histu">↶ Undo</button></div>' + h;
+  }
   $("log").innerHTML = h || '<div style="color:var(--mute)">Nothing yet.</div>';
   sinbin();
 }
@@ -1687,8 +1692,20 @@ window.addEventListener("offline", obUi);
 setInterval(function () {
   if (OB.length) obFlush();
 }, 10000);
+var _lastPlan = null, _lastPl = null, _noHist = 0, HIST = {};
 function rput(k, v) {
   if (!MID) return;
+  // keep the previous rotation so a change can be undone
+  if (k === "setup/plan" && !_noHist && _lastPlan && _lastPlan !== JSON.stringify(v)) {
+    var a = window.myAcc && myAcc(), hk = String(Date.now());
+    var he = { at: Date.now(), by: (a && (a.name || a.email)) || "Someone", m: typeof curMin === "function" ? curMin() : 0, d: JSON.parse(_lastPlan), pl: _lastPl ? JSON.parse(_lastPl) : null };
+    HIST[hk] = he;
+    var ks = Object.keys(HIST).sort();
+    while (ks.length > 8) { var old = ks.shift(); delete HIST[old]; setTimeout(rput.bind(null, "hist/" + old, null), 0); }
+    setTimeout(rput.bind(null, "hist/" + hk, he), 0);
+  }
+  if (k === "setup/plan") try { _lastPlan = JSON.stringify(v); } catch (e) {}
+  if (k === "setup/players") try { _lastPl = JSON.stringify(v); } catch (e) {}
   var body = JSON.stringify(v),
     tn = Math.round(now()),
     u = DB + "/" + k + ".json";
@@ -1724,6 +1741,7 @@ function apply(o) {
   if (o.setup && o.setup.plan && o.setup.plan.w && o.setup.plan.b) {
     D = o.setup.plan;
     if (o.setup.players && SETUP) SETUP.players = o.setup.players;
+    try { _lastPlan = JSON.stringify(D); _lastPl = JSON.stringify((SETUP && SETUP.players) || null); } catch (e) {}
     if (SETUP) {
       SETUP.locked = o.setup.locked || null;
       SETUP.owner = o.setup.owner || null;
@@ -1732,6 +1750,7 @@ function apply(o) {
       if (window.klPinUi) klPinUi();
     }
   }
+  if (o.setup) HIST = o.hist || {};
   var c = o.clock || { base: 0, t0: 0, run: false };
   var oe = o.ev || {};
   EV = Object.keys(oe)
@@ -6846,3 +6865,23 @@ document.addEventListener("visibilitychange", function () { wlB = null; keepAwak
   };
   setInterval(keepAwake, 5000);
 })();
+
+/* ---------- undo the last rotation change ---------- */
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("#histu");
+  if (!b) return;
+  if (document.body.classList.contains("viewer")) return;
+  var ks = Object.keys(HIST).sort(), k = ks[ks.length - 1];
+  if (!k) return;
+  if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Tap again to undo"; setTimeout(function () { b.dataset.arm = ""; b.textContent = "↶ Undo"; }, 3000); return; }
+  var he = HIST[k];
+  delete HIST[k];
+  rput("hist/" + k, null);
+  D = he.d;
+  if (he.pl && SETUP) { SETUP.players = he.pl; rput("setup/players", he.pl); }
+  _noHist = 1;
+  rput("setup/plan", D);
+  _noHist = 0;
+  rput("plan", { w: D.w, b: D.b });
+  try { draw(); } catch (x) {}
+});
