@@ -5590,8 +5590,11 @@ try {
   function isCtl() {
     try {
       if (SETUP.owner && SETUP.owner === myUid()) return true;
-      if (!locked()) return true;
       if (localStorage.getItem("kl_owner") === OWNER_H) return true;
+      var acc = myAcc && myAcc();
+      if (acc && String(acc.email).toLowerCase() === "mandodoak12@gmail.com") return true;
+      // no account / not an approved organiser = viewer only
+      if (!locked()) return !!acc && localStorage.getItem("kl_org") === "1";
       var mine = localStorage.getItem(K);
       if (SETUP.pin) return mine === SETUP.pin;
       return !!mine;
@@ -5609,6 +5612,8 @@ try {
     }
   }
   window.klPinUi = ui;
+  // refresh organiser status, then redraw
+  setTimeout(function () { if (window.orgOk) orgOk().then(function () { ui(); if (window.render) try { render(); } catch (e) {} }); }, 0);
   // one-time jobs once we know who we are
   authGet().then(function () {
     try {

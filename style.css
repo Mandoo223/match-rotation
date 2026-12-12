@@ -3393,7 +3393,7 @@ body.homeon > #trhelp { display: block !important; }
 .pinb{margin-left:auto;font:inherit;font-size:12px;font-weight:800;border-radius:999px;padding:6px 10px;border:1px solid rgba(241,210,122,.35);background:transparent;color:#f1d27a;white-space:nowrap}
 body.viewer .pinb{background:rgba(241,210,122,.12)}
 body.viewer #go,body.viewer #rs,body.viewer .bnav .fab,body.viewer #edb,body.viewer #fairb,body.viewer #so,body.viewer .ev{display:none!important}
-body.viewer .ctl::before{content:"👁 View only — tap the lock button at the top to control";display:block;text-align:center;font-size:13px;font-weight:700;color:var(--mute);padding:12px 0}
+body.viewer .ctl::before{content:"👁 مشاهدة بس — التحكم للمنظمين";display:block;text-align:center;font-size:13px;font-weight:700;color:var(--mute);padding:12px 0}
 .pinm{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(3,5,4,.75);padding:20px}
 .pinm.on{display:flex}
 .pinc{width:100%;max-width:380px;background:linear-gradient(180deg,#1a231e,#121916);border:1px solid rgba(241,210,122,.45);border-radius:20px;padding:18px;animation:rise .3s cubic-bezier(.2,.8,.2,1) both}
