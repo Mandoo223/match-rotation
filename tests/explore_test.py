@@ -117,7 +117,7 @@ with sync_playwright() as p:
         except Exception as ex:
             print("FAIL", name, str(ex).split("\n")[0][:160]); failed.append(name)
     def closeall():
-        m.evaluate("document.querySelectorAll('.sh.on,.pinm.on').forEach(function(e){e.classList.remove('on')})")
+        m.evaluate("document.querySelectorAll('.sh.on,.pinm.on').forEach(function(e){e.classList.remove('on')});try{closeSh()}catch(e){};var x=document.getElementById('xsX');x&&x.offsetParent&&x.click()")
     for sel in ["[data-x=here]", "[data-e=g]", "[data-e=c]", "[data-x=inj]", "[data-x=pos]"]:
         def act(sel=sel):
             m.evaluate("var f=document.querySelector('.bnav .fab'); f&&f.click()")
@@ -141,6 +141,21 @@ with sync_playwright() as p:
     tryit("landscape", land)
     for v in ["pa", "pb", "pc", "m"]:
         tryit("tab " + v, lambda v=v: (m.evaluate(f"document.querySelector('.bnav button[data-v={v}]').click()"), m.wait_for_timeout(250)))
+    # penalties after a draw
+    def pk():
+        m.evaluate("EV=EV.filter(function(e){return e.t!=='g'});run=false;sec=MT;base=MT*1000;draw();upd()")
+        m.wait_for_timeout(1300)
+        assert m.evaluate("!document.getElementById('pkb').hidden"), "button hidden"
+        m.screenshot(path="/tmp/pk0.png"); print("PKB", m.evaluate("(function(){var b=document.getElementById(\"pkb\");var r=b.getBoundingClientRect();return JSON.stringify(r)+getComputedStyle(b.parentNode).display+\" \"+(document.elementFromPoint(r.x+5,r.y+5)||{}).className})()")); m.click("#pkb", timeout=4000); m.wait_for_timeout(300)
+        seq=[("w",1),("b",1),("w",1),("b",0),("w",1),("b",1),("w",1),("b",0)]
+        for k,ok in seq:
+            m.click(f".pkm button[data-k={k}][data-ok='{ok}']"); m.wait_for_timeout(120)
+        st=m.inner_text(".pkst")
+        assert "White win" in st, st
+        m.screenshot(path="/tmp/pk.png")
+        m.click(".pkm .pino")
+    tryit("penalties", pk)
+    check("penalties shown in summary", "Pens 4-2" in m.inner_text("#next"), m.inner_text("#next"))
     tryit("end match", lambda: m.evaluate("sec=MT*60+5>0?sec:sec; if(typeof endMatch==='function') endMatch(); draw()"))
     m.wait_for_timeout(800)
     tryit("who am I", lambda: (m.evaluate("var b=document.getElementById('meb');b&&b.click()"), m.wait_for_timeout(400), m.evaluate("var b=document.querySelector('.mem.on button[data-n], .mem.on .pinc button:nth-of-type(2)');b&&b.click()"), m.wait_for_timeout(400), closeall()))

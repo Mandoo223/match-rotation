@@ -3554,3 +3554,22 @@ body.viewer .lnbt{display:none}
 #hv .hact .orgbt{flex-basis:100%}
 .gbtn{display:flex;justify-content:center;min-height:44px;margin:14px 0 6px}
 .acm .acx{display:block}
+
+.pkb{background:linear-gradient(180deg,#f1d27a,#c9a24a)!important;color:#1a1408!important;font-weight:900}
+body.viewer #pkb{display:none!important}
+.pkm .pinc{max-width:420px}
+.pkst{text-align:center;font-weight:800;color:#cfd8d1;margin:4px 0 12px}
+.pkst.won{color:#f1d27a;font-size:18px;animation:pkpop .5s ease}
+@keyframes pkpop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.pks{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-bottom:10px}
+.pkh{display:flex;justify-content:space-between;align-items:center}
+.pkh b{font-size:26px;color:#f1d27a}
+.pkd{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pkd i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.2);transition:all .25s}
+.pkd i.ok{background:#3ecf6e;border-color:#3ecf6e;transform:scale(1.1)}
+.pkd i.no{background:#e5484d;border-color:#e5484d}
+.pka{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pka button{font:inherit;font-weight:800;border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#e8efe9}
+.pka .pky{background:rgba(62,207,110,.15);border-color:rgba(62,207,110,.5)}
+.pka .pkn{background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.45)}
+.pkdone .pka button{opacity:.35;pointer-events:none}

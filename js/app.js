@@ -822,7 +822,7 @@ function upd() {
   } else if (sec >= MT)
     $("next").textContent = run
       ? "Full time — tap End match"
-      : "Full time · " + score("w") + " - " + score("b");
+      : "Full time · " + score("w") + " - " + score("b") + pkTxt();
   else
     $("next").textContent =
       !FIVE && sec === MT / 2
@@ -1318,6 +1318,12 @@ document.querySelector(".ev").onclick = function (e) {
     rsh();
   } else openSh(b.dataset.e);
 };
+function pens(k) {
+  return EV.filter(function (e) { return e.t === "pk" && e.k === k && e.ok; }).length;
+}
+function pkTxt() {
+  return EV.some(function (e) { return e.t === "pk"; }) ? " · Pens " + pens("w") + "-" + pens("b") : "";
+}
 function score(k) {
   return EV.filter(function (e) {
     return e.t === "g" && e.k === k;
@@ -1422,6 +1428,7 @@ function drawEv() {
         "</small></span><span></span></div>";
       return;
     }
+    if (e && e.t === "pk") return;
     if (e && (e.t === "i" || e.t === "l")) {
       h +=
         '<div class="lg"><span class="m">' +
@@ -1478,6 +1485,8 @@ function drawEv() {
         '<b class="lgp">' + esc(L5(c[2])) + "</b></div>";
     }
   });
+  if (pkTxt())
+    h += '<div class="lg"><span class="m">PK</span><span>🥅 Penalties · White ' + pens("w") + " – " + pens("b") + " Black<small>" + pkWin() + "</small></span><span></span></div>";
   $("log").innerHTML = h || '<div style="color:var(--mute)">Nothing yet.</div>';
   sinbin();
 }
@@ -1491,7 +1500,7 @@ $("log").onclick = function (e) {
 };
 $("cp").onclick = function () {
   var t =
-    "Match summary\nWhite " + score("w") + " - " + score("b") + " Black\n";
+    "Match summary\nWhite " + score("w") + " - " + score("b") + " Black" + pkTxt() + "\n";
   logItems().forEach(function (x) {
     var e = x.e;
     if (e && e.t === "s")
@@ -5327,7 +5336,7 @@ try {
     el.classList.toggle("due", due);
     el.classList.toggle("soon", !due && run && left <= 60 && k <= LP);
     document.getElementById("lns").textContent = done ? "Full time" : due ? "SUBSTITUTION NOW" : k > LP ? "No more changes" : "Next change in " + fmt(left);
-    document.getElementById("lnsc").textContent = score("w") + " – " + score("b");
+    document.getElementById("lnsc").textContent = score("w") + " – " + score("b") + (pkTxt() ? " (" + pens("w") + "-" + pens("b") + " pens)" : "");
     document.getElementById("lnh").textContent = done || k > LP ? "" : (due ? "Now · minute " : "At minute ") + k * PM;
     document.getElementById("lnc").innerHTML = done || k > LP ? "" : '<div class="lng"><b>White</b>' + rows("w", k) + '</div><div class="lng"><b>Black</b>' + rows("b", k) + "</div>";
   }
@@ -6629,4 +6638,71 @@ function orgOk() {
       }).catch(function () {});
     }).catch(function () {});
   }
+})();
+
+/* ---------- penalty shootout after a draw ---------- */
+function pkList(k) { return EV.filter(function (e) { return e.t === "pk" && e.k === k; }); }
+function pkWin() {
+  var a = pkList("w"), b = pkList("b"), sa = pens("w"), sb = pens("b"), na = a.length, nb = b.length;
+  if (na < 5 || nb < 5) {
+    // decided early: one side can't catch up
+    if (sa + (5 - na) < sb) return "Black win on penalties 🏆";
+    if (sb + (5 - nb) < sa) return "White win on penalties 🏆";
+    return na === nb ? "Round " + (na + 1) : (na > nb ? "Black" : "White") + " to shoot";
+  }
+  if (na === nb && sa !== sb) return (sa > sb ? "White" : "Black") + " win on penalties 🏆";
+  return na === nb ? "Sudden death · round " + (na + 1) : (na > nb ? "Black" : "White") + " to shoot";
+}
+(function () {
+  var ctl = document.querySelector(".ctl");
+  if (!ctl) return;
+  var bt = document.createElement("button");
+  bt.id = "pkb";
+  bt.className = "pkb";
+  bt.textContent = "🥅 Penalties";
+  bt.hidden = true;
+  ctl.appendChild(bt);
+  var M = document.createElement("div");
+  M.className = "pinm pkm";
+  document.body.appendChild(M);
+  function dots(k) {
+    var L = pkList(k), n = Math.max(5, L.length + (L.length >= 5 ? 1 : 0)), h = "";
+    for (var i = 0; i < n; i++) h += '<i class="' + (L[i] ? (L[i].ok ? "ok" : "no") : "") + '"></i>';
+    return h;
+  }
+  function side(k) {
+    return '<div class="pks"><div class="pkh"><span class="memt"><i class="memd ' + k + '"></i>' + tn(k) + '</span><b>' + pens(k) + "</b></div>" +
+      '<div class="pkd">' + dots(k) + "</div>" +
+      '<div class="pka"><button data-k="' + k + '" data-ok="1" class="pky">⚽ Scored</button><button data-k="' + k + '" data-ok="0" class="pkn">✗ Missed</button></div></div>';
+  }
+  function render() {
+    var done = /win/.test(pkWin());
+    M.innerHTML = '<div class="pinc"><div class="mph"><b>Penalties</b><button data-a="x" class="mpx">✕</button></div>' +
+      '<p class="pkst' + (done ? " won" : "") + '">' + pkWin() + "</p>" + side("w") + side("b") +
+      '<div class="pina"><button data-a="undo"' + (EV.some(function (e) { return e.t === "pk"; }) ? "" : " disabled") + '>↶ Undo last</button><button data-a="x" class="pino">Done</button></div></div>';
+    M.classList.toggle("pkdone", done);
+  }
+  function show() {
+    var can = !document.body.classList.contains("viewer");
+    bt.hidden = !(can && !run && sec >= MT && score("w") === score("b"));
+    if (!bt.hidden) bt.textContent = pkTxt() ? "🥅 Penalties " + pens("w") + "-" + pens("b") : "🥅 Penalties";
+  }
+  bt.onclick = function () { render(); M.classList.add("on"); };
+  M.addEventListener("click", function (e) {
+    if (e.target === M) return M.classList.remove("on");
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.a === "x") { M.classList.remove("on"); return draw(); }
+    if (b.dataset.a === "undo") {
+      for (var i = EV.length - 1; i >= 0; i--) if (EV[i].t === "pk") { var d = EV.splice(i, 1)[0]; sev([], d.id); break; }
+    } else if (b.dataset.k) {
+      if (/win/.test(pkWin())) return;
+      addEv({ t: "pk", k: b.dataset.k, ok: b.dataset.ok === "1", m: MT });
+      try { navigator.vibrate && navigator.vibrate(b.dataset.ok === "1" ? [60, 40, 60] : 120); } catch (x) {}
+    }
+    render();
+    upd();
+    show();
+  });
+  setInterval(show, 1000);
 })();
