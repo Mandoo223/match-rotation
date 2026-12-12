@@ -1,0 +1,13 @@
+{
+  "name": "koralog",
+  "private": true,
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "lint": "eslint js/boot.js js/rotation.js js/app.js js/welcome.js js/tour.js",
+    "test:engine": "node tests/rotation_test.js"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  }
+}

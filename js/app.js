@@ -1,3 +1,5 @@
+/* ===== 1-core.js ===== */
+// KoraLog core: clock, sync with Firebase, offline queue, pitch drawing, log
 var MT = SETUP && SETUP.five ? 3600 : 5400,
   PS = ((SETUP && +SETUP.iv) || 10) * 60,
   NPd = Math.round(MT / PS),
@@ -2505,6 +2507,8 @@ function esc2(x) {
     return "&#" + c.charCodeAt(0) + ";";
   });
 }
+/* ===== 2-create.js ===== */
+// KoraLog: rotation generator glue + home screen + create-match screen
 /* ---------- rotation generator ---------- */
 
 var _gw = null,
@@ -4062,6 +4066,8 @@ $("eda").onclick = function () {
     if (inp) inp.focus();
   }
 };
+/* ===== 3-events.js ===== */
+// KoraLog: in-match actions — injury, late arrival, swaps, check-in, edit team
 /* ---------- injury / late arrival ---------- */
 var XS = {};
 function xsK() {
@@ -5484,8 +5490,8 @@ try {
   obUi();
   if (OB.length) obFlush();
 } catch (e) {}
-
-
+/* ===== 4-features.js ===== */
+// KoraLog: landscape screen, PIN/organisers, share/QR, accounts, poster, players list, Who am I
 /* ---------- landscape pitch-side screen ---------- */
 (function () {
   var el = document.getElementById("land");
@@ -5666,7 +5672,7 @@ try {
   }
   window.klPinUi = ui;
   // refresh organiser status, then redraw
-  setTimeout(function () { if (window.orgOk) orgOk().then(function () { ui(); if (window.render) try { render(); } catch (e) {} }); }, 0);
+  setTimeout(function () { if (window.orgOk) orgOk().then(function () { ui(); if (window.render) try { window.render(); } catch (e) {} }); }, 0);
   // one-time jobs once we know who we are
   authGet().then(function () {
     try {
@@ -6831,7 +6837,8 @@ function orgOk() {
     }).catch(function () {});
   }
 })();
-
+/* ===== 5-extras.js ===== */
+// KoraLog: penalties, scoreboard, undo, safety net (backups/audit/conflicts), service worker, error reports
 /* ---------- penalty shootout after a draw ---------- */
 function pkList(k) { return EV.filter(function (e) { return e.t === "pk" && e.k === k; }); }
 function pkWin() {
