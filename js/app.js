@@ -6139,46 +6139,45 @@ function lineupCanvas(t) {
     txt(s2, bx + w / 2, by + 1, 30, "#eef3f0", "center", 800); bx += w + 12;
   });
   if (!bench.length) txt("—", 200, by, 30, "#9fb0a8", "left", 700);
-  // substitutions: minute blocks in two columns, always fits the screen
-  txt("SUBSTITUTIONS", 70, subTop, 28, gold, "left", 900);
-  txt("▼ out", 360, subTop + 1, 22, "#f87171", "left", 900);
-  txt("▲ in", 470, subTop + 1, 22, "#4ade80", "left", 900);
-  var blocks = [];
-  rows.forEach(function (r) {
-    var b = blocks[blocks.length - 1];
-    if (!b || b.m !== r.m) blocks.push((b = { m: r.m, r: [] }));
-    b.r.push(r);
+  // every player's match: one row each, a cell per period with his position (or bench)
+  var NPx = d[POS[0]] ? d[POS[0]].length : NPd;
+  var plist = (d.all || []).map(function (n) {
+    var on = [];
+    for (var k2 = 0; k2 < NPx; k2++) {
+      var q2 = null;
+      POS.forEach(function (q) { if (d[q][k2] === n) q2 = q; });
+      on.push(q2);
+    }
+    return { n: n, on: on, mins: on.filter(Boolean).length * PM };
   });
-  var top = subTop + 44, avail = H - 90 - top, HB = 46, RH2 = 50;
-  var need = function (L) { return L.reduce(function (n, b) { return n + HB + b.r.length * RH2 + 10; }, 0); };
-  // split so both columns are about the same height
-  var cut = 0, best = 1e9;
-  for (var j = 0; j <= blocks.length; j++) {
-    var dd = Math.max(need(blocks.slice(0, j)), need(blocks.slice(j)));
-    if (dd < best) { best = dd; cut = j; }
-  }
-  var f = Math.min(1, avail / Math.max(1, best));
-  [blocks.slice(0, cut), blocks.slice(cut)].forEach(function (col, ci) {
-    var X = 60 + ci * ((W - 120) / 2 + 10), CW = (W - 120) / 2 - 10, y = top;
-    col.forEach(function (b) {
-      rr(X, y, CW, (HB + b.r.length * RH2) * f, 18 * f); x.fillStyle = "rgba(255,255,255,.035)"; x.fill();
-      pill(b.m + "'", X + 48 * f + 6, y + (HB / 2) * f + 4, "rgba(241,210,122,.18)", gold, Math.round(26 * f), 14 * f);
-      b.r.forEach(function (r, i) {
-        var yy = y + (HB + i * RH2 + RH2 / 2) * f;
-        var pt = posTxt(r.q), xx = X + 18;
-        if (pt) { var pw = pill(pt, X + 18 + 34 * f, yy, LCc[posOf(r.q)], "#0b0f0d", Math.round(20 * f), 10 * f); xx = X + 18 + 34 * f + pw / 2 + 12; }
-        var on = (NM[r.o] && NM[r.o].s) || r.o, inn = (NM[r.i] && NM[r.i].s) || r.i;
-        var half = (X + CW - 14 - xx) / 2;
-        var fz = Math.round(28 * f);
-        txt("▼", xx, yy, Math.round(20 * f), "#f87171", "left", 900);
-        txt(on, xx + 24 * f, yy + 1, fitT(on, half - 30 * f, fz, 800), "#fecaca", "left", 800);
-        txt("▲", xx + half, yy, Math.round(20 * f), "#4ade80", "left", 900);
-        txt(inn, xx + half + 24 * f, yy + 1, fitT(inn, half - 30 * f, fz, 800), "#dcfce7", "left", 800);
-      });
-      y += (HB + b.r.length * RH2 + 10) * f;
+  plist.sort(function (a, b) {
+    var fa = a.on.indexOf(null), fb = b.on.indexOf(null);
+    return (b.on[0] ? 1 : 0) - (a.on[0] ? 1 : 0) || b.mins - a.mins || a.n.localeCompare(b.n);
+  });
+  var gTop = subTop - 10, nameW = 230, totW = 78, gx = 60 + nameW, cellW = (W - 120 - nameW - totW) / NPx;
+  txt("WHO PLAYS WHEN", 70, gTop, 28, gold, "left", 900);
+  var hY = gTop + 46;
+  for (var k3 = 0; k3 < NPx; k3++) txt(String(k3 * PM), gx + k3 * cellW + cellW / 2, hY, 20, "#8fa29a", "center", 800);
+  txt("min", gx + NPx * cellW + totW / 2, hY, 20, "#8fa29a", "center", 800);
+  var rowH = Math.min(48, (H - 80 - (hY + 24)) / Math.max(1, plist.length));
+  plist.forEach(function (pp, ri) {
+    var y = hY + 24 + ri * rowH, cy2 = y + rowH / 2, label = (NM[pp.n] && NM[pp.n].s) || pp.n;
+    if (ri % 2 === 0) { rr(56, y + 2, W - 112, rowH - 4, 10); x.fillStyle = "rgba(255,255,255,.03)"; x.fill(); }
+    txt(label, 70, cy2 + 1, fitT(label, nameW - 24, Math.round(rowH * 0.56), 800), "#eef3f0", "left", 800);
+    pp.on.forEach(function (q, k4) {
+      var cx3 = gx + k4 * cellW + 3, cw = cellW - 6, ch = rowH - 12;
+      rr(cx3, y + 6, cw, ch, 8);
+      if (q) {
+        x.fillStyle = LCc[posOf(q)]; x.fill();
+        var tq = posTxt(q) || "On";
+        txt(tq, cx3 + cw / 2, cy2 + 1, fitT(tq, cw - 8, Math.round(rowH * 0.42), 900), "#0b0f0d", "center", 900);
+      } else {
+        x.fillStyle = "rgba(255,255,255,.06)"; x.fill();
+        x.strokeStyle = "rgba(255,255,255,.1)"; x.lineWidth = 1.5; x.stroke();
+      }
     });
+    txt(pp.mins + "'", gx + NPx * cellW + totW / 2, cy2 + 1, Math.round(rowH * 0.5), pp.mins >= 70 || FIVE ? gold : "#f87171", "center", 900);
   });
-  if (!rows.length) txt("No substitutions", 70, top + 30, 30, "#9fb0a8", "left", 700);
   txt("Made with KoraLog", W / 2, H - 42, 24, "rgba(241,210,122,.7)", "center", 700);
   return c;
 }
