@@ -1402,6 +1402,11 @@ function drawEv() {
         '<span class="ic2">⏱</span> Still late · ' + esc(e.p) + "<small>" + tn(e.k) + " · now joins at " + e.j + "'</small></span><span></span></div>";
       return;
     }
+    if (e && e.t === "ib") {
+      h += '<div class="lg"><span class="m">' + e.m + "'</span><span>" +
+        '<span class="ic2">🩹</span> Injury now light · ' + esc(e.p) + "<small>" + tn(e.k) + " · back at " + e.j + "'</small></span><span></span></div>";
+      return;
+    }
     if (e && e.t === "iv") {
       h +=
         '<div class="lg"><span class="m">' +
@@ -1531,6 +1536,8 @@ $("cp").onclick = function () {
         "' and " +
         e.j +
         "'\n";
+    else if (e && e.t === "ib")
+      t += e.m + "' Injury now light - " + e.p + " (" + tn(e.k) + "), back at " + e.j + "'\n";
     else if (e && e.t === "iv")
       t += e.m + "' Injury now serious - " + e.p + " (" + tn(e.k) + ")\n";
     else if (e && e.t === "pc")
@@ -4195,6 +4202,16 @@ function rxs() {
           p.ret != null && D[t].all.indexOf(p.n) >= 0 && onNs.indexOf(p.n) < 0
         );
       });
+    var sers = canL ? EV.filter(function (e) {
+      return e.t === "i" && !e.lt && !e.bk && e.k === t && teamPlayers(t).every(function (p) { return p.n !== e.p; });
+    }) : [];
+    if (sers.length) {
+      h += '<p class="xnote">Serious injury turned out light? He comes back at ' + (K + 1) * PM + "' and the rotation is rebuilt with him.</p><div class=\"pl2\" style=\"margin-bottom:12px\">";
+      sers.forEach(function (e) {
+        h += '<button data-lg="' + esc(e.id) + '">' + esc(e.p) + "<small>Make light — back at " + (K + 1) * PM + "'</small></button>";
+      });
+      h += "</div>";
+    }
     if (lts.length) {
       h +=
         '<p class="xnote">Light injury turned serious? He won\'t come back and the rotation is rebuilt without him.</p><div class="pl2" style="margin-bottom:12px">';
@@ -4525,6 +4542,28 @@ $("xsB").onclick = function (e) {
     }
     return;
   }
+  if (b.dataset.lg != null) {
+    var ie = EV.filter(function (e) { return e.id === b.dataset.lg; })[0];
+    if (!ie) return;
+    var pre3 = [];
+    for (var k3 = 0; k3 <= K; k3++) {
+      var a3 = {};
+      POS.forEach(function (q) { a3[q] = D[t][q][k3]; });
+      pre3.push(a3);
+    }
+    var ps3 = ie.ps;
+    if (!ps3 || !ps3.length) {
+      ps3 = [];
+      POS.forEach(function (q) { if (D[t][q].indexOf(ie.p) >= 0 && ps3.indexOf(q) < 0) ps3.push(q); });
+      if (!ps3.length) ps3 = ["ANY"];
+    }
+    var pl3 = teamPlayers(t);
+    pl3.push({ n: ie.p, p: ps3, ret: K + 1 });
+    ie.bk = curMin();
+    sev([ie.id]);
+    rebuildT(t, pl3, pre3, { t: "ib", k: t, p: ie.p, m: curMin(), j: (K + 1) * PM }, b);
+    return;
+  }
   if (b.dataset.sv != null) {
     var sn = b.dataset.sv,
       pre2 = [];
@@ -4716,7 +4755,8 @@ $("xsB").onclick = function (e) {
     });
     if (pl.length < POS.length)
       return ($("xsE").textContent = "Not enough players left");
-    rebuildT(t, pl, pre, { t: "i", k: t, p: XS.p, a: XS.y, m: curMin() }, b);
+    var gone = teamPlayers(t).filter(function (p) { return p.n === XS.p; })[0];
+    rebuildT(t, pl, pre, { t: "i", k: t, p: XS.p, a: XS.y, m: curMin(), ps: gone ? gone.p : null }, b);
   } else if (b.dataset.lx != null) {
     var who = b.dataset.lx, nj = +b.dataset.nj;
     pl.forEach(function (p) {

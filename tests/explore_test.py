@@ -137,6 +137,23 @@ with sync_playwright() as p:
             m.wait_for_timeout(300)
             closeall()
         tryit("plus " + sel, act)
+    def mklight():
+        m.evaluate("var f=document.querySelector('.bnav .fab'); f&&f.click()"); m.wait_for_timeout(250)
+        m.evaluate("document.querySelector('.ev [data-x=inj]').click()"); m.wait_for_timeout(400)
+        m.click("#xs [data-n] >> nth=0"); m.wait_for_timeout(300)
+        m.click("#xs [data-y] >> nth=0"); m.wait_for_timeout(300)
+        m.click("#xgo"); m.wait_for_timeout(2500)
+        closeall()
+        n0 = m.evaluate("EV.filter(function(e){return e.t==='i'&&!e.lt}).length")
+        assert n0, "no serious injury to undo"
+        m.evaluate("var f=document.querySelector('.bnav .fab'); f&&f.click()"); m.wait_for_timeout(250)
+        m.evaluate("document.querySelector('.ev [data-x=inj]').click()"); m.wait_for_timeout(400)
+        m.click("[data-lg]"); m.wait_for_timeout(2500)
+        assert m.evaluate("EV.some(function(e){return e.t==='ib'})"), "no ib event"
+        nm = m.evaluate("EV.filter(function(e){return e.t==='ib'})[0].p")
+        assert m.evaluate("teamPlayers('w').concat(teamPlayers('b')).some(function(p){return p.n===%s})" % repr(nm).replace("'", '"')), "player not back"
+        closeall()
+    tryit("serious -> light", mklight)
     tryit("+10 late", lambda: (m.evaluate("openXs('late')"), m.wait_for_timeout(300), closeall()))
     tryit("tap player", lambda: (m.evaluate("var p=document.querySelector('#pitch .pp, #pitch [data-n], #pitch .pl');p&&p.click()"), m.wait_for_timeout(400)))
     tryit("lineup poster", lambda: m.evaluate("typeof lineupCanvas==='function' ? (lineupCanvas('w')||1) : 1"))
