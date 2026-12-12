@@ -1,0 +1,157 @@
+"""End-to-end smoke test in a headless browser.
+
+Setup:  pip install playwright && python -m playwright install chromium
+Run:    python tests/smoke_test.py
+Firebase is blocked, so it checks the app logic offline: create matches,
+open Match 1, use every screen and action, and look for JavaScript errors
+and code injection through player names.
+"""
+import json
+import pathlib
+import sys
+
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+URL = ROOT.joinpath("index.html").as_uri()
+EVIL = "<img src=x onerror=window._x=1>"
+failed = []
+
+
+def check(name, ok, info=""):
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else f" {info}"))
+    if not ok:
+        failed.append(name)
+
+
+def block(page):
+    page.route(lambda u: "firebaseio" in u or "googleapis" in u, lambda r: r.abort())
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    errors = []
+    skip_tour = "['home','create','match'].forEach(function(k){localStorage.setItem('kl_tour_'+k,'1')});localStorage.setItem('kl_welcome','1');localStorage.setItem('kl_acc',JSON.stringify({email:'mandodoak12@gmail.com',uid:'t',name:'Mando'}))"
+
+    # create a 7-a-side match with a dangerous name
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script(skip_tour)
+    block(page)
+    page.goto(URL)
+    page.wait_for_timeout(800)
+    page.click("#hnew")
+    page.click("#csz button[data-z='7']")
+    page.fill("#cname", "Test")
+    page.fill("#cby", "Tester")
+    for team in ["w", "b"]:
+        page.click(f"#ctm button[data-t={team}]")
+        for i, box in enumerate(page.query_selector_all("#cpl .pn")):
+            box.fill(EVIL if i == 0 else f"{team}{i}")
+        page.evaluate("CR.teams[CR.t].pl.forEach(function(p){p.p=['ANY']})")
+        page.fill("#cgk", team + "gk")
+    page.click("#cgen")
+    page.wait_for_timeout(8000)
+    check("7-a-side rotation builds", page.inner_text("#cerr") == "", page.inner_text("#cerr"))
+    setup = page.evaluate(
+        """(function(){var f=FORMS[CR.f];return {iv:CR.iv,ms:CR.ms,rg:CR.rg,size:CR.sz,name:'T',by:'me',at:1,f:CR.f,
+        pos:curPos(),xy:Object.assign({GK:[50,88]},f.xy),plan:{w:LAST.w.plan,b:LAST.b.plan},
+        players:{w:LAST.w.players,b:LAST.b.players}}})()"""
+    )
+
+    # open it as a live match
+    m = browser.new_page(viewport={"width": 390, "height": 844})
+    m.on("pageerror", lambda e: errors.append(str(e)))
+    m.add_init_script(skip_tour)
+    m.route(
+        lambda u: "firebaseio" in u or "googleapis" in u,
+        lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"},
+                            body=json.dumps(setup) if "setup.json" in r.request.url else "null"),
+    )
+    m.goto(URL + "#m=test")
+    m.wait_for_timeout(2500)
+    m.evaluate("document.getElementById('so').style.display='none'")
+    m.click("#go")
+    m.evaluate("sec=PS*2+30;base=sec*1000;t0=now();CONF=99;draw()")
+    for v in ["pa", "pb", "pc", "m"]:
+        m.evaluate(f"document.querySelector('.bnav button[data-v={v}]').click()")
+        m.wait_for_timeout(200)
+    m.evaluate("openXs('inj')")
+    m.click("#xsB [data-lt='1']")
+    m.click("#xsB .pl2 button >> nth=0")
+    m.click("#xsB .pl2 >> nth=1 >> button >> nth=0")
+    m.click("#xgo")
+    m.wait_for_timeout(5000)
+    check("light injury logged", m.evaluate("EV.some(function(e){return e.t==='i'&&e.lt})"))
+    n = m.evaluate("onField('w',xsK())[0].n")
+    for _ in range(2):
+        m.evaluate("openSh('y')")
+        m.click("#shL button >> nth=0")
+        m.wait_for_timeout(200)
+    check("second yellow adds red", m.evaluate("EV.some(function(e){return e.t==='r'&&e.y2})"))
+    check("names never run as code", not m.evaluate("!!window._x"))
+
+    # ---- explore: every + menu action, taps, poster, landscape, end ----
+    cons = []
+    m.on("console", lambda c: cons.append(c.text) if c.type == "error" else None)
+    def tryit(name, fn):
+        try:
+            fn()
+        except Exception as ex:
+            print("FAIL", name, str(ex).split("\n")[0][:160]); failed.append(name)
+    def closeall():
+        m.evaluate("document.querySelectorAll('.sh.on,.pinm.on').forEach(function(e){e.classList.remove('on')})")
+    for sel in ["[data-x=here]", "[data-e=g]", "[data-e=c]", "[data-x=inj]", "[data-x=pos]"]:
+        def act(sel=sel):
+            m.evaluate("var f=document.querySelector('.bnav .fab'); f&&f.click()")
+            m.wait_for_timeout(250)
+            m.evaluate(f"document.querySelector('.ev {sel}').click()")
+            m.wait_for_timeout(400)
+            # pick first choices in the opened sheet
+            m.evaluate("""(function(){var s=document.querySelector('.sh.on')||document.querySelector('.pinm.on');if(!s)return;
+              var bs=[...s.querySelectorAll('button')].filter(function(b){return b.offsetParent&&!/✕|Close|Cancel/.test(b.textContent)});
+              if(bs[1])bs[1].click(); var bs2=[...s.querySelectorAll('button')].filter(function(b){return b.offsetParent&&!/✕|Close|Cancel/.test(b.textContent)}); if(bs2[2])bs2[2].click();})()""")
+            m.wait_for_timeout(300)
+            closeall()
+        tryit("plus " + sel, act)
+    tryit("+10 late", lambda: (m.evaluate("openXs('late')"), m.wait_for_timeout(300), closeall()))
+    tryit("tap player", lambda: (m.evaluate("var p=document.querySelector('#pitch .pp, #pitch [data-n], #pitch .pl');p&&p.click()"), m.wait_for_timeout(400)))
+    tryit("lineup poster", lambda: m.evaluate("typeof lineupCanvas==='function' ? (lineupCanvas('w')||1) : 1"))
+    tryit("advance time", lambda: m.evaluate("sec=PS*5;base=sec*1000;t0=now();draw()"))
+    def land():
+        m.set_viewport_size({"width": 844, "height": 390}); m.wait_for_timeout(700)
+        m.set_viewport_size({"width": 390, "height": 844}); m.wait_for_timeout(400)
+    tryit("landscape", land)
+    for v in ["pa", "pb", "pc", "m"]:
+        tryit("tab " + v, lambda v=v: (m.evaluate(f"document.querySelector('.bnav button[data-v={v}]').click()"), m.wait_for_timeout(250)))
+    tryit("end match", lambda: m.evaluate("sec=MT*60+5>0?sec:sec; if(typeof endMatch==='function') endMatch(); draw()"))
+    m.wait_for_timeout(800)
+    check("explore: no console errors", not cons, cons[:5])
+
+    # viewer (no account) opens the same match
+    v = browser.new_page(viewport={"width": 390, "height": 844})
+    v.on("pageerror", lambda e: errors.append("viewer: " + str(e)))
+    v.add_init_script(skip_tour + ";localStorage.removeItem('kl_acc')")
+    v.route(lambda u: "firebaseio" in u or "googleapis" in u,
+            lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"},
+                                body=json.dumps(dict(setup, owner="someone")) if "setup.json" in r.request.url else "null"))
+    v.goto(URL + "#m=test"); v.wait_for_timeout(2500)
+    check("viewer mode without account", v.evaluate("document.body.classList.contains('viewer')"))
+    check("viewer has no Start", v.evaluate("!(document.getElementById('go')&&document.getElementById('go').offsetParent)"))
+    v.evaluate("var p=document.querySelector('#pitch *');p&&p.click()")
+    v.wait_for_timeout(500)
+
+    # Match 1 still works
+    legacy = browser.new_page()
+    legacy.on("pageerror", lambda e: errors.append(str(e)))
+    block(legacy)
+    legacy.add_init_script("localStorage.setItem('rot1','{}')")
+    legacy.add_init_script(skip_tour)
+    legacy.goto(URL + "#m=boudy")
+    legacy.wait_for_timeout(2000)
+    check("Match 1 loads", legacy.evaluate("!!(D&&D.w&&D.w.all.length)"))
+
+    check("no JavaScript errors", not errors, errors)
+    browser.close()
+
+sys.exit(1 if failed else 0)
