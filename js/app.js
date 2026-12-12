@@ -1698,6 +1698,7 @@ function apply(o) {
       SETUP.locked = o.setup.locked || null;
       SETUP.owner = o.setup.owner || null;
       SETUP.pin = o.setup.pin || null;
+      SETUP.open = o.setup.open || null;
       if (window.klPinUi) klPinUi();
     }
   }
@@ -5468,6 +5469,7 @@ try {
   }
   function isCtl() {
     try {
+      if (SETUP.open) return true; // owner opened control to everyone
       if (SETUP.owner && SETUP.owner === myUid()) return true;
       if (localStorage.getItem("kl_owner") === OWNER_H) return true;
       var acc = myAcc && myAcc();
@@ -5584,6 +5586,10 @@ try {
     document.body.appendChild(s);
   }
   function lk() { return !!(SETUP.locked || SETUP.pin); }
+  function boss() {
+    var a = window.myAcc && myAcc();
+    return (SETUP.owner && SETUP.owner === myUid()) || (a && String(a.email).toLowerCase() === "mandodoak12@gmail.com");
+  }
   function ctl() { return !lk() || (window.klIsCtl && window.klIsCtl()); }
   function url() { var h = window.klCtlHash && window.klCtlHash(); return mode === "ctl" && lk() && ctl() && h ? base + "&c=" + h : base; }
   function render() {
@@ -5600,7 +5606,7 @@ try {
         : c
           ? "Anyone with this link can watch and control. Lock it with a PIN so only organisers control."
           : "Anyone with this link can watch the match live.") +
-      "</p>" + lockB +
+      "</p>" + lockB + (boss() ? '<button data-a="open" class="qrl' + (SETUP.open ? " on" : "") + '">' + (SETUP.open ? "🌐 Open to everyone · tap to close" : "🌐 Let anyone control this match") + "</button>" : "") +
       '<div class="qrbox">' + svg + '</div><div class="qru">' + esc(u.replace(/^https?:\/\//, "")) + "</div>" +
       '<div class="pina"><button data-a="close">Close</button><button data-a="copy">Copy link</button>' + (navigator.share ? '<button data-a="share" class="pino">Share</button>' : "") + "</div>" +
       '<button data-a="lineup" class="qrl qri">📸 Lineup image for WhatsApp</button>' +
@@ -5615,6 +5621,12 @@ try {
     var a = b.dataset.a;
     if (a === "close") return m.classList.remove("on");
     if (a === "lineup") return shareLineup(b);
+    if (a === "open") {
+      SETUP.open = SETUP.open ? null : true;
+      rput("setup/open", SETUP.open);
+      if (window.klPinUi) klPinUi();
+      return render();
+    }
     if (a === "lock") {
       m.classList.remove("on");
       var pb = document.getElementById("pinb");
