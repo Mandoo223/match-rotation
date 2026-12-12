@@ -6059,3 +6059,97 @@ function shareLineup(btn) {
     });
   });
 }
+
+/* ---------- My players: the organiser's private player list ---------- */
+(function () {
+  var hh = document.querySelector("#hv .hh");
+  if (!hh || MID) return;
+  var PS2 = ["GK", "LW", "ST", "RW", "LCM", "CM", "RCM", "LB", "LCB", "RCB", "RB"];
+  var M = document.createElement("div");
+  M.className = "pinm acm mpl";
+  document.body.appendChild(M);
+  var Q = "", ED = null;
+  function save(k, v) {
+    fetch(rosterU().replace(".json", "/" + encodeURIComponent(k) + ".json"), {
+      method: v ? "PUT" : "DELETE",
+      body: v ? JSON.stringify(v) : undefined,
+    }).catch(function () {});
+    if (v) ROST[k] = v;
+    else delete ROST[k];
+  }
+  function render() {
+    var keys = Object.keys(ROST).filter(function (k) {
+      return !Q || (ROST[k].n || "").toLowerCase().indexOf(Q) >= 0;
+    }).sort(function (a, b) { return (ROST[a].n || "").localeCompare(ROST[b].n || ""); });
+    var h = '<div class="pinc"><div class="mph"><b>My players</b><button data-a="close" class="mpx">✕</button></div>' +
+      '<p>' + Object.keys(ROST).length + " players · only you can see this list. Names you type when creating a match come from here.</p>" +
+      '<div class="mpr"><input id="mpq" placeholder="Search or add a name" value="' + esc(Q) + '" autocomplete="off"><button data-a="add" class="pino">Add</button></div><div class="mpl2">';
+    keys.forEach(function (k) {
+      var p = ROST[k], open = ED === k;
+      h += '<div class="mpi' + (open ? " on" : "") + '"><button class="mpn" data-e="' + esc(k) + '"><b>' + esc(p.n) + "</b><small>" + (esc((p.p || []).join(" · ")) || "Any position") + "</small></button>";
+      if (open)
+        h += '<div class="mpp">' + PS2.map(function (q) {
+            var i = (p.p || []).indexOf(q);
+            return '<button data-k="' + esc(k) + '" data-q="' + q + '" class="' + (i >= 0 ? "on" : "") + '">' + (i >= 0 ? '<i>' + (i + 1) + "</i>" : "") + q + "</button>";
+          }).join("") + '</div><div class="mpa"><button data-del="' + esc(k) + '" class="pinx">Delete</button><button data-e="' + esc(k) + '">Done</button></div>';
+      h += "</div>";
+    });
+    if (!keys.length) h += '<div class="mpe">' + (Q ? "No player called “" + esc(Q) + "” yet — tap Add." : "No players yet. They're saved here when you create a match.") + "</div>";
+    M.innerHTML = h + "</div></div>";
+  }
+  function openM() {
+    Q = ""; ED = null;
+    M.classList.add("on");
+    render();
+    loadRost();
+    setTimeout(render, 900);
+  }
+  M.addEventListener("input", function (e) {
+    if (e.target.id !== "mpq") return;
+    Q = e.target.value.trim().toLowerCase();
+    var pos = e.target.selectionStart;
+    render();
+    var i = document.getElementById("mpq");
+    i.focus();
+    try { i.setSelectionRange(pos, pos); } catch (x) {}
+  });
+  M.addEventListener("click", function (e) {
+    if (e.target === M) return M.classList.remove("on");
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.a === "close") return M.classList.remove("on");
+    if (b.dataset.a === "add") {
+      var n = (document.getElementById("mpq").value || "").trim();
+      if (!n) return;
+      var k = rkey(n);
+      if (!ROST[k]) save(k, { n: n, p: [] });
+      Q = ""; ED = k;
+      return render();
+    }
+    if (b.dataset.e != null) { ED = ED === b.dataset.e ? null : b.dataset.e; return render(); }
+    if (b.dataset.q) {
+      var p = ROST[b.dataset.k], L = (p.p || []).slice(), i = L.indexOf(b.dataset.q);
+      if (i >= 0) L.splice(i, 1); else L.push(b.dataset.q);
+      save(b.dataset.k, { n: p.n, p: L, lock: p.lock || null });
+      return render();
+    }
+    if (b.dataset.del) { save(b.dataset.del, null); ED = null; return render(); }
+  });
+  var bt = document.createElement("button");
+  bt.id = "mplb";
+  bt.className = "accb mplb";
+  bt.textContent = "👥 Players";
+  bt.onclick = openM;
+  var wrap = document.createElement("div");
+  wrap.className = "hact";
+  var ab = document.getElementById("accb");
+  wrap.appendChild(bt);
+  if (ab) wrap.appendChild(ab);
+  // one tidy row under "N matches": Tutorial · Players · Sign in
+  hh.appendChild(wrap);
+  var tries = 0, mv = setInterval(function () {
+    var th = document.getElementById("trhelp");
+    if (th && th.parentNode !== wrap) { wrap.insertBefore(th, wrap.firstChild); clearInterval(mv); }
+    if (++tries > 30) clearInterval(mv);
+  }, 100);
+})();
