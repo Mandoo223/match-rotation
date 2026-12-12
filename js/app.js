@@ -6156,6 +6156,21 @@ function lineupCanvas(t) {
   });
   var gTop = subTop - 10, nameW = 230, totW = 78, gx = 60 + nameW, cellW = (W - 120 - nameW - totW) / NPx;
   txt("WHO PLAYS WHEN", 70, gTop, 28, gold, "left", 900);
+  // friendly note right next to the table title, so nobody minds 70 vs 80
+  var played = plist.map(function (pp) { return pp.mins; }).filter(function (v) { return v > 0; });
+  if (played.length) {
+    var lo = Math.min.apply(0, played), hi = Math.max.apply(0, played);
+    var ar = function (v) { return String(v).replace(/\d/g, function (c) { return "٠١٢٣٤٥٦٧٨٩"[c]; }); };
+    var note = lo === hi ? "الكل بيلعب " + ar(lo) + " دقيقة ⚽" : "الكل بيلعب بين " + ar(lo) + " و " + ar(hi) + " دقيقة ⚽";
+    x.font = "800 24px " + F;
+    var nw = Math.min(W - 420, x.measureText(note).width + 40), nx = W - 60 - nw;
+    rr(nx, gTop - 24, nw, 48, 24);
+    x.fillStyle = "rgba(241,210,122,.14)"; x.fill();
+    x.strokeStyle = "rgba(241,210,122,.45)"; x.lineWidth = 2; x.stroke();
+    x.save(); x.direction = "rtl";
+    txt(note, nx + nw / 2, gTop + 1, fitT(note, nw - 28, 24, 800), "#f6e7b8", "center", 800);
+    x.restore();
+  }
   var hY = gTop + 46;
   for (var k3 = 0; k3 < NPx; k3++) txt(String(k3 * PM), gx + k3 * cellW + cellW / 2, hY, 20, "#8fa29a", "center", 800);
   txt("min", gx + NPx * cellW + totW / 2, hY, 20, "#8fa29a", "center", 800);
