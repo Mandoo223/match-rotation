@@ -6092,7 +6092,7 @@ function lineupCanvas(t) {
     var lo = Math.min.apply(0, mm), hi = Math.max.apply(0, mm);
     var ar = function (v) { return String(v).replace(/\d/g, function (c) { return "٠١٢٣٤٥٦٧٨٩"[c]; }); };
     var l1 = lo === hi ? "الكل بيلعب " + ar(lo) + " دقيقة" : "الكل بيلعب بين " + ar(lo) + " و " + ar(hi) + " دقيقة";
-    var l2 = "اللي بيتأخر عن معاده، ممكن يغيّر مواعيد دخول غيره";
+    var l2 = "اللي بيتأخر بيلعب على قد ما يلحق، ومحدش هيلعب أقل من ٧٠ دقيقة بسببه";
     var bx0 = 50, bw0 = W - 100, by0 = 278, bh0 = 92;
     rr(bx0, by0, bw0, bh0, 22);
     x.fillStyle = "rgba(241,210,122,.10)"; x.fill();
