@@ -5902,6 +5902,13 @@ setTimeout(w70Chk, 300);
     } catch (e) {}
     AUTH = j.idToken;
   }
+  function devName() {
+    var u = navigator.userAgent, d = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? ((u.match(/Android[^;]*;\s*([^;)]+)/) || [])[1] || "Android") : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows PC" : "Device";
+    var b = /CriOS|Chrome/.test(u) && !/Edg/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Edg/.test(u) ? "Edge" : "Browser";
+    var app = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone ? " (app)" : "";
+    return d.trim() + " · " + b + app;
+  }
+  window.klDevName = devName;
   function backUrl() {
     return location.origin + location.pathname;
   }
@@ -5923,7 +5930,10 @@ setTimeout(w70Chk, 300);
       })
       .then(function (j) {
         keep(j, email);
-        return j;
+        return fetch(FB + "/orgreq/" + j.localId + ".json", {
+          method: "PUT",
+          body: JSON.stringify({ email: email, device: devName(), at: Date.now() }),
+        }).catch(function () {}).then(function () { return j; });
       });
   }
   var M = document.createElement("div");
@@ -5940,7 +5950,7 @@ setTimeout(w70Chk, 300);
         '<p class="ach">Using KoraLog from the home screen? Long-press the link in the email → <b>Copy</b>, then paste it here:</p>' +
         '<input id="acl" placeholder="Paste the link" autocomplete="off"><div class="pine" id="ace">' + (msg || "") + "</div>" +
         '<div class="pina"><button data-a="close">Close</button><button data-a="paste" class="pino">Sign in</button></div>' +
-        '<button class="acx" data-a="again">Use another email</button>';
+        '<button class="acx" data-a="resend">Resend link</button><button class="acx" data-a="again">Use another email</button>';
     } else {
       h += "Organiser sign-in</b><p>Sign in once and every match you create opens with full control on your phones. Watchers never need to sign in.</p>" +
         '<input id="acm" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"><div class="pine" id="ace">' + (msg || "") + "</div>" +
@@ -5959,6 +5969,14 @@ setTimeout(w70Chk, 300);
     var a = b.dataset.a, err = function (t) { var x = document.getElementById("ace"); if (x) x.textContent = t; };
     if (a === "close") return close();
     if (a === "again") { localStorage.removeItem("kl_signin_email"); return render(""); }
+    if (a === "resend") {
+      var em0 = localStorage.getItem("kl_signin_email") || "";
+      b.disabled = true; b.textContent = "Sending…";
+      post("sendOobCode", { requestType: "EMAIL_SIGNIN", email: em0, continueUrl: backUrl(), canHandleCodeInApp: true })
+        .then(function () { render("sent", "New link sent ✓ — use the newest email"); })
+        .catch(function () { b.disabled = false; b.textContent = "Resend link"; err("Could not send — try again"); });
+      return;
+    }
     if (a === "out") {
       try { localStorage.removeItem("kl_acc"); localStorage.removeItem("kl_auth"); } catch (x) {}
       AUTH = "";
@@ -6555,5 +6573,99 @@ function shareLineup(btn) {
   if (!m0 && document.body.classList.contains("viewer") && !sessionStorage.getItem("kl_me_ask")) {
     try { sessionStorage.setItem("kl_me_ask", "1"); } catch (e) {}
     setTimeout(openM, 1200);
+  }
+})();
+
+/* ---------- organisers: people sign in, ask for access, the owner approves ---------- */
+var ADMIN_EMAIL = "mandodoak12@gmail.com";
+function isAdmin() { var a = myAcc(); return !!(a && String(a.email).toLowerCase() === ADMIN_EMAIL); }
+function orgOk() {
+  if (isAdmin()) return Promise.resolve(true);
+  var u = myUid();
+  if (!myAcc() || !u) return Promise.resolve(false);
+  return fetch(FB + "/orgs/" + u + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+    try { v ? localStorage.setItem("kl_org", "1") : localStorage.removeItem("kl_org"); } catch (e) {}
+    return !!v;
+  }).catch(function () { return localStorage.getItem("kl_org") === "1"; });
+}
+(function () {
+  if (MID) return;
+  var hn = document.getElementById("hnew");
+  if (!hn) return;
+  var M = document.createElement("div");
+  M.className = "pinm acm org";
+  document.body.appendChild(M);
+  var open0 = hn.onclick;
+  function gate(h) { M.innerHTML = '<div class="pinc">' + h + "</div>"; M.classList.add("on"); }
+  hn.onclick = function () {
+    var self = this, args = arguments;
+    orgOk().then(function (ok) {
+      if (ok) return open0.apply(self, args);
+      if (!myAcc())
+        return gate("<b>Organisers only</b><p>Sign in first. Then ask for access, and the owner approves you.</p>" +
+          '<div class="pina"><button data-a="x">Close</button><button data-a="in" class="pino">Sign in</button></div>');
+      gate("<b>Waiting for approval</b><p>You're signed in as <b>" + esc(myAcc().email) + "</b> on <b>" + esc(klDevName()) +
+        "</b>. The owner has to approve you before you can create matches.</p>" +
+        '<div class="pina"><button data-a="x">Close</button><button data-a="req" class="pino">Ask again</button></div>');
+    });
+  };
+  M.addEventListener("click", function (e) {
+    if (e.target === M) return M.classList.remove("on");
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.a === "x") return M.classList.remove("on");
+    if (b.dataset.a === "in") { M.classList.remove("on"); return window.klAccount(); }
+    if (b.dataset.a === "req") {
+      fetch(FB + "/orgreq/" + myUid() + ".json", { method: "PUT", body: JSON.stringify({ email: myAcc().email, device: klDevName(), at: Date.now() }) })
+        .then(function () { b.textContent = "Sent ✓"; b.disabled = true; });
+      return;
+    }
+    // owner panel actions
+    var u = b.dataset.u;
+    if (!u) return;
+    var R = window._orgR || {}, O = window._orgO || {}, p;
+    if (b.dataset.do === "ok") p = fetch(FB + "/orgs/" + u + ".json", { method: "PUT", body: JSON.stringify(R[u]) }).then(function () { return fetch(FB + "/orgreq/" + u + ".json", { method: "DELETE" }); });
+    if (b.dataset.do === "no") p = fetch(FB + "/orgreq/" + u + ".json", { method: "DELETE" });
+    if (b.dataset.do === "rm") p = fetch(FB + "/orgs/" + u + ".json", { method: "DELETE" });
+    b.disabled = true;
+    p && p.then(panel);
+  });
+  function when(t) {
+    if (!t) return "";
+    var m = Math.round((Date.now() - t) / 60000);
+    return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago";
+  }
+  function panel() {
+    Promise.all([
+      fetch(FB + "/orgreq.json").then(function (r) { return r.ok ? r.json() : null; }),
+      fetch(FB + "/orgs.json").then(function (r) { return r.ok ? r.json() : null; }),
+    ]).catch(function () { return [null, null]; }).then(function (v) {
+      var R = (window._orgR = v[0] || {}), O = (window._orgO = v[1] || {});
+      var pend = Object.keys(R).filter(function (u) { return !O[u]; });
+      var row = function (u, x, btns) {
+        return '<div class="orgr"><div><b>' + esc(x.email || "?") + "</b><small>📱 " + esc(x.device || "Unknown device") + (x.at ? " · " + when(x.at) : "") + "</small></div><div class=\"orgb\">" + btns + "</div></div>";
+      };
+      var h = '<div class="mph"><b>Organisers</b><button data-a="x" class="mpx">✕</button></div>' +
+        '<h3 class="memh">Waiting (' + pend.length + ")</h3>" +
+        (pend.length ? pend.map(function (u) { return row(u, R[u], '<button data-u="' + u + '" data-do="no" class="orgn">✕</button><button data-u="' + u + '" data-do="ok" class="orgy">✓ Approve</button>'); }).join("") : '<p class="mpe">No requests.</p>') +
+        '<h3 class="memh">Approved (' + Object.keys(O).length + ")</h3>" +
+        (Object.keys(O).length ? Object.keys(O).map(function (u) { return row(u, O[u], '<button data-u="' + u + '" data-do="rm" class="orgn">Remove</button>'); }).join("") : '<p class="mpe">Only you for now.</p>');
+      gate(h);
+    });
+  }
+  if (isAdmin()) {
+    var ob = document.createElement("button");
+    ob.className = "accb orgbt";
+    ob.textContent = "🛡 Organisers";
+    ob.onclick = panel;
+    var put = function () { var w = document.querySelector("#hv .hact"); if (w) w.appendChild(ob); else setTimeout(put, 200); };
+    put();
+    // show a dot when someone is waiting
+    fetch(FB + "/orgreq.json?shallow=true").then(function (r) { return r.ok ? r.json() : null; }).then(function (R) {
+      fetch(FB + "/orgs.json?shallow=true").then(function (r) { return r.ok ? r.json() : null; }).then(function (O) {
+        var n = Object.keys(R || {}).filter(function (u) { return !(O || {})[u]; }).length;
+        if (n) ob.textContent = "🛡 Organisers · " + n;
+      }).catch(function () {});
+    }).catch(function () {});
   }
 })();

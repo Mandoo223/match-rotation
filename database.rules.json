@@ -4,7 +4,7 @@
       "matches": {
         "$mid": {
           ".read": true,
-          ".write": "auth != null && (!data.exists() || !data.child('setup/owner').exists() && !root.child('m/pins/' + $mid).exists() || data.child('setup/owner').val() === auth.uid || root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val())",
+          ".write": "auth != null && (!data.exists() && ((auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || (auth != null && root.child('m/orgs/' + auth.uid).exists())) || !data.child('setup/owner').exists() && !root.child('m/pins/' + $mid).exists() || data.child('setup/owner').val() === auth.uid || root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val())",
           "subs": {
             "$k": {
               ".write": "auth != null"
@@ -15,7 +15,7 @@
       "list": {
         ".read": true,
         "$mid": {
-          ".write": "auth != null && (!root.child('m/matches/' + $mid).exists() || !root.child('m/matches/' + $mid + '/setup/owner').exists() && !root.child('m/pins/' + $mid).exists() || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid || root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val())"
+          ".write": "auth != null && (!root.child('m/matches/' + $mid).exists() && ((auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || (auth != null && root.child('m/orgs/' + auth.uid).exists())) || !root.child('m/matches/' + $mid + '/setup/owner').exists() && !root.child('m/pins/' + $mid).exists() || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid || root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val())"
         }
       },
       "pins": {
@@ -52,6 +52,19 @@
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
           ".write": "auth != null && auth.uid === $uid"
+        }
+      },
+      "orgs": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "(auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true)"
+        }
+      },
+      "orgreq": {
+        ".read": "(auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true)",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || (auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true))"
         }
       }
     }

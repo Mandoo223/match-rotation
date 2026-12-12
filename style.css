@@ -3734,3 +3734,12 @@ body.viewer .lnbt{display:none}
 .memsum{display:flex;justify-content:space-around;margin:14px 0 4px;padding:12px;border-radius:14px;background:rgba(241,210,122,.08);font-size:15px;color:#d7dfdb}
 .memsum b{color:#f1d27a;font-size:20px}
 .mem{z-index:130}
+.org .pinc{text-align:left;width:100%;max-width:480px;max-height:86vh;overflow:auto}
+.orgr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+.orgr b{display:block;font-size:15px;color:#eef3f0;word-break:break-all}
+.orgr small{display:block;margin-top:3px;font-size:13px;color:#9fb0a8}
+.orgb{display:flex;gap:6px;flex:none}
+.orgb button{padding:9px 12px;border-radius:12px;font:inherit;font-weight:800;font-size:14px;border:0}
+.orgy{color:#052e16;background:linear-gradient(180deg,#86efac,#22c55e)}
+.orgn{color:#fca5a5;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4)!important}
+#hv .hact .orgbt{flex-basis:100%}

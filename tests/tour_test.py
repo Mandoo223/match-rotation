@@ -40,7 +40,7 @@ with sync_playwright() as p:
     page = b.new_page(viewport={"width": 390, "height": 844})
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
-    page.add_init_script("localStorage.setItem('rot1','{}');localStorage.setItem('kl_welcome','1')")
+    page.add_init_script("localStorage.setItem('rot1','{}');localStorage.setItem('kl_welcome','1');localStorage.setItem('kl_acc',JSON.stringify({email:'mandodoak12@gmail.com',uid:'t'}))")
     page.route(
         lambda u: "firebaseio" in u or "googleapis" in u,
         lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"},
