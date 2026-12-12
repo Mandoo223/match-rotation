@@ -3697,3 +3697,14 @@ body #hv .hh{flex-wrap:wrap!important}
 @keyframes dotTap{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes dotRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
 @media (prefers-reduced-motion: reduce){.ptip.on,.ptip.out,.ptip.on b,.ptip.on small,#pitch .p.sel .dot,#pitch .p.sel .dot::after{animation:none!important}}
+
+/* pitch-side screen controls */
+.lnbt{display:flex;gap:12px;margin-top:18px}
+.lnbt button{flex:1;padding:14px 18px;border-radius:16px;font:inherit;font-weight:900;font-size:20px;border:0}
+.lngo{color:#1a1408;background:linear-gradient(180deg,#f1d27a,#c9a24a);box-shadow:0 8px 24px -8px rgba(241,210,122,.6)}
+.lngo.on{color:#f1d27a;background:rgba(241,210,122,.1);border:1px solid rgba(241,210,122,.5)!important;box-shadow:none}
+.lnend{color:#fca5a5;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.45)!important}
+.lnend.arm{color:#fff;background:#dc2626;animation:lnArm .5s ease-in-out infinite alternate}
+@keyframes lnArm{to{box-shadow:0 0 0 6px rgba(220,38,38,.25)}}
+body.viewer .lnbt{display:none}
+.lnbt button{white-space:nowrap}

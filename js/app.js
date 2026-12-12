@@ -5460,6 +5460,37 @@ try {
     document.getElementById("lnh").textContent = done || k > LP ? "" : (due ? "Now · minute " : "At minute ") + k * PM;
     document.getElementById("lnc").innerHTML = done || k > LP ? "" : '<div class="lng"><b>White</b>' + rows("w", k) + '</div><div class="lng"><b>Black</b>' + rows("b", k) + "</div>";
   }
+  // Start / Pause and End match right on the pitch-side screen
+  var lg = document.getElementById("lngo"), le = document.getElementById("lnend"), armT = null;
+  function btns() {
+    var done = sec >= MT && !run;
+    lg.hidden = done;
+    lg.textContent = run ? "❚❚ Pause" : sec > 0 ? "▶ Resume" : "▶ Start match";
+    lg.classList.toggle("on", run);
+    le.hidden = done || (sec === 0 && !run);
+  }
+  lg.onclick = function () {
+    var g = $("go");
+    if (g) g.click();
+    setTimeout(btns, 50);
+  };
+  le.onclick = function () {
+    // two taps so a pocket tap can't end the match
+    if (!le.classList.contains("arm")) {
+      le.classList.add("arm");
+      le.textContent = "Tap to confirm";
+      clearTimeout(armT);
+      armT = setTimeout(function () { le.classList.remove("arm"); le.textContent = "End match"; }, 3000);
+      return;
+    }
+    clearTimeout(armT);
+    le.classList.remove("arm");
+    le.textContent = "End match";
+    $("eoc").onclick();
+    btns();
+  };
+  setInterval(btns, 500);
+  btns();
   setInterval(upd2, 500);
   window.addEventListener("orientationchange", function () { setTimeout(upd2, 300); });
   window.addEventListener("resize", upd2);
