@@ -6301,12 +6301,25 @@ function shareLineup(btn) {
     var tw = tip.offsetWidth;
     tip.style.left = Math.min(window.innerWidth - tw - 8, Math.max(8, r.left + r.width / 2 - tw / 2)) + "px";
     tip.style.top = r.top + window.scrollY - tip.offsetHeight - 8 + "px";
-    tip.classList.remove("on"); void tip.offsetWidth; tip.classList.add("on");
+    // arrow points at the player even when the bubble is pushed in from the edge
+    tip.style.setProperty("--ax", (r.left + r.width / 2 - parseFloat(tip.style.left)) + "px");
+    tip.classList.remove("on", "out"); void tip.offsetWidth; tip.classList.add("on");
+    [].forEach.call(pitch.querySelectorAll(".p.sel"), function (x) { x.classList.remove("sel"); });
+    el.classList.remove("sel"); void el.offsetWidth; el.classList.add("sel");
+    try { navigator.vibrate && navigator.vibrate(12); } catch (x) {}
     clearTimeout(tm);
-    tm = setTimeout(function () { tip.hidden = true; }, 2500);
+    tm = setTimeout(hide, 2600);
   });
+  function hide() {
+    if (tip.hidden) return;
+    clearTimeout(tm);
+    tip.classList.remove("on");
+    tip.classList.add("out");
+    [].forEach.call(pitch.querySelectorAll(".p.sel"), function (x) { x.classList.remove("sel"); });
+    setTimeout(function () { if (tip.classList.contains("out")) tip.hidden = true; }, 180);
+  }
   document.addEventListener("pointerdown", function (e) {
-    if (!tip.hidden && !e.target.closest("#pitch .p")) tip.hidden = true;
+    if (!tip.hidden && !e.target.closest("#pitch .p")) hide();
   });
-  window.addEventListener("scroll", function () { tip.hidden = true; }, { passive: true });
+  window.addEventListener("scroll", hide, { passive: true });
 })();
