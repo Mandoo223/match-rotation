@@ -1240,6 +1240,13 @@ function nameMap(list) {
     })) k++;
     out[n] = { s: cap(f) + " " + cap(sec.slice(0, k).trim()), i: (f.charAt(0) + sec.slice(0, Math.min(k, 2))).toUpperCase() };
   });
+  Object.keys(out).forEach(function (n) {
+    var clash = Object.keys(out).filter(function (m) { return m !== n && out[m].i === out[n].i; });
+    if (clash.length) clash.concat([n]).forEach(function (m) {
+      var f = (w(m)[0] || m).replace(/[^\p{L}\p{N}]/gu, "");
+      if (out[m].i.length < 3 && f.length >= 3) out[m].i = f.slice(0, 3).toUpperCase();
+    });
+  });
   // still the same label (e.g. "youssef karim" and "New youssef karim"): show them in full
   Object.keys(out).forEach(function (n) {
     var dup = Object.keys(out).filter(function (m) { return m !== n && out[m].s.toLowerCase() === out[n].s.toLowerCase(); });
@@ -6270,4 +6277,36 @@ function shareLineup(btn) {
     inp.dispatchEvent(new Event("change", { bubbles: true }));
   });
   window.addEventListener("scroll", function () { if (cur) show(cur); }, { passive: true });
+})();
+
+
+/* ---------- tap a player on the pitch to see his full name ---------- */
+(function () {
+  var pitch = document.getElementById("pitch");
+  if (!pitch) return;
+  var tip = document.createElement("div");
+  tip.className = "ptip";
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  var tm = null;
+  pitch.addEventListener("click", function (e) {
+    var el = e.target.closest(".p");
+    if (!el || el.classList.contains("ghost")) return;
+    var nmEl = el.querySelector(".nm"), full = nmEl && nmEl.getAttribute("title");
+    if (!full) return;
+    var ps = el.querySelector(".ps");
+    tip.innerHTML = "<b>" + esc(full) + "</b>" + (ps && ps.textContent ? "<small>" + esc(ps.textContent) + "</small>" : "");
+    var r = el.getBoundingClientRect();
+    tip.hidden = false;
+    var tw = tip.offsetWidth;
+    tip.style.left = Math.min(window.innerWidth - tw - 8, Math.max(8, r.left + r.width / 2 - tw / 2)) + "px";
+    tip.style.top = r.top + window.scrollY - tip.offsetHeight - 8 + "px";
+    tip.classList.remove("on"); void tip.offsetWidth; tip.classList.add("on");
+    clearTimeout(tm);
+    tm = setTimeout(function () { tip.hidden = true; }, 2500);
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (!tip.hidden && !e.target.closest("#pitch .p")) tip.hidden = true;
+  });
+  window.addEventListener("scroll", function () { tip.hidden = true; }, { passive: true });
 })();
