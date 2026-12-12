@@ -3561,6 +3561,7 @@ function initHome() {
       plan: { w: LAST.w.plan, b: LAST.b.plan },
       players: { w: LAST.w.players, b: LAST.b.players },
     };
+    if (myUid()) setup.owner = myUid();
     try {
       if (setup.pin) localStorage.setItem("kl_ctl_pending", setup.pin);
     } catch (x) {}
@@ -5431,6 +5432,7 @@ try {
   }
   function isCtl() {
     try {
+      if (SETUP.owner && SETUP.owner === myUid()) return true;
       if (!SETUP.pin) return true;
       if (localStorage.getItem("kl_owner") === OWNER_H) return true;
       if (localStorage.getItem(K) === SETUP.pin) return remember(SETUP.pin), true;
@@ -5440,6 +5442,9 @@ try {
   }
   function ui() {
     var c = isCtl(), b = document.getElementById("pinb");
+    try {
+      if (c && !SETUP.owner && myAcc() && myUid()) { SETUP.owner = myUid(); rput("setup/owner", SETUP.owner); }
+    } catch (e) {}
     document.body.classList.toggle("viewer", !c);
     var ql = document.getElementById("qrl");
     if (ql) ql.textContent = !SETUP.pin ? "" : c ? "🔒" : "👁";
@@ -5688,3 +5693,141 @@ $("cibb").onclick = function () {
 };
 setInterval(w70Chk, 1500);
 setTimeout(w70Chk, 300);
+
+
+/* ---------- organiser accounts: passwordless email link ---------- */
+(function () {
+  var IT = "https://identitytoolkit.googleapis.com/v1/accounts:";
+  function post(path, body) {
+    return fetch(IT + path + "?key=" + AK, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok || j.error) throw new Error((j.error && j.error.message) || "ERR");
+        return j;
+      });
+    });
+  }
+  function keep(j, email) {
+    try {
+      localStorage.setItem("kl_auth", JSON.stringify({ id: j.idToken, rt: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }));
+      localStorage.setItem("kl_acc", JSON.stringify({ email: email, uid: j.localId }));
+      localStorage.removeItem("kl_signin_email");
+    } catch (e) {}
+    AUTH = j.idToken;
+  }
+  function backUrl() {
+    return location.origin + location.pathname;
+  }
+  // finish sign-in from a link (opened directly, or pasted into the app)
+  function finish(link, email) {
+    var q = {};
+    try {
+      var u = new URL(link);
+      u.searchParams.forEach(function (v, k) { q[k] = v; });
+      // the hosted handler may wrap the real link in "link" or "continueUrl"
+      if (!q.oobCode && q.link) new URL(q.link).searchParams.forEach(function (v, k) { q[k] = v; });
+    } catch (e) {}
+    if (!q.oobCode || (q.mode && q.mode !== "signIn")) return Promise.reject(new Error("BAD_LINK"));
+    var anon = AUTH;
+    return post("signInWithEmailLink", { email: email, oobCode: q.oobCode, idToken: anon || undefined })
+      .catch(function (e) {
+        // email already has an account (signed in before on another phone): sign into it
+        return post("signInWithEmailLink", { email: email, oobCode: q.oobCode });
+      })
+      .then(function (j) {
+        keep(j, email);
+        return j;
+      });
+  }
+  var M = document.createElement("div");
+  M.className = "pinm acm";
+  document.body.appendChild(M);
+  function close() { M.classList.remove("on"); }
+  function render(step, msg) {
+    var a = myAcc(), h = '<div class="pinc"><b>';
+    if (a && step !== "out") {
+      h += "Signed in</b><p>" + esc(a.email) + "<br>Matches you create are yours on every phone you sign in on — no PIN needed.</p>" +
+        '<div class="pina"><button data-a="close">Close</button><button data-a="out">Sign out</button></div>';
+    } else if (step === "sent") {
+      h += "Check your email</b><p>We sent a sign-in link to <b>" + esc(localStorage.getItem("kl_signin_email") || "") + "</b>. Open it on this phone.</p>" +
+        '<p class="ach">Using KoraLog from the home screen? Long-press the link in the email → <b>Copy</b>, then paste it here:</p>' +
+        '<input id="acl" placeholder="Paste the link" autocomplete="off"><div class="pine" id="ace">' + (msg || "") + "</div>" +
+        '<div class="pina"><button data-a="close">Close</button><button data-a="paste" class="pino">Sign in</button></div>' +
+        '<button class="acx" data-a="again">Use another email</button>';
+    } else {
+      h += "Organiser sign-in</b><p>Sign in once and every match you create opens with full control on your phones. Watchers never need to sign in.</p>" +
+        '<input id="acm" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"><div class="pine" id="ace">' + (msg || "") + "</div>" +
+        '<div class="pina"><button data-a="close">Close</button><button data-a="send" class="pino">Send link</button></div>';
+    }
+    M.innerHTML = h + "</div>";
+    M.classList.add("on");
+  }
+  window.klAccount = function () {
+    render(localStorage.getItem("kl_signin_email") && !myAcc() ? "sent" : "");
+  };
+  M.addEventListener("click", function (e) {
+    if (e.target === M) return close();
+    var b = e.target.closest("button");
+    if (!b) return;
+    var a = b.dataset.a, err = function (t) { var x = document.getElementById("ace"); if (x) x.textContent = t; };
+    if (a === "close") return close();
+    if (a === "again") { localStorage.removeItem("kl_signin_email"); return render(""); }
+    if (a === "out") {
+      try { localStorage.removeItem("kl_acc"); localStorage.removeItem("kl_auth"); } catch (x) {}
+      AUTH = "";
+      authGet(true).then(function () { location.reload(); });
+      return;
+    }
+    if (a === "send") {
+      var em = (document.getElementById("acm").value || "").trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return err("Enter a valid email");
+      b.disabled = true; b.textContent = "Sending…";
+      post("sendOobCode", { requestType: "EMAIL_SIGNIN", email: em, continueUrl: backUrl(), canHandleCodeInApp: true })
+        .then(function () { localStorage.setItem("kl_signin_email", em); render("sent"); })
+        .catch(function (x) {
+          b.disabled = false; b.textContent = "Send link";
+          err(/OPERATION_NOT_ALLOWED|CONFIGURATION/.test(x.message) ? "Email sign-in is not switched on yet" : navigator.onLine ? "Could not send — try again" : "No internet");
+        });
+    }
+    if (a === "paste") {
+      var link = (document.getElementById("acl").value || "").trim();
+      b.disabled = true; b.textContent = "Signing in…";
+      finish(link, localStorage.getItem("kl_signin_email") || "")
+        .then(function () { location.reload(); })
+        .catch(function (x) {
+          b.disabled = false; b.textContent = "Sign in";
+          err(x.message === "BAD_LINK" ? "That doesn't look like the sign-in link" : /EXPIRED|INVALID_OOB/.test(x.message) ? "Link expired — send a new one" : "Could not sign in — try again");
+        });
+    }
+  });
+  // opened from the email on this browser
+  if (/[?&]oobCode=/.test(location.search)) {
+    var em = localStorage.getItem("kl_signin_email") || prompt("Confirm your email") || "";
+    authGet().then(function () {
+      return finish(location.href, em.trim().toLowerCase());
+    }).then(function () {
+      history.replaceState(null, "", location.pathname + location.hash);
+      render("");
+      var hs = document.getElementById("hsub"); if (hs) hs.textContent = "Signed in ✓";
+    }).catch(function () {
+      history.replaceState(null, "", location.pathname + location.hash);
+      render("sent", "Link expired — send a new one");
+    });
+  }
+  // account button on the home screen
+  var hh = document.querySelector("#hv .hh");
+  if (hh) {
+    var ab = document.createElement("button");
+    ab.id = "accb";
+    ab.className = "accb";
+    var a0 = myAcc();
+    ab.textContent = a0 ? (a0.email || "?")[0].toUpperCase() : "Sign in";
+    ab.title = a0 ? a0.email : "Organiser sign-in";
+    if (a0) ab.classList.add("in");
+    ab.onclick = window.klAccount;
+    hh.insertBefore(ab, document.getElementById("hnew"));
+  }
+})();

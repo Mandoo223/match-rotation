@@ -84,6 +84,23 @@ function authGet(force) {
     return "";
   });
 }
+function myUid() {
+  try {
+    var t = AUTH || (JSON.parse(localStorage.getItem("kl_auth") || "null") || {}).id;
+    if (!t) return null;
+    var b = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(b + "===".slice((b.length + 3) % 4))).user_id || null;
+  } catch (e) {
+    return null;
+  }
+}
+function myAcc() {
+  try {
+    return JSON.parse(localStorage.getItem("kl_acc") || "null");
+  } catch (e) {
+    return null;
+  }
+}
 setInterval(function () {
   authGet();
 }, 600000);
