@@ -4494,7 +4494,7 @@ $("xsX").onclick = closeXs;
 $("xs").onclick = function (e) {
   if (e.target === this) closeXs();
 };
-function rebuildT(t, pl, pre, ev, btn) {
+function rebuildT(t, pl, pre, ev, btn, xo) {
   var err = function (m) {
     $("xsE").textContent = m;
   };
@@ -4515,6 +4515,7 @@ function rebuildT(t, pl, pre, ev, btn) {
       np: NPd,
       m: MSUB,
       ms: Math.max(2, Math.ceil(20 / PM)),
+      hold: xo && xo.hold,
     },
   ).then(function (g) {
     btn.disabled = false;
@@ -4812,6 +4813,8 @@ $("xsB").onclick = function (e) {
   }
   if (XS.m === "inj" && XS.lt) {
     if (!XS.p || !XS.y) return;
+    var hq = null, RT2 = Math.max(K + 1, XS.rt || K + 1);
+    POS.forEach(function (q) { if (pre[K][q] === XS.p) hq = q; });
     POS.forEach(function (q) {
       if (pre[K][q] === XS.p) pre[K][q] = XS.y;
     });
@@ -4822,8 +4825,9 @@ $("xsB").onclick = function (e) {
       t,
       pl,
       pre,
-      { t: "i", lt: 1, k: t, p: XS.p, a: XS.y, m: curMin(), j: Math.max(K + 1, XS.rt || K + 1) * PM },
+      { t: "i", lt: 1, k: t, p: XS.p, a: XS.y, m: curMin(), j: RT2 * PM },
       b,
+      hq ? { hold: { n: XS.y, q: hq, from: K, to: RT2 - 1 } } : null,
     );
     return;
   }

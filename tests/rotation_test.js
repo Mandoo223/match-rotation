@@ -61,4 +61,19 @@ function on(plan, n, k, pos) { return pos.some((q) => plan[q][k] === n); }
   const early = [1, 2, 3].some((k) => POS.some((q) => r.plan && r.plan[q][k] === "p0"));
   check("injured player waits until his return minute", !r.err && !early, r.err || "came back early");
 }
+// the sub who replaced the injured player keeps that spot until he returns
+{
+  const pl = [...Array(12)].map((_, i) => ({ n: "p" + i, p: ["ANY"] }));
+  const g = genTeam(pl, POS, 40, null, { np: 9, m: 0, ms: 2, mb: 2, mbm: 70 });
+  const pre = [0, 1, 2].map((k) => { const a = {}; POS.forEach((q) => (a[q] = g.plan[q][k])); return a; });
+  const q = POS[0], hurt = pre[2][q], on2 = POS.map((x) => pre[2][x]);
+  const sub = pl.map((p) => p.n).find((n) => on2.indexOf(n) < 0);
+  pre[2][q] = sub;
+  const pl2 = pl.map((p) => Object.assign({}, p, p.n === hurt ? { ret: 5 } : {}));
+  const r = genTeam(pl2, POS, 40, pre, { np: 9, m: 0, ms: 2, mb: 2, mbm: 70, hold: { n: sub, q: q, from: 2, to: 4 } });
+  const held = !r.err && [2, 3, 4].every((k) => r.plan[q][k] === sub);
+  const mins = pl2.filter((p) => p.n !== hurt).map((p) => { let c = 0; for (let k = 0; k < 9; k++) if (POS.some((x) => r.plan[x][k] === p.n)) c++; return c * 10; });
+  check("injury sub keeps the spot until the return", held, r.err || POS.map(() => 0) && [2, 3, 4].map((k) => r.plan[q][k]).join(","));
+  check("still everyone else 70+", Math.min(...mins) >= 70, Math.min(...mins));
+}
 process.exit(fail ? 1 : 0);

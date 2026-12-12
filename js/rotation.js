@@ -401,6 +401,7 @@ function genTeam(players, POSL, trials, pre, opt) {
           for (var oo = 0; oo < 2 && !got; oo++) {
             OOPOK = oo === 1;
             var cand = onNow.filter(function (n) {
+              if (lv < 3 && opt.hold && n === opt.hold.n && k >= opt.hold.from && k <= opt.hold.to) return false;
               return (
                 names.indexOf(n) >= 0 &&
                 (lv >= 1 || !(n in ENT) || k - ENT[n] >= MST) &&
@@ -494,6 +495,8 @@ function genTeam(players, POSL, trials, pre, opt) {
                     .concat(ins);
                 if (nxt.length !== POSL.length) continue;
                 var r = assignDP(nxt, POSL, function (n, q) {
+                  if (opt.hold && n === opt.hold.n && k >= opt.hold.from && k <= opt.hold.to)
+                    return q === opt.hold.q ? -50 : 500;
                   var c = rank(n, q);
                   if (c >= 1e9) return c;
                   if (c === 30) {
@@ -724,6 +727,13 @@ function genTeam(players, POSL, trials, pre, opt) {
           one += (Math.max.apply(null, vv) - Math.min.apply(null, vv)) * 0.6;
         }
       });
+      // injury cover: the sub keeps the injured player's spot until he returns
+      var HOLDP = 0;
+      if (opt.hold && opt.hold.n) {
+        for (var hk = opt.hold.from; hk <= opt.hold.to; hk++)
+          if (hist[hk] && hist[hk][opt.hold.q] !== opt.hold.n) HOLDP++;
+      }
+      cost += HOLDP * 400;
       var OOP = 0;
       hist.forEach(function (h) {
         for (var qx in h) {
