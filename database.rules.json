@@ -5,7 +5,11 @@
         "$mid": {
           ".read": true,
           ".write": "auth != null && (!data.exists() || !data.child('setup/owner').exists() && !root.child('m/pins/' + $mid).exists() || data.child('setup/owner').val() === auth.uid || root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val())",
-          "subs": { "$k": { ".write": "auth != null" } }
+          "subs": {
+            "$k": {
+              ".write": "auth != null"
+            }
+          }
         }
       },
       "list": {
@@ -28,10 +32,28 @@
           }
         }
       },
-      "roster": { ".read": true, ".write": "auth != null" },
-      "match": { ".read": true, ".write": "auth != null" },
-      "subs": { ".read": false, ".write": "auth != null" },
-      "nstate": { ".read": true, ".write": "auth != null" }
+      "roster": {
+        ".read": true,
+        ".write": false
+      },
+      "match": {
+        ".read": true,
+        ".write": "auth != null"
+      },
+      "subs": {
+        ".read": false,
+        ".write": "auth != null"
+      },
+      "nstate": {
+        ".read": true,
+        ".write": "auth != null"
+      },
+      "rosters": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
     }
   }
 }

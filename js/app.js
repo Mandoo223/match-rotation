@@ -2932,7 +2932,7 @@ function saveRost(pl) {
   pl.forEach(function (p) {
     if (p.n) rp[rkey(p.n)] = { n: p.n, p: p.p, lock: p.lock || null };
   });
-  fetch(FB + "/roster.json", {
+  fetch(rosterU(), {
     method: "PATCH",
     body: JSON.stringify(rp),
   }).catch(function () {});
@@ -2944,10 +2944,24 @@ function rkey(n) {
     .toLowerCase()
     .replace(/[.$#\[\]\/]/g, "_");
 }
+// each organiser keeps his own player list (by account, or by phone if not signed in)
+function rosterU() {
+  return FB + "/rosters/" + (myUid() || "anon") + ".json";
+}
 function loadRost() {
-  fetch(FB + "/roster.json")
-    .then(function (r) {
-      return r.json();
+  authGet()
+    .then(function () {
+      return fetch(rosterU()).then(function (r) { return r.ok ? r.json() : null; });
+    })
+    .then(function (o) {
+      if (o) return o;
+      // first time: start from the old shared list, then keep it as mine
+      return fetch(FB + "/roster.json")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (g) {
+          if (g && myUid()) fetch(rosterU(), { method: "PUT", body: JSON.stringify(g) }).catch(function () {});
+          return g;
+        });
     })
     .then(function (o) {
       ROST = o || {};
@@ -3577,7 +3591,7 @@ function initHome() {
         if (p.n) rp[rkey(p.n)] = { n: p.n, p: p.p, lock: p.lock || null };
       });
     });
-    fetch(FB + "/roster.json", {
+    fetch(rosterU(), {
       method: "PATCH",
       body: JSON.stringify(rp),
     }).catch(function () {});
@@ -5610,6 +5624,7 @@ try {
       "</p>" + lockB +
       '<div class="qrbox">' + svg + '</div><div class="qru">' + esc(u.replace(/^https?:\/\//, "")) + "</div>" +
       '<div class="pina"><button data-a="close">Close</button><button data-a="copy">Copy link</button>' + (navigator.share ? '<button data-a="share" class="pino">Share</button>' : "") + "</div>" +
+      '<button data-a="lineup" class="qrl qri">📸 Lineup image for WhatsApp</button>' +
       '<div class="qrh">Tip: after opening, tap <b>Share ⬆︎ → Add to Home Screen</b> to keep KoraLog like an app.</div></div>';
   }
   function open() { mode = "ctl"; m.classList.add("on"); m.innerHTML = '<div class="pinc"><b>Loading…</b></div>'; load(render); }
@@ -5620,6 +5635,7 @@ try {
     if (b.dataset.q) { mode = b.dataset.q; return render(); }
     var a = b.dataset.a;
     if (a === "close") return m.classList.remove("on");
+    if (a === "lineup") return shareLineup(b);
     if (a === "lock") {
       m.classList.remove("on");
       var pb = document.getElementById("pinb");
@@ -5906,3 +5922,120 @@ setTimeout(w70Chk, 300);
     hh.insertBefore(ab, document.getElementById("hnew"));
   }
 })();
+
+/* ---------- lineup image for WhatsApp: starting XI on a pitch + sub schedule ---------- */
+function lineupCanvas(t) {
+  var d = D[t], W = 1080, H = 1920,
+    c = document.createElement("canvas"), x = c.getContext("2d"),
+    F = "Inter,Cairo,system-ui,sans-serif", gold = "#f1d27a";
+  c.width = W; c.height = H;
+  function rr(a, b, w, h, r) {
+    x.beginPath(); x.moveTo(a + r, b);
+    x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r);
+    x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath();
+  }
+  function txt(s, X, Y, sz, col, al, wt) {
+    x.font = (wt || 800) + " " + sz + "px " + F; x.fillStyle = col;
+    x.textAlign = al || "left"; x.textBaseline = "alphabetic"; x.fillText(s, X, Y);
+  }
+  function fitT(s, mw, sz, wt) {
+    x.font = (wt || 800) + " " + sz + "px " + F;
+    while (sz > 18 && x.measureText(s).width > mw) { sz -= 2; x.font = (wt || 800) + " " + sz + "px " + F; }
+    return sz;
+  }
+  var bg = x.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#0d1411"); bg.addColorStop(1, "#060908");
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  var glow = x.createRadialGradient(W / 2, -60, 40, W / 2, -60, 900);
+  glow.addColorStop(0, "rgba(241,210,122,.28)"); glow.addColorStop(1, "rgba(241,210,122,0)");
+  x.fillStyle = glow; x.fillRect(0, 0, W, H);
+  // header
+  var nm = (SETUP && SETUP.name) || "Match", tn = t === "w" ? "White" : "Black";
+  txt("KORALOG", 70, 110, 34, gold, "left", 900);
+  txt(nm, 70, 190, fitT(nm, W - 140, 64), "#f3f6f4");
+  x.fillStyle = t === "w" ? "#fff" : "#111"; x.strokeStyle = gold; x.lineWidth = 4;
+  x.beginPath(); x.arc(92, 262, 22, 0, 7); x.fill(); x.stroke();
+  txt(tn + " · " + (SETUP.f || "") + " · " + MT / 60 + "'", 132, 276, 38, "#cfd8d3", "left", 700);
+  // pitch
+  var PX = 60, PY = 320, PW = W - 120, PH = 860;
+  var pg = x.createLinearGradient(0, PY, 0, PY + PH);
+  pg.addColorStop(0, "#1f5a35"); pg.addColorStop(1, "#163f27");
+  rr(PX, PY, PW, PH, 36); x.fillStyle = pg; x.fill();
+  x.save(); rr(PX, PY, PW, PH, 36); x.clip();
+  for (var i = 0; i < 10; i += 2) { x.fillStyle = "rgba(255,255,255,.035)"; x.fillRect(PX, PY + (PH / 10) * i, PW, PH / 10); }
+  x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 4;
+  x.strokeRect(PX + 30, PY + 30, PW - 60, PH - 60);
+  x.beginPath(); x.moveTo(PX + 30, PY + PH / 2); x.lineTo(PX + PW - 30, PY + PH / 2); x.stroke();
+  x.beginPath(); x.arc(W / 2, PY + PH / 2, 110, 0, 7); x.stroke();
+  x.strokeRect(W / 2 - 220, PY + PH - 30 - 170, 440, 170);
+  x.strokeRect(W / 2 - 220, PY + 30, 440, 170);
+  x.restore();
+  var RGK = POS.indexOf("GK") >= 0, starters = [];
+  (RGK ? POS : POS.concat(["GK"])).forEach(function (p) {
+    var n = p === "GK" && !RGK ? (d.gk === "GK" ? "Goalkeeper" : d.gk) : d[p][0];
+    if (!n || !XY[p]) return;
+    if (p !== "GK" || RGK) starters.push(n);
+    var cx = PX + (XY[p][0] / 100) * PW, cy = PY + (XY[p][1] / 100) * PH;
+    x.beginPath(); x.arc(cx, cy, 42, 0, 7);
+    x.fillStyle = p === "GK" ? "#f2b01e" : t === "w" ? "#f4f6f5" : "#151816"; x.fill();
+    x.lineWidth = 5; x.strokeStyle = gold; x.stroke();
+    var ini = n.trim().slice(0, 2).toUpperCase();
+    txt(ini, cx, cy + 13, 34, p === "GK" || t === "w" ? "#111" : "#fff", "center", 900);
+    var nn = n.length > 13 ? n.slice(0, 12) + "…" : n, sz = fitT(nn, 220, 32);
+    x.font = "800 " + sz + "px " + F;
+    var tw = x.measureText(nn).width + 28;
+    rr(cx - tw / 2, cy + 52, tw, sz + 18, (sz + 18) / 2); x.fillStyle = "rgba(0,0,0,.6)"; x.fill();
+    txt(nn, cx, cy + 52 + sz + 2, sz, "#fff", "center", 800);
+    if (!FIVE && p !== "GK") txt(p, cx, cy - 54, 24, "rgba(255,255,255,.7)", "center", 800);
+  });
+  // bench + subs
+  var Y = PY + PH + 80;
+  var bench = (d.all || []).filter(function (n) { return starters.indexOf(n) < 0; });
+  txt("BENCH", 70, Y, 30, gold, "left", 900);
+  var bl = bench.join("  ·  ") || "—";
+  txt(bl, 70, Y + 52, fitT(bl, W - 140, 36, 700), "#e6ece9", "left", 700);
+  Y += 130;
+  txt("SUBSTITUTIONS", 70, Y, 30, gold, "left", 900);
+  Y += 26;
+  var byMin = [];
+  for (var k = 1; k <= LP; k++) {
+    var sw = chg(d, k).filter(function (r) { return r[3] === "s"; }).map(function (r) { return r[0] + " → " + r[1]; });
+    if (sw.length) byMin.push([k * PM, sw.join("   ·   ")]);
+  }
+  var rh = 48, room = Math.floor((H - 90 - (Y + 40)) / rh);
+  byMin.slice(0, room).forEach(function (r, i) {
+    var YY = Y + 40 + i * rh;
+    txt(r[0] + "'", 70, YY, 30, gold, "left", 900);
+    txt(r[1], 160, YY, fitT(r[1], W - 230, 30, 700), "#e6ece9", "left", 700);
+  });
+  if (!byMin.length) txt("No substitutions", 70, Y + 40, 30, "#9fb0a8", "left", 700);
+  txt("Made with KoraLog", W / 2, H - 36, 26, "rgba(241,210,122,.8)", "center", 700);
+  return c;
+}
+function shareLineup(btn) {
+  var label = btn.textContent;
+  btn.textContent = "Making image…";
+  var files = [], blobs = [];
+  var done = function () {
+    btn.textContent = label;
+    try {
+      if (navigator.canShare && navigator.canShare({ files: files })) {
+        navigator.share({ files: files, title: (SETUP && SETUP.name) || "Lineup" }).catch(function () {});
+        return;
+      }
+    } catch (e) {}
+    blobs.forEach(function (bl, i) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(bl);
+      a.download = files[i].name;
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  };
+  ["w", "b"].forEach(function (t) {
+    lineupCanvas(t).toBlob(function (bl) {
+      blobs.push(bl);
+      files.push(new File([bl], "lineup-" + (t === "w" ? "white" : "black") + ".png", { type: "image/png" }));
+      if (files.length === 2) done();
+    });
+  });
+}
