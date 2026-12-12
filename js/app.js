@@ -5968,6 +5968,12 @@ setTimeout(w70Chk, 300);
     if (a === "send") {
       var em = (document.getElementById("acm").value || "").trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return err("Enter a valid email");
+      var fix = em.replace(/\.(con|cmo|ocm|co)$/, ".com").replace(/@(gmial|gmal|gamil|gmai)\./, "@gmail.");
+      if (fix !== em && !b.dataset.ok) {
+        document.getElementById("acm").value = fix;
+        b.dataset.ok = "1";
+        return err("Did you mean " + fix + "? Tap Send link again.");
+      }
       b.disabled = true; b.textContent = "Sending…";
       post("sendOobCode", { requestType: "EMAIL_SIGNIN", email: em, continueUrl: backUrl(), canHandleCodeInApp: true })
         .then(function () { localStorage.setItem("kl_signin_email", em); render("sent"); })
@@ -5983,7 +5989,7 @@ setTimeout(w70Chk, 300);
         .then(function () { location.reload(); })
         .catch(function (x) {
           b.disabled = false; b.textContent = "Sign in";
-          err(x.message === "BAD_LINK" ? "That doesn't look like the sign-in link" : /EXPIRED|INVALID_OOB/.test(x.message) ? "Link expired — send a new one" : "Could not sign in — try again");
+          err(x.message === "BAD_LINK" ? "That doesn't look like the sign-in link" : /INVALID_EMAIL|EMAIL_NOT_FOUND|MISMATCH/.test(x.message) ? "This link was sent to a different email — tap “Use another email” and send a new link" : /EXPIRED|INVALID_OOB/.test(x.message) ? "Link expired or already used — send a new one" : "Could not sign in: " + x.message);
         });
     }
   });

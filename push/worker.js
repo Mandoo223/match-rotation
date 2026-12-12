@@ -9,6 +9,8 @@
 //   VAPID_SUBJECT    – "mailto:you@example.com"
 
 const FB = "https://match-rotation-default-rtdb.firebaseio.com/m";
+const PUB = "BPsjJo702JkWwnwVyl34NMKEHdouhP7TFXR0UsEQWY11z4943rSnNJ2EwRippeVw-47pjKJWKDGZfrho0e-b6lc"; // public key, same as VPUB in the app
+
 
 export default {
   async scheduled(_ev, env, ctx) {
@@ -112,7 +114,7 @@ const cat = (...a) => {
 };
 
 async function vapidAuth(env, endpoint) {
-  const pub = unb64u(env.VAPID_PUBLIC);
+  const pub = unb64u(env.VAPID_PUBLIC || PUB);
   const key = await crypto.subtle.importKey(
     "jwk",
     { kty: "EC", crv: "P-256", d: env.VAPID_PRIVATE_D, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), ext: true },
@@ -124,7 +126,7 @@ async function vapidAuth(env, endpoint) {
   const h = b64u(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
   const p = b64u(enc.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT || "mailto:koralog@example.com" })));
   const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(h + "." + p));
-  return "vapid t=" + h + "." + p + "." + b64u(sig) + ", k=" + env.VAPID_PUBLIC;
+  return "vapid t=" + h + "." + p + "." + b64u(sig) + ", k=" + (env.VAPID_PUBLIC || PUB);
 }
 
 async function hkdf(salt, ikm, info, len) {
