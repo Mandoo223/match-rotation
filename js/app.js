@@ -5418,7 +5418,10 @@ function pinH(p) {
     document.body.classList.toggle("viewer", !c);
     var ql = document.getElementById("qrl");
     if (ql) ql.textContent = !SETUP.pin ? "" : c ? "🔒" : "👁";
-    if (b) { b.textContent = !SETUP.pin ? "🔓" : c ? "🔒" : "👁 View"; b.setAttribute("aria-label", !SETUP.pin ? "Lock match" : c ? "Locked" : "View only"); }
+    // viewers need a visible way to unlock control
+    var pbv = document.getElementById("pinb");
+    if (pbv) pbv.hidden = c;
+    if (b) { b.textContent = !SETUP.pin ? "🔓" : c ? "🔒" : "🔑 Unlock"; b.setAttribute("aria-label", !SETUP.pin ? "Lock match" : c ? "Locked" : "View only"); }
   }
   var m = document.createElement("div");
   m.className = "pinm";
