@@ -12,6 +12,9 @@
             "open": {
               ".validate": "newData.val() === data.val() || data.parent().child('owner').val() === auth.uid || (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true)",
               ".write": "auth != null && (data.parent().child('owner').val() === auth.uid || (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true))"
+            },
+            "plan": {
+              ".validate": "newData.parent().parent().child('rev').val() === (data.parent().parent().child('rev').exists() ? data.parent().parent().child('rev').val() : 0) + 1"
             }
           },
           "subs": {
@@ -19,6 +22,9 @@
               ".write": "auth != null",
               ".validate": "!newData.exists() || (newData.child('endpoint').isString() && newData.child('endpoint').val().length < 700)"
             }
+          },
+          "rev": {
+            ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
           }
         }
       },
@@ -97,6 +103,13 @@
         "$mid": {
           ".read": "auth != null && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists() || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid || root.child('m/matches/' + $mid + '/setup/open').val() === true || (root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val()))",
           ".write": "auth != null && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists() || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid || root.child('m/matches/' + $mid + '/setup/open').val() === true || (root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val()))"
+        }
+      },
+      "errs": {
+        ".read": "auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true",
+        "$k": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.child('msg').isString() && newData.child('msg').val().length <= 300 && (!newData.child('where').exists() || newData.child('where').val().length <= 300)"
         }
       }
     }

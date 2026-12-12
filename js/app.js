@@ -1620,12 +1620,13 @@ function obUi() {
       : " Live sync";
   l.classList.toggle("pend", !!OB.length);
 }
-function obAdd(u, body, tn) {
+function obAdd(u, body, tn, mth) {
   body = body.replace(/\{"\.sv":"timestamp"\}/g, String(tn));
-  OB = OB.filter(function (x) {
-    return x.u !== u;
-  });
-  OB.push({ u: u, b: body, at: tn || Math.round(now()) });
+  if (!mth)
+    OB = OB.filter(function (x) {
+      return x.u !== u;
+    });
+  OB.push({ u: u, b: body, at: tn || Math.round(now()), mt: mth || undefined });
   obSave();
 }
 // a queued change is stale if someone else changed the same thing after it was made
@@ -1668,10 +1669,16 @@ function obFlush() {
         if (window.pull) setTimeout(pull, 200);
         return "skip";
       }
-      return fetch(it.u, { method: "PUT", body: it.b });
+      return fetch(it.u, { method: it.mt || "PUT", body: it.b });
     })
       .then(function (r) {
         if (r === "skip") return step();
+        if ((r.status === 401 || r.status === 403) && it.mt === "PATCH" && it.au) {
+          OB.shift();
+          obSave();
+          revLost();
+          return step();
+        }
         if (r.status === 401 || r.status === 403) {
           // first time: maybe the sign-in token expired, refresh and retry
           if (!it.au) {
@@ -1711,7 +1718,44 @@ window.addEventListener("offline", obUi);
 setInterval(function () {
   if (OB.length) obFlush();
 }, 10000);
-var _lastPlan = null, _lastPl = null, _noHist = 0, HIST = {};
+var _lastPlan = null, _lastPl = null, _noHist = 0, HIST = {}, REV = 0;
+// one write for the whole rotation, stamped with the next version number.
+// The server refuses it if someone else saved a newer version first.
+function savePlan(players) {
+  if (LEG || !MID) { rput("setup/plan", D); if (players) rput("setup/players", players); return rput("plan", { w: D.w, b: D.b }); }
+  planHooks(D);
+  if (players) try { _lastPl = JSON.stringify(players); } catch (e) {}
+  REV = (REV || 0) + 1;
+  var body = { "setup/plan": D, plan: { w: D.w, b: D.b }, rev: REV, "upd/setup_plan": { ".sv": "timestamp" } };
+  if (players) body["setup/players"] = players;
+  try {
+    var ck = "klc_" + DB + "/setup.json", cs = JSON.parse(localStorage.getItem(ck) || "null");
+    if (cs) { cs.plan = D; if (players) cs.players = players; localStorage.setItem(ck, JSON.stringify(cs)); }
+  } catch (e) {}
+  var u = DB + ".json", b = JSON.stringify(body), tn = Math.round(now());
+  if (window.klAudit) { klAudit("setup/plan", D); if (players) klAudit("setup/players", players); }
+  if (OB.length || !navigator.onLine) { obAdd(u, b, tn, "PATCH"); obFlush(); return; }
+  fetch(u, { method: "PATCH", body: b }).then(function (r) {
+    if (r.status === 401 || r.status === 403) return revLost();
+    if (!r.ok) throw 0;
+  }).catch(function () { obAdd(u, b, tn, "PATCH"); });
+}
+// our save lost the race: show what the server has
+function revLost() {
+  if (window.klToast) klToast("Fe 7ad 3addel el tabdelat abl ma enta t3addel. Shof el ta8yeer el awel w ba3den 3addel tany.", 1);
+  setTimeout(function () { if (window.pull) pull(); }, 200);
+}
+function planHooks(v) {
+  if (!_noHist && _lastPlan && _lastPlan !== JSON.stringify(v)) {
+    var a = window.myAcc && myAcc(), hk = String(Date.now());
+    var he = { at: Date.now(), by: (a && (a.name || String(a.email || "").split("@")[0])) || "Someone", m: typeof curMin === "function" ? curMin() : 0, d: JSON.parse(_lastPlan), pl: _lastPl ? JSON.parse(_lastPl) : null };
+    HIST[hk] = he;
+    var ks = Object.keys(HIST).sort();
+    while (ks.length > 8) { var old = ks.shift(); delete HIST[old]; setTimeout(rput.bind(null, "hist/" + old, null), 0); }
+    setTimeout(rput.bind(null, "hist/" + hk, he), 0);
+  }
+  try { _lastPlan = JSON.stringify(v); _knownUpd = Math.round(now()) + 3000; } catch (e) {}
+}
 function rput(k, v) {
   if (!MID) return;
   // keep the previous rotation so a change can be undone
@@ -1761,6 +1805,7 @@ var _knownUpd = 0, _lastSync = 0;
 function apply(o) {
   o = o || {};
   _lastSync = Date.now();
+  if (o.setup) REV = +o.rev || 0;
   if (o.upd && o.upd.setup_plan) _knownUpd = Math.max(_knownUpd, +o.upd.setup_plan || 0);
   if (o.setup && o.setup.plan && o.setup.plan.w && o.setup.plan.b) {
     D = o.setup.plan;
@@ -3761,7 +3806,7 @@ function initHome() {
     this.textContent = "Saving…";
     fetch(FB + "/matches/" + id + ".json", {
       method: "PUT",
-      body: JSON.stringify({ setup: setup, plan: setup.plan }),
+      body: JSON.stringify({ setup: setup, plan: setup.plan, rev: 1 }),
     })
       .then(function (r) {
         if (!r.ok) throw 0;
@@ -4545,9 +4590,7 @@ function rebuildT(t, pl, pre, ev, btn, xo) {
       return o;
     });
     if (SETUP) SETUP.players = players;
-    rput("setup/plan", D);
-    rput("setup/players", players);
-    rput("plan", { w: D.w, b: D.b });
+    savePlan(players);
     saveRost(pl);
     addEv(ev);
     closeXs();
@@ -4603,8 +4646,7 @@ $("xsB").onclick = function (e) {
           else if (d[q][k] === B) d[q][k] = A;
         });
       });
-      rput("setup/plan", D);
-      rput("plan", { w: D.w, b: D.b });
+      savePlan();
       addEv({
         t: "tr",
         k: t,
@@ -5011,9 +5053,7 @@ $("eds").onclick = function () {
       return o;
     });
     if (SETUP) SETUP.players = players;
-    rput("setup/plan", D);
-    rput("setup/players", players);
-    rput("plan", { w: D.w, b: D.b });
+    savePlan(players);
     saveRost(pl);
     $("ed").hidden = true;
     document.body.classList.remove("editing");
@@ -5128,8 +5168,7 @@ function autoFixAny() {
       ch = true;
     });
     if (ch) {
-      rput("setup/plan", D);
-      rput("plan", { w: D.w, b: D.b });
+      savePlan();
       draw();
     }
   });
@@ -6763,8 +6802,15 @@ function orgOk() {
         '<h3 class="memh">Waiting (' + pend.length + ")</h3>" +
         (pend.length ? pend.map(function (u) { return row(u, R[u], '<button data-u="' + u + '" data-do="no" class="orgn">✕</button><button data-u="' + u + '" data-do="ok" class="orgy">✓ Approve</button>'); }).join("") : '<p class="mpe">No requests.</p>') +
         '<h3 class="memh">Approved (' + Object.keys(O).length + ")</h3>" +
-        (Object.keys(O).length ? Object.keys(O).map(function (u) { return row(u, O[u], '<button data-u="' + u + '" data-do="rm" class="orgn">Remove</button>'); }).join("") : '<p class="mpe">Only you for now.</p>');
+        (Object.keys(O).length ? Object.keys(O).map(function (u) { return row(u, O[u], '<button data-u="' + u + '" data-do="rm" class="orgn">Remove</button>'); }).join("") : '<p class="mpe">Only you for now.</p>') +
+        '<h3 class="memh">App errors</h3><div id="kerrs"><p class="mpe">Loading…</p></div>';
       gate(h);
+      fetch(FB + "/errs.json?orderBy=%22$key%22&limitToLast=30").then(function (r) { return r.ok ? r.json() : null; }).then(function (E) {
+        var el = document.getElementById("kerrs");
+        if (!el) return;
+        var ks = Object.keys(E || {}).sort().reverse();
+        el.innerHTML = ks.length ? ks.map(function (k) { var e = E[k]; return '<div class="orgr"><div><b>' + esc(e.msg || "?") + "</b><small>" + esc((e.at ? new Date(e.at).toLocaleString() : "") + " · v" + (e.v || "?") + " · " + (e.dev || "")) + "</small><small>" + esc(e.where || "") + "</small></div></div>"; }).join("") : '<p class="mpe">No errors 🎉</p>';
+      }).catch(function () {});
     });
   }
   if (isAdmin()) {
@@ -6927,11 +6973,10 @@ document.addEventListener("click", function (e) {
   delete HIST[k];
   rput("hist/" + k, null);
   D = he.d;
-  if (he.pl && SETUP) { SETUP.players = he.pl; rput("setup/players", he.pl); }
+  if (he.pl && SETUP) SETUP.players = he.pl;
   _noHist = 1;
-  rput("setup/plan", D);
+  savePlan(he.pl || null);
   _noHist = 0;
-  rput("plan", { w: D.w, b: D.b });
   try { draw(); } catch (x) {}
 });
 
@@ -7057,9 +7102,8 @@ document.addEventListener("click", function (e) {
   fetch(BKP + "/" + b.dataset.bk + ".json").then(function (r) { return r.json(); }).then(function (st) {
     if (!st || !st.plan) return;
     D = st.plan;
-    if (st.players && SETUP) { SETUP.players = st.players; rput("setup/players", st.players); }
-    rput("setup/plan", D);
-    rput("plan", { w: D.w, b: D.b });
+    if (st.players && SETUP) SETUP.players = st.players;
+    savePlan(st.players || null);
     rput("ev", st.ev || null);
     if (st.clock) { base = st.clock.base; t0 = st.clock.t0; run = st.clock.run; rput("clock", st.clock); }
     klToast("Rage3t el backup bta3 " + klHm(+b.dataset.bk) + " ✓");
@@ -7084,3 +7128,30 @@ window.addEventListener("online", klBar);
 window.addEventListener("offline", klBar);
 // keep in sync even if the live stream silently dies
 setInterval(function () { if (MID && document.visibilityState === "visible" && Date.now() - _lastSync > 30000) pull(); }, 15000);
+
+/* ---------- offline-ready for everyone: register the service worker on every visit ---------- */
+try {
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      reg.update && reg.update();
+    }).catch(function () {});
+  }
+} catch (e) {}
+
+/* ---------- error monitoring: every crash on any phone is reported (max 5 per visit) ---------- */
+(function () {
+  var sent = 0, seen = {};
+  function rep(msg, where) {
+    try {
+      msg = String(msg || "").slice(0, 300);
+      if (!msg || seen[msg] || sent >= 5 || !navigator.onLine) return;
+      if (/Script error\.?$|ResizeObserver|Failed to fetch|NetworkError|Load failed/i.test(msg)) return;
+      seen[msg] = 1; sent++;
+      var e = { msg: msg, where: String(where || "").slice(0, 300), v: typeof VER !== "undefined" ? VER : "", dev: window.klDevName ? klDevName() : "", m: MID || "", at: { ".sv": "timestamp" } };
+      fetch(FB + "/errs/" + Date.now() + Math.floor(Math.random() * 90 + 10) + ".json", { method: "PUT", body: JSON.stringify(e) }).catch(function () {});
+    } catch (x) {}
+  }
+  window.addEventListener("error", function (ev) { rep(ev.message, (ev.filename || "").split("/").pop() + ":" + ev.lineno + ":" + ev.colno); });
+  window.addEventListener("unhandledrejection", function (ev) { var r = ev.reason; rep(r && r.message ? r.message : r, r && r.stack ? String(r.stack).split("\n").slice(0, 2).join(" ") : "promise"); });
+  window.klReport = rep;
+})();

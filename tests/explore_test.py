@@ -195,6 +195,13 @@ with sync_playwright() as p:
         assert m.evaluate("!klIsCtl()"), "old version still controls"
         m.evaluate("window._stale=0;klBar();klPinUi()")
     tryit("sync / update bar", bar)
+    def revw():
+        r = m.evaluate("""(async function(){var got=[];var of=window.fetch;window.fetch=function(u,o){if(o&&o.method==='PATCH')got.push(JSON.parse(o.body).rev);return Promise.resolve(new Response('null'))};
+          REV=7;OB=[];savePlan();savePlan();await new Promise(function(r){setTimeout(r,100)});
+          var q=[];var on=navigator.onLine;OB=[];obAdd(DB+'.json','{"rev":9}',1,'PATCH');obAdd(DB+'.json','{"rev":10}',2,'PATCH');q=OB.length;OB=[];window.fetch=of;return JSON.stringify({got:got,queued:q})})()""")
+        import json as _j; d = _j.loads(r)
+        assert d["got"] == [8, 9] and d["queued"] == 2, r
+    tryit("rotation saves carry the next version number", revw)
     tryit("+10 late", lambda: (m.evaluate("openXs('late')"), m.wait_for_timeout(300), closeall()))
     tryit("tap player", lambda: (m.evaluate("var p=document.querySelector('#pitch .pp, #pitch [data-n], #pitch .pl');p&&p.click()"), m.wait_for_timeout(400)))
     tryit("lineup poster", lambda: m.evaluate("typeof lineupCanvas==='function' ? (lineupCanvas('w')||1) : 1"))
