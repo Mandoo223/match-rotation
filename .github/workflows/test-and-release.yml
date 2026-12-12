@@ -1,0 +1,48 @@
+# Every change goes to the "dev" branch first. This runs all the tests and
+# only if everything passes moves "main" (the live site) to the tested commit.
+name: Test and release
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test tools
+        run: |
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Rotation engine
+        run: node tests/rotation_test.js
+      - name: Smoke test
+        run: python tests/smoke_test.py
+      - name: Tutorial test
+        run: python tests/tour_test.py
+      - name: Full explore test
+        run: python tests/explore_test.py
+      - name: Visual test (iPhone size)
+        # fonts on GitHub's machines differ from the baseline machine, so this one only reports
+        continue-on-error: true
+        run: python tests/visual_test.py
+      - name: Upload screenshots if something failed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-out
+          path: tests/visual/out
+      - name: Release to the live site
+        run: |
+          git push origin HEAD:main
