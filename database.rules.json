@@ -4,10 +4,16 @@
       "matches": {
         "$mid": {
           ".read": true,
-          ".write": "auth != null && (!data.exists() && ((auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || (auth != null && root.child('m/orgs/' + auth.uid).exists())) || !data.child('setup/owner').exists() && !root.child('m/pins/' + $mid).exists() || data.child('setup/owner').val() === auth.uid || root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val())",
+          ".write": "auth != null && ((!data.exists() && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists())) || data.child('setup/owner').val() === auth.uid || (root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val()) || (!data.child('setup/owner').exists() && !root.child('m/pins/' + $mid).exists() && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists())) || (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true))",
+          "setup": {
+            "owner": {
+              ".validate": "newData.val() === data.val() || (!data.exists() && newData.val() === auth.uid) || (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true)"
+            }
+          },
           "subs": {
             "$k": {
-              ".write": "auth != null"
+              ".write": "auth != null",
+              ".validate": "!newData.exists() || (newData.child('endpoint').isString() && newData.child('endpoint').val().length < 700)"
             }
           }
         }
@@ -15,38 +21,41 @@
       "list": {
         ".read": true,
         "$mid": {
-          ".write": "auth != null && (!root.child('m/matches/' + $mid).exists() && ((auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || (auth != null && root.child('m/orgs/' + auth.uid).exists())) || !root.child('m/matches/' + $mid + '/setup/owner').exists() && !root.child('m/pins/' + $mid).exists() || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid || root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val())"
+          ".write": "auth != null && ((!root.child('m/matches/' + $mid).exists() && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists())) || root.child('m/matches/' + $mid).child('setup/owner').val() === auth.uid || (root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val()) || (!root.child('m/matches/' + $mid).child('setup/owner').exists() && !root.child('m/pins/' + $mid).exists() && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists())) || (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true))"
         }
       },
       "pins": {
         "$mid": {
           ".read": false,
-          ".write": "auth != null && (!root.child('m/matches/' + $mid + '/setup/owner').exists() && (!data.exists() || root.child('m/eds/' + $mid + '/' + auth.uid).val() === data.val()) || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid)"
+          ".write": "auth != null && (root.child('m/matches/' + $mid).child('setup/owner').val() === auth.uid || (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || (!root.child('m/matches/' + $mid).child('setup/owner').exists() && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists()) && (!data.exists() || root.child('m/eds/' + $mid + '/' + auth.uid).val() === data.val())))"
         }
       },
       "eds": {
         "$mid": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === $uid && (newData.val() === root.child('m/pins/' + $mid).val() || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid || !root.child('m/pins/' + $mid).exists())"
+            ".write": "auth != null && auth.uid === $uid && (root.child('m/pins/' + $mid).exists() && newData.val() === root.child('m/pins/' + $mid).val() || root.child('m/matches/' + $mid).child('setup/owner').val() === auth.uid || (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true))"
           }
+        }
+      },
+      "orgs": {
+        ".read": "auth != null && (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true)",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true)"
+        }
+      },
+      "orgreq": {
+        ".read": "auth != null && (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true)",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true))",
+          ".validate": "!newData.exists() || (newData.child('email').isString() && newData.child('email').val().length < 120 && (!newData.child('name').exists() || newData.child('name').val().length < 60) && (!newData.child('device').exists() || newData.child('device').val().length < 80))"
         }
       },
       "roster": {
         ".read": true,
         ".write": false
-      },
-      "match": {
-        ".read": true,
-        ".write": "auth != null"
-      },
-      "subs": {
-        ".read": false,
-        ".write": "auth != null"
-      },
-      "nstate": {
-        ".read": true,
-        ".write": "auth != null"
       },
       "rosters": {
         "$uid": {
@@ -54,18 +63,18 @@
           ".write": "auth != null && auth.uid === $uid"
         }
       },
-      "orgs": {
-        ".read": "auth != null",
-        "$uid": {
-          ".write": "(auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true)"
-        }
+      "match": {
+        ".read": true,
+        ".write": "auth != null && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists())"
       },
-      "orgreq": {
-        ".read": "(auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true)",
-        "$uid": {
-          ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && (auth.uid === $uid || (auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true))"
-        }
+      "subs": {
+        ".read": false,
+        ".write": "auth != null"
+      },
+      "nstate": {
+        ".read": true,
+        ".write": "auth != null",
+        ".validate": "newData.child('ts').isNumber() || !newData.exists()"
       }
     }
   }

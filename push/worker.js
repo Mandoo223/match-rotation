@@ -16,17 +16,8 @@ export default {
   async scheduled(_ev, env, ctx) {
     ctx.waitUntil(run(env));
   },
-  // GET /test?m=<matchId> sends a test push to that match's phones
-  async fetch(req, env) {
-    const u = new URL(req.url);
-    if (u.pathname === "/test" && u.searchParams.get("m")) {
-      const n = await notifyMatch(env, u.searchParams.get("m"), {
-        title: "KoraLog test ✓",
-        body: "Notifications work, even with the app closed.",
-      });
-      return new Response("sent to " + n + " phone(s)\n");
-    }
-    if (u.pathname === "/run") return new Response(JSON.stringify(await run(env)) + "\n");
+  // no public endpoints that send anything: notifications only come from the schedule
+  async fetch() {
     return new Response("KoraLog push worker\n");
   },
 };
