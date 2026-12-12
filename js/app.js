@@ -6160,20 +6160,33 @@ function lineupCanvas(t) {
   for (var k3 = 0; k3 < NPx; k3++) txt(String(k3 * PM), gx + k3 * cellW + cellW / 2, hY, 20, "#8fa29a", "center", 800);
   txt("min", gx + NPx * cellW + totW / 2, hY, 20, "#8fa29a", "center", 800);
   var rowH = Math.min(48, (H - 80 - (hY + 24)) / Math.max(1, plist.length));
+  x.strokeStyle = "rgba(255,255,255,.05)"; x.lineWidth = 2;
+  for (var k5 = 1; k5 < NPx; k5++) { x.beginPath(); x.moveTo(gx + k5 * cellW, hY + 20); x.lineTo(gx + k5 * cellW, hY + 24 + plist.length * rowH); x.stroke(); }
   plist.forEach(function (pp, ri) {
     var y = hY + 24 + ri * rowH, cy2 = y + rowH / 2, label = (NM[pp.n] && NM[pp.n].s) || pp.n;
     if (ri % 2 === 0) { rr(56, y + 2, W - 112, rowH - 4, 10); x.fillStyle = "rgba(255,255,255,.03)"; x.fill(); }
     txt(label, 70, cy2 + 1, fitT(label, nameW - 24, Math.round(rowH * 0.56), 800), "#eef3f0", "left", 800);
+    // join periods in the same spot into one bar: "RB" over 0–20 instead of RB, RB
+    var segs = [];
     pp.on.forEach(function (q, k4) {
-      var cx3 = gx + k4 * cellW + 3, cw = cellW - 6, ch = rowH - 12;
-      rr(cx3, y + 6, cw, ch, 8);
-      if (q) {
-        x.fillStyle = LCc[posOf(q)]; x.fill();
-        var tq = posTxt(q) || "On";
-        txt(tq, cx3 + cw / 2, cy2 + 1, fitT(tq, cw - 8, Math.round(rowH * 0.42), 900), "#0b0f0d", "center", 900);
+      var L = segs[segs.length - 1];
+      if (L && L.q === q) L.n++;
+      else segs.push({ q: q, k: k4, n: 1 });
+    });
+    segs.forEach(function (g) {
+      var cx3 = gx + g.k * cellW + 3, cw = g.n * cellW - 6, ch = rowH - 12;
+      rr(cx3, y + 6, cw, ch, ch / 2);
+      if (g.q) {
+        x.fillStyle = LCc[posOf(g.q)]; x.fill();
+        var tq = posTxt(g.q) || "Playing";
+        txt(tq, cx3 + cw / 2, cy2 + 1, fitT(tq, cw - 10, Math.round(rowH * 0.46), 900), "#0b0f0d", "center", 900);
       } else {
-        x.fillStyle = "rgba(255,255,255,.06)"; x.fill();
-        x.strokeStyle = "rgba(255,255,255,.1)"; x.lineWidth = 1.5; x.stroke();
+        x.save(); x.clip();
+        x.fillStyle = "rgba(255,255,255,.04)"; x.fillRect(cx3, y + 6, cw, ch);
+        x.strokeStyle = "rgba(255,255,255,.09)"; x.lineWidth = 6;
+        for (var sx = cx3 - ch; sx < cx3 + cw; sx += 16) { x.beginPath(); x.moveTo(sx, y + 6 + ch); x.lineTo(sx + ch, y + 6); x.stroke(); }
+        x.restore();
+        if (cw > 60) txt("bench", cx3 + cw / 2, cy2 + 1, Math.round(rowH * 0.36), "#7d8e87", "center", 800);
       }
     });
     txt(pp.mins + "'", gx + NPx * cellW + totW / 2, cy2 + 1, Math.round(rowH * 0.5), pp.mins >= 70 || FIVE ? gold : "#f87171", "center", 900);
