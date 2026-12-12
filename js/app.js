@@ -5998,7 +5998,7 @@ setTimeout(w70Chk, 300);
     ab.id = "accb";
     ab.className = "accb";
     var a0 = myAcc();
-    ab.textContent = a0 ? (a0.name || a0.email || "?")[0].toUpperCase() : "Sign in";
+    ab.textContent = a0 ? "👤 " + String(a0.name || (a0.email || "Account").split("@")[0]).split(" ")[0].slice(0, 12) : "Sign in";
     ab.title = a0 ? (a0.name ? a0.name + " · " : "") + a0.email : "Organiser sign-in";
     if (a0) ab.classList.add("in");
     ab.onclick = window.klAccount;
