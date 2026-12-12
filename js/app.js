@@ -6163,14 +6163,20 @@ function lineupCanvas(t) {
     var ar = function (v) { return String(v).replace(/\d/g, function (c) { return "٠١٢٣٤٥٦٧٨٩"[c]; }); };
     var note = lo === hi ? "الكل بيلعب " + ar(lo) + " دقيقة ⚽" : "الكل بيلعب بين " + ar(lo) + " و " + ar(hi) + " دقيقة ⚽";
     var note2 = "التأخير ممكن يغيّر مواعيد دخول غيره";
-    // clean, modern: no box, right-aligned text with a thin gold accent bar
-    var rx = W - 66;
-    x.fillStyle = gold; rr(rx + 8, gTop - 26, 5, 58, 3); x.fill();
-    x.save(); x.direction = "rtl";
-    x.font = "800 23px " + F; x.fillStyle = "#f3e3ae"; x.textAlign = "right"; x.textBaseline = "middle";
-    x.fillText(note.replace(" ⚽", ""), rx, gTop - 10);
-    x.font = "600 19px " + F; x.fillStyle = "rgba(220,228,224,.62)";
-    x.fillText(note2, rx, gTop + 18);
+    // solid gold card with dark text: modern and easy to spot
+    var n1 = note.replace(" ⚽", "");
+    x.font = "900 24px " + F; var w1 = x.measureText(n1).width;
+    x.font = "700 20px " + F; var w2 = x.measureText(note2).width;
+    var nw = Math.min(W - 400, Math.max(w1, w2) + 44), nx = W - 60 - nw;
+    var gg = x.createLinearGradient(nx, 0, nx + nw, 0);
+    gg.addColorStop(0, "#c9a24a"); gg.addColorStop(1, "#f1d27a");
+    x.save(); x.shadowColor = "rgba(241,210,122,.35)"; x.shadowBlur = 22;
+    rr(nx, gTop - 32, nw, 68, 20); x.fillStyle = gg; x.fill(); x.restore();
+    x.save(); x.direction = "rtl"; x.textAlign = "right"; x.textBaseline = "middle";
+    x.font = "900 " + fitT(n1, nw - 40, 24, 900) + "px " + F; x.fillStyle = "#17120a";
+    x.fillText(n1, nx + nw - 22, gTop - 12);
+    x.font = "700 " + fitT(note2, nw - 40, 20, 700) + "px " + F; x.fillStyle = "rgba(23,18,10,.75)";
+    x.fillText(note2, nx + nw - 22, gTop + 17);
     x.restore();
   }
   var hY = gTop + 46;
