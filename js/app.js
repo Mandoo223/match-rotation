@@ -3047,6 +3047,8 @@ function initHome() {
   crRender();
   loadRost();
   $("hnew").onclick = function () {
+    var ac = myAcc();
+    if (ac && ac.name && !$("cby").value.trim()) $("cby").value = ac.name;
     $("hv").hidden = true;
     $("cv").hidden = false;
     window.scrollTo(0, 0);
@@ -5897,7 +5899,8 @@ setTimeout(w70Chk, 300);
   function keep(j, email) {
     try {
       localStorage.setItem("kl_auth", JSON.stringify({ id: j.idToken, rt: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }));
-      localStorage.setItem("kl_acc", JSON.stringify({ email: email, uid: j.localId }));
+      var old = myAcc() || {};
+      localStorage.setItem("kl_acc", JSON.stringify({ email: email, uid: j.localId, name: old.uid === j.localId ? old.name : undefined }));
       localStorage.removeItem("kl_signin_email");
     } catch (e) {}
     AUTH = j.idToken;
@@ -5942,9 +5945,18 @@ setTimeout(w70Chk, 300);
   function close() { M.classList.remove("on"); }
   function render(step, msg) {
     var a = myAcc(), h = '<div class="pinc"><b>';
-    if (a && step !== "out") {
-      h += "Signed in</b><p>" + esc(a.email) + "<br>Matches you create are yours on every phone you sign in on — no PIN needed.</p>" +
-        '<div class="pina"><button data-a="close">Close</button><button data-a="out">Sign out</button></div>';
+    if (a && (step === "name" || !a.name)) {
+      h += "What's your name?</b><p>It shows on the matches you create, so players know who's organising.</p>" +
+        '<input id="acn" autocomplete="name" placeholder="Your name" value="' + esc(a.gname || "") + '"><div class="pine" id="ace">' + (msg || "") + "</div>" +
+        '<div class="pina"><button data-a="name" class="pino">Save</button></div>';
+    } else if (a && step !== "out") {
+      h += "Signed in</b><p><b>" + esc(a.name || "") + "</b><br>" + esc(a.email) + "<br>Matches you create are yours on every phone you sign in on — no PIN needed.</p>" +
+        '<div class="pina"><button data-a="close">Close</button><button data-a="out">Sign out</button></div>' +
+        '<button class="acx" data-a="ename">Change my name</button>';
+    } else if (step === "email") {
+      h += "Sign in with email</b><p>We'll email you a sign-in link.</p>" +
+        '<input id="acm" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"><div class="pine" id="ace">' + (msg || "") + "</div>" +
+        '<div class="pina"><button data-a="close">Close</button><button data-a="send" class="pino">Send link</button></div>';
     } else if (step === "sent") {
       h += "Check your email</b><p>We sent a sign-in link to <b>" + esc(localStorage.getItem("kl_signin_email") || "") + "</b>. Open it on this phone.</p>" +
         '<p class="ach">Using KoraLog from the home screen? Long-press the link in the email → <b>Copy</b>, then paste it here:</p>' +
@@ -5953,11 +5965,52 @@ setTimeout(w70Chk, 300);
         '<button class="acx" data-a="resend">Resend link</button><button class="acx" data-a="again">Use another email</button>';
     } else {
       h += "Organiser sign-in</b><p>Sign in once and every match you create opens with full control on your phones. Watchers never need to sign in.</p>" +
-        '<input id="acm" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"><div class="pine" id="ace">' + (msg || "") + "</div>" +
-        '<div class="pina"><button data-a="close">Close</button><button data-a="send" class="pino">Send link</button></div>';
+        '<div id="gbtn" class="gbtn"></div><div class="pine" id="ace">' + (msg || "") + "</div>" +
+        '<button class="acx" data-a="mail">Use email instead</button><button class="acx" data-a="close">Close</button>';
     }
     M.innerHTML = h + "</div>";
     M.classList.add("on");
+    if (document.getElementById("gbtn")) gInit();
+    var ni = document.getElementById("acn");
+    if (ni) setTimeout(function () { ni.focus(); }, 50);
+  }
+  // ---- Google sign-in (Google Identity Services → Firebase signInWithIdp) ----
+  var GCID = "261450868307-hdl204lcdqpsglree5g4l3cka5l8vpd9.apps.googleusercontent.com";
+  function gInit() {
+    var go = function () {
+      try {
+        google.accounts.id.initialize({ client_id: GCID, callback: gDone, ux_mode: "popup", auto_select: false });
+        google.accounts.id.renderButton(document.getElementById("gbtn"), { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", width: 280 });
+      } catch (e) {}
+    };
+    if (window.google && google.accounts && google.accounts.id) return go();
+    if (!document.getElementById("gsi")) {
+      var sc = document.createElement("script");
+      sc.id = "gsi"; sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = go;
+      sc.onerror = function () { var x = document.getElementById("ace"); if (x) x.textContent = navigator.onLine ? "Google sign-in could not load — use email instead" : "No internet"; };
+      document.head.appendChild(sc);
+    } else setTimeout(go, 500);
+  }
+  function gDone(r) {
+    var x = document.getElementById("ace");
+    if (x) x.textContent = "Signing in…";
+    var body = function (withAnon) {
+      var o = { postBody: "id_token=" + r.credential + "&providerId=google.com", requestUri: location.origin, returnSecureToken: true, returnIdpCredential: true };
+      if (withAnon && AUTH) o.idToken = AUTH;
+      return o;
+    };
+    authGet()
+      .then(function () { return post("signInWithIdp", body(true)); })
+      .catch(function () { return post("signInWithIdp", body(false)); })
+      .then(function (j) {
+        if (!j.email) throw new Error("NO_EMAIL");
+        keep(j, j.email);
+        var acc = myAcc() || {};
+        acc.gname = j.displayName || j.fullName || "";
+        try { localStorage.setItem("kl_acc", JSON.stringify(acc)); } catch (e) {}
+        render("name");
+      })
+      .catch(function (e) { if (x) x.textContent = "Could not sign in — try again or use email"; });
   }
   window.klAccount = function () {
     render(localStorage.getItem("kl_signin_email") && !myAcc() ? "sent" : "");
@@ -5968,7 +6021,20 @@ setTimeout(w70Chk, 300);
     if (!b) return;
     var a = b.dataset.a, err = function (t) { var x = document.getElementById("ace"); if (x) x.textContent = t; };
     if (a === "close") return close();
-    if (a === "again") { localStorage.removeItem("kl_signin_email"); return render(""); }
+    if (a === "again") { localStorage.removeItem("kl_signin_email"); return render("email"); }
+    if (a === "mail") return render("email");
+    if (a === "ename") return render("name");
+    if (a === "name") {
+      var nm0 = (document.getElementById("acn").value || "").trim();
+      if (nm0.length < 2) return err("Write your name");
+      var acc = myAcc() || {};
+      acc.name = nm0;
+      try { localStorage.setItem("kl_acc", JSON.stringify(acc)); } catch (x2) {}
+      // tell the owner who this is (name + email + device)
+      fetch(FB + "/orgreq/" + acc.uid + ".json", { method: "PATCH", body: JSON.stringify({ name: nm0, email: acc.email, device: devName(), at: Date.now() }) }).catch(function () {});
+      fetch(FB + "/orgs/" + acc.uid + "/name.json", { method: "PUT", body: JSON.stringify(nm0) }).catch(function () {});
+      return location.reload();
+    }
     if (a === "resend") {
       var em0 = localStorage.getItem("kl_signin_email") || "";
       b.disabled = true; b.textContent = "Sending…";
@@ -6004,7 +6070,7 @@ setTimeout(w70Chk, 300);
       var link = (document.getElementById("acl").value || "").trim();
       b.disabled = true; b.textContent = "Signing in…";
       finish(link, localStorage.getItem("kl_signin_email") || "")
-        .then(function () { location.reload(); })
+        .then(function () { render("name"); })
         .catch(function (x) {
           b.disabled = false; b.textContent = "Sign in";
           err(x.message === "BAD_LINK" ? "That doesn't look like the sign-in link" : /INVALID_EMAIL|EMAIL_NOT_FOUND|MISMATCH/.test(x.message) ? "This link was sent to a different email — tap “Use another email” and send a new link" : /EXPIRED|INVALID_OOB/.test(x.message) ? "Link expired or already used — send a new one" : "Could not sign in: " + x.message);
@@ -6025,6 +6091,8 @@ setTimeout(w70Chk, 300);
       render("sent", "Link expired — send a new one");
     });
   }
+  // signed in but never told us a name: ask once
+  if (myAcc() && !myAcc().name && !/[?&]oobCode=/.test(location.search)) setTimeout(function () { render("name"); }, 900);
   // account button on the home screen
   var hh = document.querySelector("#hv .hh");
   if (hh) {
@@ -6032,8 +6100,8 @@ setTimeout(w70Chk, 300);
     ab.id = "accb";
     ab.className = "accb";
     var a0 = myAcc();
-    ab.textContent = a0 ? (a0.email || "?")[0].toUpperCase() : "Sign in";
-    ab.title = a0 ? a0.email : "Organiser sign-in";
+    ab.textContent = a0 ? (a0.name || a0.email || "?")[0].toUpperCase() : "Sign in";
+    ab.title = a0 ? (a0.name ? a0.name + " · " : "") + a0.email : "Organiser sign-in";
     if (a0) ab.classList.add("in");
     ab.onclick = window.klAccount;
     hh.insertBefore(ab, document.getElementById("hnew"));
@@ -6643,7 +6711,7 @@ function orgOk() {
       var R = (window._orgR = v[0] || {}), O = (window._orgO = v[1] || {});
       var pend = Object.keys(R).filter(function (u) { return !O[u]; });
       var row = function (u, x, btns) {
-        return '<div class="orgr"><div><b>' + esc(x.email || "?") + "</b><small>📱 " + esc(x.device || "Unknown device") + (x.at ? " · " + when(x.at) : "") + "</small></div><div class=\"orgb\">" + btns + "</div></div>";
+        return '<div class="orgr"><div><b>' + esc(x.name || x.email || "?") + "</b>" + (x.name ? "<small>" + esc(x.email || "") + "</small>" : "") + "<small>📱 " + esc(x.device || "Unknown device") + (x.at ? " · " + when(x.at) : "") + "</small></div><div class=\"orgb\">" + btns + "</div></div>";
       };
       var h = '<div class="mph"><b>Organisers</b><button data-a="x" class="mpx">✕</button></div>' +
         '<h3 class="memh">Waiting (' + pend.length + ")</h3>" +
