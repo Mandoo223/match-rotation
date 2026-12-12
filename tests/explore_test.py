@@ -141,6 +141,19 @@ with sync_playwright() as p:
     tryit("landscape", land)
     for v in ["pa", "pb", "pc", "m"]:
         tryit("tab " + v, lambda v=v: (m.evaluate(f"document.querySelector('.bnav button[data-v={v}]').click()"), m.wait_for_timeout(250)))
+    def board():
+        m.set_viewport_size({"width": 1180, "height": 820}); m.wait_for_timeout(300)
+        m.evaluate("run=true;sec=PS+PS-40;base=sec*1000;t0=now();")
+        m.evaluate("document.documentElement.requestFullscreen=function(){return Promise.resolve()}")
+        m.click("#bdb"); m.wait_for_timeout(1300)
+        assert m.evaluate("getComputedStyle(document.getElementById('land')).display")=="grid"
+        m.screenshot(path="/tmp/board.png")
+        m.set_viewport_size({"width": 820, "height": 1180}); m.wait_for_timeout(600)
+        m.screenshot(path="/tmp/board_p.png")
+        m.click(".lnx"); m.wait_for_timeout(300)
+        assert m.evaluate("getComputedStyle(document.getElementById('land')).display")=="none"
+        m.set_viewport_size({"width": 390, "height": 844}); m.evaluate("run=false"); m.wait_for_timeout(300)
+    tryit("scoreboard", board)
     # penalties after a draw
     def pk():
         m.evaluate("EV=EV.filter(function(e){return e.t!=='g'});run=false;sec=MT;base=MT*1000;draw();upd()")

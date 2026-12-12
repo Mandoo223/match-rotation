@@ -5327,8 +5327,9 @@ try {
     }).join("");
   }
   function upd2() {
-    if (!window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches) return;
+    if (!document.body.classList.contains("board") && !window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches) return;
     if (!D || !D.w) return;
+    keepAwake();
     var np = Math.min(LP, Math.floor(sec / PS)), due = np > CONF && np >= 1, k = due ? CONF + 1 : np + 1;
     var left = PS - (sec % PS), done = sec >= MT;
     document.getElementById("lnt").textContent = fmt(Math.min(sec, MT));
@@ -6705,4 +6706,45 @@ function pkWin() {
     show();
   });
   setInterval(show, 1000);
+})();
+
+/* ---------- scoreboard: big screen for a tablet by the pitch, screen never sleeps ---------- */
+var wlB = null;
+function boardOn() {
+  return document.body.classList.contains("board") ||
+    (document.body.classList.contains("mview") && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches);
+}
+function keepAwake() {
+  try {
+    if (boardOn() && !wlB && navigator.wakeLock && document.visibilityState === "visible") {
+      wlB = 1;
+      navigator.wakeLock.request("screen").then(function (l) {
+        wlB = l;
+        l.addEventListener("release", function () { wlB = null; });
+      }).catch(function () { wlB = null; });
+    } else if (!boardOn() && wlB && wlB.release) { wlB.release(); wlB = null; }
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", function () { wlB = null; keepAwake(); });
+(function () {
+  var ctl = document.querySelector(".ctl"), land = document.getElementById("land");
+  if (!ctl || !land) return;
+  var b = document.createElement("button");
+  b.id = "bdb"; b.className = "bdb"; b.textContent = "📺 Scoreboard";
+  ctl.appendChild(b);
+  var x = document.createElement("button");
+  x.className = "lnx"; x.textContent = "✕ Exit";
+  land.appendChild(x);
+  b.onclick = function () {
+    document.body.classList.add("board");
+    try { var d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d).catch(function () {}); } catch (e) {}
+    keepAwake();
+    try { draw(); } catch (e) {}
+  };
+  x.onclick = function () {
+    document.body.classList.remove("board");
+    try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {}
+    keepAwake();
+  };
+  setInterval(keepAwake, 5000);
 })();
