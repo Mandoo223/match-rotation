@@ -6162,15 +6162,15 @@ function lineupCanvas(t) {
     var lo = Math.min.apply(0, played), hi = Math.max.apply(0, played);
     var ar = function (v) { return String(v).replace(/\d/g, function (c) { return "٠١٢٣٤٥٦٧٨٩"[c]; }); };
     var note = lo === hi ? "الكل بيلعب " + ar(lo) + " دقيقة ⚽" : "الكل بيلعب بين " + ar(lo) + " و " + ar(hi) + " دقيقة ⚽";
-    var note2 = "اللي بيتأخر ممكن يغيّر مواعيد دخول غيره ⏱";
-    x.font = "800 22px " + F;
-    var nw = Math.min(W - 400, Math.max(x.measureText(note).width, x.measureText(note2).width) + 40), nx = W - 60 - nw;
-    rr(nx, gTop - 30, nw, 64, 18);
-    x.fillStyle = "rgba(241,210,122,.14)"; x.fill();
-    x.strokeStyle = "rgba(241,210,122,.45)"; x.lineWidth = 2; x.stroke();
+    var note2 = "التأخير ممكن يغيّر مواعيد دخول غيره";
+    // clean, modern: no box, right-aligned text with a thin gold accent bar
+    var rx = W - 66;
+    x.fillStyle = gold; rr(rx + 8, gTop - 26, 5, 58, 3); x.fill();
     x.save(); x.direction = "rtl";
-    txt(note, nx + nw / 2, gTop - 13, fitT(note, nw - 28, 22, 800), "#f6e7b8", "center", 800);
-    txt(note2, nx + nw / 2, gTop + 16, fitT(note2, nw - 28, 19, 700), "#d8c99a", "center", 700);
+    x.font = "800 23px " + F; x.fillStyle = "#f3e3ae"; x.textAlign = "right"; x.textBaseline = "middle";
+    x.fillText(note.replace(" ⚽", ""), rx, gTop - 10);
+    x.font = "600 19px " + F; x.fillStyle = "rgba(220,228,224,.62)";
+    x.fillText(note2, rx, gTop + 18);
     x.restore();
   }
   var hY = gTop + 46;
