@@ -5778,8 +5778,22 @@ setTimeout(w70Chk, 300);
     } catch (e) {}
     AUTH = j.idToken;
   }
+  // real phone model where the browser tells it (Chrome on Android), a size-based guess for iPhones
+  var MODEL = "";
+  try {
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues)
+      navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]).then(function (v) { if (v && v.model) MODEL = v.model; });
+  } catch (e) {}
+  function iphoneGuess() {
+    var w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height), k = w + "x" + h;
+    var T = { "320x568": "SE (1st) / 5s", "375x667": "SE / 6 / 7 / 8", "414x736": "6+ / 7+ / 8+", "375x812": "X / XS / 11 Pro / 12-13 mini", "414x896": "XR / XS Max / 11 / 11 Pro Max", "390x844": "12 / 13 / 14", "428x926": "12-13 Pro Max / 14 Plus", "393x852": "14 Pro / 15 / 16", "430x932": "14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus", "402x874": "16 Pro / 17", "440x956": "16 Pro Max / 17 Pro Max", "420x912": "Air" };
+    return T[k] ? "iPhone " + T[k] : "iPhone";
+  }
   function devName() {
-    var u = navigator.userAgent, d = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? ((u.match(/Android[^;]*;\s*([^;)]+)/) || [])[1] || "Android") : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows PC" : "Device";
+    var u = navigator.userAgent, ios = (u.match(/OS (\d+)[_.](\d+)/) || []);
+    var d = /iPhone/.test(u) ? iphoneGuess() : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? (MODEL || (u.match(/Android[^;]*;\s*([^;)]+)/) || [])[1] || "Android") : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows PC" : "Device";
+    if (d === "K") d = MODEL || "Android phone";
+    if (ios[1] && /iPhone|iPad/.test(u)) d += " · iOS " + ios[1] + "." + ios[2];
     var b = /CriOS|Chrome/.test(u) && !/Edg/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Edg/.test(u) ? "Edge" : "Browser";
     var app = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone ? " (app)" : "";
     return d.trim() + " · " + b + app;
