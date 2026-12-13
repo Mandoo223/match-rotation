@@ -338,7 +338,7 @@ try {
     var d = document.createElement("div");
     d.className = "a2hs";
     d.id = "a2hs";
-    d.innerHTML = '<img src="logo.png" alt=""><div><b>Add KoraLog to your Home Screen</b><small>' +
+    d.innerHTML = '<img src="logo.jpg" alt=""><div><b>Add KoraLog to your Home Screen</b><small>' +
       (android ? "Open it like an app, full screen." : "Tap <b>Share ⬆︎</b> then <b>Add to Home Screen</b>.") + "</small></div>" +
       (android ? '<button class="a2i">Install</button>' : "") + '<button class="a2x" aria-label="Close">✕</button>';
     document.body.appendChild(d);
@@ -706,7 +706,7 @@ setTimeout(w70Chk, 300);
 /* ---------- lineup image for WhatsApp: starting XI on a pitch + sub schedule ---------- */
 function lineupCanvas(t) {
   var d = D[t], W = 1080,
-    F = "Inter,Cairo,system-ui,sans-serif", gold = "#f1d27a",
+    F = "system-ui,-apple-system,Segoe UI,Roboto,Cairo,sans-serif", gold = "#f1d27a",
     LCc = { A: "#e8b64a", M: "#3fb68b", D: "#4a8fe0", G: "#f2b01e" },
     NM = teamNames(t);
   var posOf = function (q) { return q === "GK" ? "G" : FIVE ? "M" : lineOf(q); };

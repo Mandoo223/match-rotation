@@ -1126,7 +1126,7 @@ if (!MID) {
   var hb = document.createElement("div");
   hb.className = "mhd";
   hb.innerHTML =
-    '<a href="#" id="toHome"><img src="logo.png" alt="" class="mlogo">‹ Matches</a><span><b>' +
+    '<a href="#" id="toHome"><img src="logo.jpg" alt="" class="mlogo">‹ Matches</a><span><b>' +
     esc2(SETUP.name) +
     "</b> · by " +
     esc2(SETUP.by) +
@@ -1154,7 +1154,7 @@ function shareCard(btn) {
   c.width = W;
   c.height = H;
   var x = c.getContext("2d");
-  var F = "Inter,Cairo,system-ui,sans-serif";
+  var F = "system-ui,-apple-system,Segoe UI,Roboto,Cairo,sans-serif";
   var g = x.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, "#0d1411");
   g.addColorStop(1, "#070a09");
@@ -1362,7 +1362,7 @@ function shareCard(btn) {
   im.onerror = function () {
     draw2(null);
   };
-  im.src = "logo.png";
+  im.src = "logo.jpg";
 }
 $("shr").onclick = function () {
   shareCard(this);

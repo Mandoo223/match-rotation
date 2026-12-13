@@ -17,6 +17,6 @@ page.write_text(html, encoding="utf-8")
 sw = page.parent / "sw.js"
 t = sw.read_text(encoding="utf-8")
 t = re.sub(r'var CN = "kl-v\d+"', f'var CN = "kl-v{new}"', t)
-t = re.sub(r'"(js/[\w.]+\.js|style\.css)(\?v=\d+)?"', lambda m: f'"{m.group(1)}?v={new}"', t)
+t = re.sub(r'"(js/[\w.]+\.js|style(?:\.min)?\.css)(\?v=\d+)?"', lambda m: f'"{m.group(1)}?v={new}"', t)
 sw.write_text(t, encoding="utf-8")
 print(f"version {old} -> {new}")

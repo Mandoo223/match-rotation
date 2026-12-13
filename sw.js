@@ -1,19 +1,18 @@
 var DB = "https://match-rotation-default-rtdb.firebaseio.com/m/notify.json";
-var CN = "kl-v218",
+var CN = "kl-v219",
   SHELL = [
     "./",
     "index.html",
-    "style.css?v=218",
-    "js/boot.js?v=218",
-    "js/rotation.js?v=218",
-    "js/app.js?v=218",
-  "js/welcome.js?v=218",
-  "js/tour.js?v=218",
-  "js/qrcode.js?v=218",
+    "style.min.css?v=219",
+    "js/boot.js?v=219",
+    "js/rotation.js?v=219",
+    "js/app.js?v=219",
+  "js/welcome.js?v=219",
+  "js/tour.js?v=219",
+  "js/qrcode.js?v=219",
     "manifest.json",
     "icon-192.png",
-    "icon-512.png",
-    "logo.png",
+    "logo.jpg",
   ];
 self.addEventListener("install", function (e) {
   self.skipWaiting();

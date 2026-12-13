@@ -45,10 +45,12 @@ jobs:
         run: |
           pip install playwright pillow
           python -m playwright install --with-deps chromium
-      - name: app.js is built from src/
+      - name: Install build tools
+        run: npm ci
+      - name: app.js and style.min.css are built from the sources
         run: python tools/build.py --check
       - name: Lint (typos, missing names)
-        run: npm ci && npm run lint
+        run: npm run lint
       - name: Rotation engine
         run: node tests/rotation_test.js
       - name: Smoke test

@@ -3,7 +3,7 @@
 // (and window.X = ...) from all the files and let each file see them.
 import globals from "globals";
 import fs from "node:fs";
-const FILES = ["js/boot.js", "js/rotation.js", "js/app.js", "js/welcome.js", "js/tour.js"];
+const FILES = ["js/boot.js", "js/rotation.js", "js/app.src.js", "js/welcome.js", "js/tour.js"];
 const shared = {};
 for (const f of FILES) {
   const t = fs.readFileSync(f, "utf8");

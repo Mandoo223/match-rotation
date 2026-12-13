@@ -23,7 +23,7 @@
   w.id = "welc";
   w.className = "welc";
   w.innerHTML =
-    '<button class="wskip">Skip</button><div class="wtop"><img src="logo.png" alt="" class="wlogo"><div class="wbrand">KORALOG</div></div>' +
+    '<button class="wskip">Skip</button><div class="wtop"><img src="logo.jpg" alt="" class="wlogo"><div class="wbrand">KORALOG</div></div>' +
     '<div class="wtrack">' + SL.map(function (s, k) {
       return '<section class="wslide' + (k ? "" : " on") + '">' + s.art + "<h1>" + s.t + "</h1><p>" + s.d + "</p></section>";
     }).join("") + "</div>" +
