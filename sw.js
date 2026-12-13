@@ -1,15 +1,15 @@
 var DB = "https://match-rotation-default-rtdb.firebaseio.com/m/notify.json";
-var CN = "kl-v222",
+var CN = "kl-v223",
   SHELL = [
     "./",
     "index.html",
-    "style.min.css?v=222",
-    "js/boot.js?v=222",
-    "js/rotation.js?v=222",
-    "js/app.js?v=222",
-  "js/welcome.js?v=222",
-  "js/tour.js?v=222",
-  "js/qrcode.js?v=222",
+    "style.min.css?v=223",
+    "js/boot.js?v=223",
+    "js/rotation.js?v=223",
+    "js/app.js?v=223",
+  "js/welcome.js?v=223",
+  "js/tour.js?v=223",
+  "js/qrcode.js?v=223",
     "manifest.json",
     "icon-192.png",
     "logo.jpg",
@@ -112,11 +112,14 @@ self.addEventListener("push", function (e) {
       n = n || { title: "Match update", body: "Open the page for details" };
       return self.registration.showNotification(n.title || "Match update", {
         body: n.body || "",
-        tag: "match-" + (n.id || Date.now()),
+        tag: "match-" + (n.id || Date.now()) + "-" + Date.now(),
         icon: "icon-192.png",
         badge: "icon-192.png",
-        vibrate: [300, 150, 300],
-        requireInteraction: false,
+        // make sure the phone plays its notification sound and buzzes every time
+        silent: false,
+        renotify: true,
+        vibrate: [400, 120, 400, 120, 600],
+        requireInteraction: true,
       });
     }),
   );
