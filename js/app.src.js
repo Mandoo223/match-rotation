@@ -600,11 +600,24 @@ function analysis() {
       }
       var pos = [],
         pm = {},
-        off = [];
+        off = [],
+        inj = {},
+        injL = [];
+      // minutes he was out injured: shown red with a cross, not as normal bench
+      (EV || []).forEach(function (e) {
+        if (!e || e.k !== team || e.p !== p.n) return;
+        if (e.t === "i") {
+          var a0 = Math.floor((+e.m || 0) / PM), b0 = e.lt && e.j != null ? Math.ceil(e.j / PM) : NPd;
+          injL.push([a0, b0]);
+        } else if (e.t === "ib" && injL.length && e.j != null) injL[injL.length - 1][1] = Math.ceil(e.j / PM);
+      });
+      injL.forEach(function (r) { for (var k = r[0]; k < Math.min(r[1], NPd); k++) if (!p.on[k]) inj[k] = 1; });
+      var injT = injL.filter(function (r) { return r[1] > r[0]; }).map(function (r) { return tl(r[0]) + "–" + (r[1] >= NPd ? "end" : tl(Math.min(r[1], NPd))); });
       p.on.forEach(function (q, k) {
+        if (inj[k]) return;
         if (q && pos.indexOf(q) < 0) pos.push(q);
         if (q) pm[q] = (pm[q] || 0) + PM;
-        else if (k > 0 && !p.on[k - 1] && off.length)
+        else if (k > 0 && !p.on[k - 1] && !inj[k - 1] && off.length)
           off[off.length - 1] =
             off[off.length - 1].split("–")[0] + "–" + tl(k + 1);
         else off.push(tl(k) + "–" + tl(k + 1));
@@ -613,12 +626,12 @@ function analysis() {
         .map(function (q, k) {
           return (
             '<span class="sg' +
-            (q ? "" : " bn") +
+            (q ? "" : inj[k] ? " bn inj" : " bn") +
             (k === cur ? " now" : "") +
             '"' +
             (q ? ' style="background:' + LC[lineOf(q)] + '"' : "") +
             ">" +
-            (q || "") +
+            (q || (inj[k] ? "✚" : "")) +
             "</span>"
           );
         })
@@ -656,6 +669,7 @@ function analysis() {
         (off.length
           ? '<span class="chp off">Bench ' + off.join(", ") + "</span>"
           : "") +
+        (injT.length ? '<span class="chp offi">✚ Injured ' + injT.join(", ") + "</span>" : "") +
         "</div></div>";
     });
   $("anT").textContent =
