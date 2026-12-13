@@ -321,7 +321,7 @@ function klBar() {
   else if (_health && window.klIsCtl && klIsCtl()) msg = "⚠️ Moshkela fel match: " + esc(_health.slice(0, 2).join(" · "));
   else if (!navigator.onLine) msg = "📴 Mafeesh net — el ta8yeerat mt5azzena 3al mobile" + (OB.length ? " (" + OB.length + ")" : "");
   else if (OB.length && OB[0].at && now() - OB[0].at > 15000) msg = "⏳ " + OB.length + " ta8yeer lessa mat ba3atoush";
-  else if (MID && _lastSync && Date.now() - _lastSync > 45000 && document.visibilityState === "visible") msg = "🔌 Mesh mtzamen men " + Math.round((Date.now() - _lastSync) / 1000) + " sanya";
+  else if (MID && _lastSync && Date.now() - _lastSync > 45000 && document.visibilityState === "visible") msg = (function (s) { return "📡 Akher ta7dees men " + (s < 60 ? s + " sanya" : Math.round(s / 60) + " d2i2a"); })(Math.round((Date.now() - _lastSync) / 1000));
   el.innerHTML = msg ? "<span>" + msg + "</span>" + act : "";
   el.className = msg ? "on" + (window._stale ? " st" : "") : "";
 }
