@@ -235,6 +235,13 @@ with sync_playwright() as p:
         assert m.evaluate("getComputedStyle(document.getElementById('land')).display")=="none"
         m.set_viewport_size({"width": 390, "height": 844}); m.evaluate("run=false"); m.wait_for_timeout(300)
     tryit("scoreboard", board)
+    def whistle():
+        m.evaluate("window._fx=[];new MutationObserver(function(){document.querySelectorAll('.kfx').forEach(function(d){if(!d.dataset.s){d.dataset.s=1;_fx.push(d.querySelector('.ttl').textContent)}})}).observe(document.body,{childList:true})")
+        m.evaluate("run=true;base=(MT-2)*1000;t0=now()"); m.wait_for_timeout(3200)
+        got = m.evaluate("_fx.join('|')")
+        assert "Full time" in got, got
+        m.evaluate("['eo','ho','so'].forEach(function(i){var e=document.getElementById(i);e&&(e.style.display='none')})")
+    tryit("full-time whistle plays when the time is up", whistle)
     # penalties after a draw
     def pk():
         m.evaluate("EV=EV.filter(function(e){return e.t!=='g'});run=false;sec=MT;base=MT*1000;draw();upd()")

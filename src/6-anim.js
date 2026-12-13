@@ -84,12 +84,12 @@
   window.klFx = play;
 
   function tname(k) { try { return tn(k); } catch (e) { return k === "w" ? "White" : "Black"; } }
-  var seen = null, lastPer = null, wasRun = null, ended = false;
+  var seen = null, lastPer = null, wasRun = null, lastSec = null;
   function scan() {
     if (!Array.isArray(EV)) return;
     var ids = {};
     EV.forEach(function (e) { if (e && e.id) ids[e.id] = e; });
-    if (seen === null) { seen = ids; lastPer = per; wasRun = run; ended = !run && sec >= MT; return; }
+    if (seen === null) { seen = ids; lastPer = per; wasRun = run; lastSec = sec; return; }
     for (var id in ids) {
       if (seen[id]) continue;
       var e = ids[id];
@@ -102,9 +102,13 @@
     seen = ids;
     // kick-off and full time
     if (wasRun === false && run && sec < 5) play("wh", "Kick-off");
-    var nowEnded = !run && sec >= MT;
-    if (nowEnded && !ended) play("wh", "Full time", score("w") + " – " + score("b"));
-    ended = nowEnded;
+    // the clock keeps running after 90' until the organiser ends the match,
+    // so blow the whistle when the time is reached (and at half time)
+    if (lastSec !== null && run) {
+      if (lastSec < MT && sec >= MT) play("wh", "Full time", score("w") + " – " + score("b"));
+      else if (lastSec < MT / 2 && sec >= MT / 2 && sec < MT / 2 + 30) play("wh", "Half time", score("w") + " – " + score("b"));
+    }
+    lastSec = sec;
     wasRun = run;
     // a new period with substitutions
     lastPer = per;
