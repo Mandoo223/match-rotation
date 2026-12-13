@@ -693,10 +693,10 @@ function initHome() {
   pb.onclick = function () {
     window._practice = 1;
     try { localStorage.removeItem("kl_practice"); } catch (e) {}
-    var N = ["Ahmed", "Omar", "Mostafa", "Karim", "Youssef", "Hassan", "Mahmoud", "Ali", "Tarek", "Ziad", "Amr", "Hossam", "Sherif", "Mazen", "Adham", "Seif"];
-    CR.sz = "7"; CR.f = Object.keys(SIZES["7"])[0]; CR.iv = 10; CR.ms = 0;
-    CR.teams.w.pl = N.slice(0, 8).map(function (n) { return { n: n, p: ["ANY"] }; });
-    CR.teams.b.pl = N.slice(8, 16).map(function (n) { return { n: n, p: ["ANY"] }; });
+    var N = ["Ahmed", "Omar", "Mostafa", "Karim", "Youssef", "Hassan", "Mahmoud", "Ali", "Tarek", "Ziad", "Amr", "Hossam", "Sherif", "Mazen", "Adham", "Seif", "Khaled", "Marwan", "Ibrahim", "Nour", "Hamza", "Yassin", "Fady", "Walid"];
+    CR.sz = "11"; CR.f = "4-3-3"; CR.iv = 10; CR.ms = 0;
+    CR.teams.w.pl = N.slice(0, 12).map(function (n) { return { n: n, p: ["ANY"] }; });
+    CR.teams.b.pl = N.slice(12, 24).map(function (n) { return { n: n, p: ["ANY"] }; });
     $("cname").value = "Practice";
     $("cby").value = (myAcc() && myAcc().name) || "Me";
     try { crRender(); } catch (e) {}
