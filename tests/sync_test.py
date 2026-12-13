@@ -148,11 +148,19 @@ with sync_playwright() as p:
     sync()
     check("reset reaches the server and the other phones", get("/m/matches/test/clock")["base"] == 0 and not get("/m/matches/test/clock")["run"] and B.evaluate("sec") == 0, get("/m/matches/test/clock"))
     A.evaluate("document.getElementById('go').click()"); A.wait_for_timeout(800)
+
+    # after full time the selected minute must not jump 0 <-> 80 on every sync
+    put("/m/matches/test/clock", {"base": (A.evaluate("MT") + 30) * 1000, "t0": 0, "run": False})
+    put("/m/matches/test/conf", 0)
+    vals = []
+    for _ in range(4):
+        B.evaluate("_lastSync=0;pull()"); B.wait_for_timeout(700); vals.append(B.evaluate("per"))
+    check("selected minute stays put after full time", len(set(vals)) == 1, vals)
     before = json.dumps(get("/m/matches/test"))
     C.evaluate("try{rput('clock',{base:0,t0:0,run:false});addEv({t:'g',k:'b',p:'x',m:1})}catch(e){}")
     C.wait_for_timeout(1500)
     m2 = get("/m/matches/test")
-    check("viewer can't change the match", m2["clock"]["run"] and not any((e or {}).get("p") == "x" for e in (m2.get("ev") or {}).values()), m2.get("clock"))
+    check("viewer can't change the match", m2["clock"] == json.loads(before)["clock"] and not any((e or {}).get("p") == "x" for e in (m2.get("ev") or {}).values()), m2.get("clock"))
     br.close()
 
 check("no JavaScript errors", not errors, errors[:3])

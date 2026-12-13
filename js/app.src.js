@@ -1869,6 +1869,10 @@ function apply(o) {
             : "Start";
   }
   CONF = o.conf || 0;
+  // same auto-confirm rule as dueChk, so the server's older value can't
+  // pull the screen back to minute 0 on every sync (the 0 <-> 80 flicker)
+  var npA = Math.min(LP, Math.floor(sec / PS));
+  if (npA > CONF && (sec >= MT || npA - CONF > 1)) CONF = sec >= MT ? npA : npA - 1;
   window._due = Math.min(LP, Math.floor(sec / PS));
   var np = Math.min(CONF, window._due);
   if (np !== lastP) {
@@ -2225,6 +2229,7 @@ function dueChk() {
     try {
       save();
     } catch (e) {}
+    try { if (window.klIsCtl && klIsCtl() && window.rput) rput("conf", CONF); } catch (e) {}
     lastP = per = Math.min(CONF, np);
     try {
       draw();
