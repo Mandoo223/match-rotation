@@ -1,5 +1,5 @@
-# Every change goes to the "dev" branch first. This runs all the tests and
-# only if everything passes moves "main" (the live site) to the tested commit.
+# Every change goes to the "dev" branch first. All tests run at the same time
+# (in parallel); only if everything passes, "main" (the live site) moves to the tested commit.
 name: Test and release
 on:
   push:
@@ -7,9 +7,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# a newer push replaces an older run still in progress (the newer commit includes it)
+concurrency:
+  group: release-dev
+  cancel-in-progress: true
 jobs:
   safari:
-    # the same tests in Safari's engine (WebKit) on a real Mac
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -17,6 +20,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/ms-playwright
+          key: pw-webkit-${{ runner.os }}
       - name: Install
         run: |
           pip install playwright pillow
@@ -27,52 +34,59 @@ jobs:
         run: KL_BROWSER=webkit python tests/sync_test.py
       - name: Full explore test (Safari)
         run: KL_BROWSER=webkit python tests/explore_test.py
-  test:
-    needs: safari
+  quick:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install test tools
-        run: |
-          pip install playwright pillow
-          python -m playwright install --with-deps chromium
-      - name: Install build tools
-        run: npm ci
+          cache: npm
+      - run: npm ci
       - name: app.js and style.min.css are built from the sources
-        run: python tools/build.py --check
-      - name: Lint (typos, missing names)
+        run: python3 tools/build.py --check
+      - name: Lint
         run: npm run lint
       - name: Rotation engine
         run: node tests/rotation_test.js
-      - name: Smoke test
-        run: python tests/smoke_test.py
-      - name: Tutorial test
-        run: python tests/tour_test.py
-      - name: Full explore test
-        run: python tests/explore_test.py
-      - name: Three phones on one match
-        run: python tests/sync_test.py
-      - name: Click every button on every screen
-        run: python tests/crawl_test.py
-      - name: Visual test (iPhone size)
-        # fonts on GitHub's machines differ from the baseline machine, so this one only reports
-        continue-on-error: true
-        run: python tests/visual_test.py
-      - name: Upload screenshots if something failed
-        if: always()
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: true
+      matrix:
+        t: [smoke_test, tour_test, explore_test, sync_test, crawl_test, visual_test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ runner.os }}
+      - name: Install
+        run: |
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Run ${{ matrix.t }}
+        # visual: fonts on GitHub's machines differ from the baseline, so it only reports
+        continue-on-error: ${{ matrix.t == 'visual_test' }}
+        run: python tests/${{ matrix.t }}.py
+      - name: Upload screenshots
+        if: always() && matrix.t == 'visual_test'
         uses: actions/upload-artifact@v4
         with:
           name: visual-out
           path: tests/visual/out
+  release:
+    needs: [safari, quick, chrome]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Release to the live site
         run: |
           V=$(grep -o 'var VER="[0-9]*"' index.html | grep -o '[0-9]*')
