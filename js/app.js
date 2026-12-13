@@ -3949,6 +3949,7 @@ function edRender() {
   $("edl").innerHTML = h;
 }
 $("edb").onclick = function () {
+  if (window.klBigOk && !klBigOk()) return;
   ED = {
     t: team,
     pl: teamPlayers(team).map(function (p) {
@@ -6974,6 +6975,7 @@ document.addEventListener("visibilitychange", function () { wlB = null; keepAwak
 document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("#histu");
   if (!b) return;
+  if (!klBigOk()) return;
   if (document.body.classList.contains("viewer")) return;
   var ks = Object.keys(HIST).sort(), k = ks[ks.length - 1];
   if (!k) return;
@@ -6993,6 +6995,14 @@ document.addEventListener("click", function (e) {
    Safety net: confirm big changes, block conflicting edits, audit log,
    automatic backups, sync status bar, stale-version lock
    ====================================================================== */
+// after kick-off, big changes (edit team, restore a backup/version, undo) are for the match owner only
+function klBigOk() {
+  if (!(run || sec > 0)) return true;
+  var a = window.myAcc && myAcc();
+  var boss = (SETUP && SETUP.owner && SETUP.owner === myUid()) || (a && String(a.email).toLowerCase() === "mandodoak12@gmail.com");
+  if (!boss) klToast("El ta3deel el kbeer ba3d bedayet el match le sa7eb el match bas.", 1);
+  return !!boss;
+}
 function klToast(msg, bad) {
   try {
     var t = document.createElement("div");
@@ -7112,6 +7122,7 @@ var HXU = DB.replace("/matches/", "/hx/");
 document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("[data-hx]");
   if (!b || !(window.klIsCtl && klIsCtl())) return;
+  if (!klBigOk()) return;
   if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Akid? dos tany"; setTimeout(function () { b.dataset.arm = ""; b.textContent = "Restore"; }, 3000); return; }
   b.textContent = "…";
   fetch(HXU + "/" + b.dataset.hx + ".json").then(function (r) { return r.json(); }).then(function (x) {
@@ -7126,6 +7137,7 @@ document.addEventListener("click", function (e) {
 document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("[data-bk]");
   if (!b || !(window.klIsCtl && klIsCtl())) return;
+  if (!klBigOk()) return;
   if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Akid? dos tany"; setTimeout(function () { b.dataset.arm = ""; b.textContent = "Restore"; }, 3000); return; }
   b.textContent = "…";
   klBackup(true);
@@ -7147,6 +7159,7 @@ function klBar() {
   if (!el) { el = document.createElement("div"); el.id = "kbar"; document.body.appendChild(el); }
   var msg = "", act = "";
   if (window._stale) { msg = "⚠️ Fe update gdeed. El t7akom 2afel le7d ma t3mel update."; act = '<button onclick="location.reload()">Update</button>'; }
+  else if (_health && window.klIsCtl && klIsCtl()) msg = "⚠️ Moshkela fel match: " + esc(_health.slice(0, 2).join(" · "));
   else if (!navigator.onLine) msg = "📴 Mafeesh net — el ta8yeerat mt5azzena 3al mobile" + (OB.length ? " (" + OB.length + ")" : "");
   else if (OB.length && OB[0].at && now() - OB[0].at > 15000) msg = "⏳ " + OB.length + " ta8yeer lessa mat ba3atoush";
   else if (MID && _lastSync && Date.now() - _lastSync > 45000 && document.visibilityState === "visible") msg = "🔌 Mesh mtzamen men " + Math.round((Date.now() - _lastSync) / 1000) + " sanya";
@@ -7154,6 +7167,16 @@ function klBar() {
   el.className = msg ? "on" + (window._stale ? " st" : "") : "";
 }
 setInterval(klBar, 3000);
+var _health = null;
+function klHealth() {
+  if (!MID || !/\/matches\//.test(DB)) return;
+  fetch(FB + "/health/" + MID + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (h) {
+    _health = h && h.issues && h.issues.length ? h.issues : null;
+    klBar();
+  }).catch(function () {});
+}
+setInterval(klHealth, 60000);
+setTimeout(klHealth, 5000);
 window.addEventListener("online", klBar);
 window.addEventListener("offline", klBar);
 // keep in sync even if the live stream silently dies
@@ -7179,6 +7202,8 @@ try {
       seen[msg] = 1; sent++;
       var e = { msg: msg, where: String(where || "").slice(0, 300), v: typeof VER !== "undefined" ? VER : "", dev: window.klDevName ? klDevName() : "", m: MID || "", at: { ".sv": "timestamp" } };
       fetch(FB + "/errs/" + Date.now() + Math.floor(Math.random() * 90 + 10) + ".json", { method: "PUT", body: JSON.stringify(e) }).catch(function () {});
+      // public counter per version (no details): the auto-rollback watches it
+      fetch(FB + "/errc/" + (typeof VER !== "undefined" ? VER : "0") + "/" + Date.now() + Math.floor(Math.random() * 900 + 100) + ".json", { method: "PUT", body: "true" }).catch(function () {});
     } catch (x) {}
   }
   window.addEventListener("error", function (ev) { rep(ev.message, (ev.filename || "").split("/").pop() + ":" + ev.lineno + ":" + ev.colno); });

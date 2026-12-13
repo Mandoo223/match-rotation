@@ -16,7 +16,7 @@ const PUB = "BPsjJo702JkWwnwVyl34NMKEHdouhP7TFXR0UsEQWY11z4943rSnNJ2EwRippeVw-47
 
 export default {
   async scheduled(_ev, env, ctx) {
-    ctx.waitUntil(run(env));
+    ctx.waitUntil(Promise.all([run(env), health(env).catch(() => {})]));
   },
   // notifications only come from the schedule; the only public endpoint is the checked write API
   async fetch(req, env) {
@@ -202,6 +202,15 @@ async function whoIs(tok) {
   const j = await r.json(), x = j.users && j.users[0];
   return x ? { uid: x.localId, email: (x.email || "").toLowerCase(), ver: !!x.emailVerified } : null;
 }
+// at most 40 changes per 10 seconds from one account (a real organiser never gets near it)
+const HITS = new Map();
+function tooMany(uid) {
+  const now = Date.now(), a = (HITS.get(uid) || []).filter((t) => now - t < 10000);
+  a.push(now);
+  HITS.set(uid, a);
+  if (HITS.size > 5000) HITS.clear();
+  return a.length > 40;
+}
 // paths a phone may change inside a match
 const OKP = /^(clock|plan|rev|ev|ev\/[\w-]+|hist\/\d+|upd\/[\w]+|subs\/[\w-]+|setup\/(plan|players|open|arch|pin|locked|name|f|iv|ms|rg|size|pos|xy|by|at)|)$/;
 async function writeApi(req, env) {
@@ -214,6 +223,7 @@ async function writeApi(req, env) {
   if (!/^[\w-]{3,40}$/.test(mid) || !ops.length) return jres(req, 400, { err: "bad request" });
   const me = await whoIs(b.tok);
   if (!me) return jres(req, 401, { err: "sign-in expired" });
+  if (tooMany(me.uid)) return jres(req, 429, { err: "too many changes, wait a few seconds" });
   const admin = me.email === ADMIN && me.ver;
   const [owner, open, name, rev, pin, ed, org] = await Promise.all([
     sget(env, "/matches/" + mid + "/setup/owner"), sget(env, "/matches/" + mid + "/setup/open"),
@@ -260,4 +270,66 @@ async function writeApi(req, env) {
     }
   }
   return jres(req, 200, { ok: true });
+}
+
+
+/* ======================================================================
+   Health check (every minute): for each running match make sure nobody is
+   in two places at once, the clock makes sense and every on-time player
+   still gets his 70 minutes. Problems are written to /m/health/<id>; the
+   organiser's phone shows them in a red bar.
+   ====================================================================== */
+let ANON = null;
+async function anonTok() {
+  if (ANON && ANON.exp > Date.now()) return ANON.t;
+  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + API_KEY, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }),
+  });
+  const j = await r.json();
+  ANON = { t: j.idToken, exp: Date.now() + 50 * 60 * 1000 };
+  return ANON.t;
+}
+function checkMatch(setup, L, now) {
+  const out = [];
+  const PS = (+setup.iv || 10) * 60, mt = L.mt || 5400, np = Math.round(mt / PS);
+  const el = ((L.base || 0) + now - (L.t0 || now)) / 1000;
+  if (el > mt + 1800) out.push("Clock still running " + Math.round((el - mt) / 60) + " min after full time");
+  for (const t of ["w", "b"]) {
+    const d = setup.plan && setup.plan[t], pl = (setup.players && setup.players[t]) || [];
+    if (!d) continue;
+    const pos = Object.keys(d).filter((q) => Array.isArray(d[q]) && q !== "all");
+    const mins = {};
+    for (let k = 0; k < np; k++) {
+      const seen = {};
+      for (const q of pos) {
+        const n = d[q][k];
+        if (!n) continue;
+        if (seen[n]) out.push((t === "w" ? "White" : "Black") + ": " + n + " in two places at " + k * PS / 60 + "'");
+        seen[n] = 1;
+        mins[n] = (mins[n] || 0) + PS / 60;
+      }
+    }
+    for (const p of pl) {
+      if (p.from != null || p.ret != null || p.off != null || p.sb || p.mp) continue;
+      if ((mins[p.n] || 0) < 70 && np * PS / 60 >= 80) out.push((t === "w" ? "White" : "Black") + ": " + p.n + " only plays " + (mins[p.n] || 0) + " min");
+    }
+  }
+  return out.slice(0, 10);
+}
+async function health(env) {
+  const list = (await getJ("/list.json")) || {};
+  const now = Date.now();
+  for (const [id, L] of Object.entries(list)) {
+    if (!L || !L.run || L.arch) continue;
+    const setup = await getJ("/matches/" + id + "/setup.json");
+    if (!setup) continue;
+    const issues = checkMatch(setup, L, now);
+    const prev = await getJ("/health/" + id + ".json");
+    if (!issues.length && !prev) continue;
+    const tok = await anonTok();
+    await fetch(FB + "/health/" + id + ".json?auth=" + tok, {
+      method: issues.length ? "PUT" : "DELETE",
+      body: issues.length ? JSON.stringify({ at: now, issues }) : undefined,
+    });
+  }
 }

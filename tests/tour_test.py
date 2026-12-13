@@ -36,7 +36,7 @@ CHECK = """(function(){
 
 fails = []
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = getattr(p, __import__("os").environ.get("KL_BROWSER", "chromium")).launch()
     page = b.new_page(viewport={"width": 390, "height": 844})
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))

@@ -1,0 +1,40 @@
+# Every night: copy every match, the match list and the shared player list from
+# Firebase into the "backups" branch of this repo (one folder per day, last 60 days).
+name: Daily backup
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Switch to the backups branch
+        run: |
+          git config user.name "koralog-backup"
+          git config user.email "backup@users.noreply.github.com"
+          if git fetch origin backups; then git checkout -B backups origin/backups; else git checkout --orphan backups && git rm -rfq . ; fi
+      - name: Download
+        run: |
+          set -e
+          D=$(date -u +%F)
+          mkdir -p "$D"
+          FB=https://match-rotation-default-rtdb.firebaseio.com/m
+          for p in list roster match; do
+            curl -fsS "$FB/$p.json" -o "$D/$p.json"
+          done
+          mkdir -p "$D/matches"
+          for id in $(python3 -c "import json,sys;print(' '.join(json.load(open('$D/list.json')) or {}))"); do
+            curl -fsS "$FB/matches/$id.json" -o "$D/matches/$id.json" || echo "skip $id"
+          done
+          # keep the last 60 days
+          ls -d 20??-??-?? | sort | head -n -60 | xargs -r rm -rf
+          ls -la "$D"
+      - name: Save to the backups branch
+        run: |
+          git add -A
+          git commit -m "Backup $(date -u +%F)" || exit 0
+          git push -f origin backups

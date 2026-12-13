@@ -29,7 +29,7 @@ def block(page):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = getattr(p, __import__("os").environ.get("KL_BROWSER", "chromium")).launch()
     errors = []
     skip_tour = "['home','create','match'].forEach(function(k){localStorage.setItem('kl_tour_'+k,'1')});localStorage.setItem('kl_welcome','1');localStorage.setItem('kl_acc',JSON.stringify({email:'mandodoak12@gmail.com',uid:'t',name:'Mando'}))"
 

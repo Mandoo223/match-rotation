@@ -55,7 +55,7 @@ def route(pg):
 
 
 with sync_playwright() as p:
-    br = p.chromium.launch()
+    br = getattr(p, __import__("os").environ.get("KL_BROWSER", "chromium")).launch()
     def page(**kw):
         o = dict(IPHONE); o.update(kw)
         ctx = br.new_context(**o); pg = ctx.new_page()

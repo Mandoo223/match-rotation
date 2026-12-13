@@ -1,0 +1,37 @@
+# Every 20 minutes: if the version that is live now is crashing on people's
+# phones (15+ error reports in its first 3 hours), put the previous release
+# back on the live site and open an issue saying why.
+name: Auto rollback
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check the live version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          git fetch --tags -f -q
+          V=$(grep -o 'var VER="[0-9]*"' index.html | grep -o '[0-9]*')
+          if git tag -l "rolledback-$V" | grep -q .; then echo "already rolled back $V"; exit 0; fi
+          N=$(curl -fsS "https://match-rotation-default-rtdb.firebaseio.com/m/errc/$V.json?shallow=true" | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d or {}))")
+          AGE=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          echo "live v$V: $N crash reports, released ${AGE}s ago"
+          if [ "$N" -lt 15 ] || [ "$AGE" -gt 10800 ]; then exit 0; fi
+          PREV=$(git tag -l 'release-*' --sort=-v:refname | grep -v "release-$V$" | head -1)
+          [ -z "$PREV" ] && { echo "no previous release"; exit 0; }
+          echo "rolling back to $PREV"
+          git tag -f "rolledback-$V" && git push -f origin "rolledback-$V"
+          git push -f origin "$PREV^{commit}:refs/heads/main"
+          gh issue create --title "Auto rollback: v$V crashed $N times" --body "The live site was put back to $PREV because v$V sent $N crash reports in its first hours. Check App errors in the Organisers screen, fix on dev, and push again."

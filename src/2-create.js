@@ -1439,6 +1439,7 @@ function edRender() {
   $("edl").innerHTML = h;
 }
 $("edb").onclick = function () {
+  if (window.klBigOk && !klBigOk()) return;
   ED = {
     t: team,
     pl: teamPlayers(team).map(function (p) {

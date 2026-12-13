@@ -8,7 +8,27 @@ on:
 permissions:
   contents: write
 jobs:
+  safari:
+    # the same tests in Safari's engine (WebKit) on a real Mac
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install playwright pillow
+          python -m playwright install webkit
+      - name: Smoke test (Safari)
+        run: KL_BROWSER=webkit python tests/smoke_test.py
+      - name: Three phones on one match (Safari)
+        run: KL_BROWSER=webkit python tests/sync_test.py
+      - name: Full explore test (Safari)
+        run: KL_BROWSER=webkit python tests/explore_test.py
   test:
+    needs: safari
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -37,6 +57,8 @@ jobs:
         run: python tests/tour_test.py
       - name: Full explore test
         run: python tests/explore_test.py
+      - name: Three phones on one match
+        run: python tests/sync_test.py
       - name: Visual test (iPhone size)
         # fonts on GitHub's machines differ from the baseline machine, so this one only reports
         continue-on-error: true
@@ -49,4 +71,6 @@ jobs:
           path: tests/visual/out
       - name: Release to the live site
         run: |
+          V=$(grep -o 'var VER="[0-9]*"' index.html | grep -o '[0-9]*')
           git push origin HEAD:main
+          git tag -f "release-$V" && git push -f origin "release-$V"

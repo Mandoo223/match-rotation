@@ -111,6 +111,28 @@
           ".write": "auth != null && !data.exists()",
           ".validate": "newData.child('msg').isString() && newData.child('msg').val().length <= 300 && (!newData.child('where').exists() || newData.child('where').val().length <= 300)"
         }
+      },
+      "errc": {
+        "$v": {
+          ".read": true,
+          "$k": {
+            ".write": "auth != null && !data.exists()",
+            ".validate": "newData.val() === true"
+          }
+        }
+      },
+      "health": {
+        "$mid": {
+          ".read": true,
+          ".write": "auth != null",
+          ".validate": "!newData.exists() || (newData.child('issues').exists() && newData.child('at').isNumber())"
+        }
+      },
+      "hx": {
+        "$mid": {
+          ".read": "auth != null && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists() || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid || root.child('m/matches/' + $mid + '/setup/open').val() === true || (root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val()))",
+          ".write": false
+        }
       }
     }
   }
