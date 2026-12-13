@@ -679,6 +679,7 @@ function loadRost() {
     })
     .catch(function () {});
 }
+var PRAC_N = ["Ahmed", "Omar", "Mostafa", "Karim", "Youssef", "Hassan", "Mahmoud", "Ali", "Tarek", "Ziad", "Amr", "Hossam", "Sherif", "Mazen", "Adham", "Seif", "Khaled", "Marwan", "Ibrahim", "Nour", "Hamza", "Yassin", "Fady", "Walid"];
 function initHome() {
   document.body.classList.add("homeon");
   homeList();
@@ -693,7 +694,7 @@ function initHome() {
   pb.onclick = function () {
     window._practice = 1;
     try { localStorage.removeItem("kl_practice"); } catch (e) {}
-    var N = ["Ahmed", "Omar", "Mostafa", "Karim", "Youssef", "Hassan", "Mahmoud", "Ali", "Tarek", "Ziad", "Amr", "Hossam", "Sherif", "Mazen", "Adham", "Seif", "Khaled", "Marwan", "Ibrahim", "Nour", "Hamza", "Yassin", "Fady", "Walid"];
+    var N = PRAC_N;
     CR.sz = "11"; CR.f = "4-3-3"; CR.iv = 10; CR.ms = 0;
     CR.teams.w.pl = N.slice(0, 12).map(function (n) { return { n: n, p: ["ANY"] }; });
     CR.teams.b.pl = N.slice(12, 24).map(function (n) { return { n: n, p: ["ANY"] }; });
@@ -765,10 +766,17 @@ function initHome() {
       while (named.length < d) named.push({ n: "", p: [] });
       CR.teams[t].pl = named;
     });
+    // practice match: refill the sample players for the new size and build straight away
+    if (window._practice) {
+      var N = PRAC_N, h = d;
+      CR.teams.w.pl = N.slice(0, h).map(function (n) { return { n: n, p: ["ANY"] }; });
+      CR.teams.b.pl = N.slice(12, 12 + h).map(function (n) { return { n: n, p: ["ANY"] }; });
+    }
     LAST = null;
     $("cpv").innerHTML = "";
     $("csave").hidden = true;
     crRender();
+    if (window._practice) (function go() { var g = $("cgen"); if (!g) return; if (g.disabled) return setTimeout(go, 300); g.click(); })();
   };
   $("cf1").onclick = function (e) {
     var b = e.target.closest("button");
@@ -1272,9 +1280,12 @@ function initHome() {
     $("cgen").textContent = "Building…";
     var bb = $("cgen");
     bb.disabled = true;
+    var szAt = CR.sz + "|" + CR.f;
     Promise.resolve(build()).then(function (r) {
       bb.disabled = false;
       $("cgen").textContent = "Build rotation";
+      // size or formation changed while this was building: this result is for the old one
+      if (szAt !== CR.sz + "|" + CR.f) return;
       if (r.err) {
         crErr(r.err);
         return;
