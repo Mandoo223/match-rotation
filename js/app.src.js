@@ -890,6 +890,8 @@ $("cyes").onclick = function () {
   CONF = 0;
   window._due = 0;
   if (window.rput) rput("conf", 0);
+  // the clock on the server must go back to zero too, or the next sync brings the old time back
+  if (window.rput) rput("clock", { base: 0, t0: 0, run: false });
   if (window.dueChk) dueChk();
   $("go").textContent = "Start";
   save();
@@ -3194,7 +3196,29 @@ function initHome() {
   homeList();
   crRender();
   loadRost();
+  // practice match: sample players, saved on this phone only, anyone can try it
+  var pb = document.createElement("button");
+  pb.id = "hprac";
+  pb.className = "hprac";
+  pb.textContent = "🧪 Practice match";
+  (function put() { var w = document.querySelector("#hv .hact"); if (w) w.appendChild(pb); else setTimeout(put, 200); })();
+  pb.onclick = function () {
+    window._practice = 1;
+    try { localStorage.removeItem("kl_practice"); } catch (e) {}
+    var N = ["Ahmed", "Omar", "Mostafa", "Karim", "Youssef", "Hassan", "Mahmoud", "Ali", "Tarek", "Ziad", "Amr", "Hossam", "Sherif", "Mazen", "Adham", "Seif"];
+    CR.sz = "7"; CR.f = Object.keys(SIZES["7"])[0]; CR.iv = 10; CR.ms = 0;
+    CR.teams.w.pl = N.slice(0, 8).map(function (n) { return { n: n, p: ["ANY"] }; });
+    CR.teams.b.pl = N.slice(8, 16).map(function (n) { return { n: n, p: ["ANY"] }; });
+    $("cname").value = "Practice";
+    $("cby").value = (myAcc() && myAcc().name) || "Me";
+    try { crRender(); } catch (e) {}
+    $("hv").hidden = true;
+    $("cv").hidden = false;
+    window.scrollTo(0, 0);
+    setTimeout(function () { var g = $("cgen"); if (g) g.click(); }, 300);
+  };
   $("hnew").onclick = function () {
+    window._practice = 0;
     var ac = myAcc();
     if (ac && ac.name && !$("cby").value.trim()) $("cby").value = ac.name;
     $("hv").hidden = true;
@@ -3775,7 +3799,7 @@ function initHome() {
   };
   $("csave").onclick = function () {
     if (!LAST) return;
-    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    var id = (window._practice ? "practice_" : "") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       f = FORMS[CR.f];
     var setup = {
       five: CR.sz === "5" ? 1 : null,
@@ -3794,6 +3818,7 @@ function initHome() {
       players: { w: LAST.w.players, b: LAST.b.players },
     };
     if (myUid()) setup.owner = myUid();
+    if (window._practice) { setup.open = true; setup.practice = 1; setup.name = "🧪 " + setup.name; }
     try {
       if (setup.pin) localStorage.setItem("kl_ctl_pending", setup.pin);
     } catch (x) {}
@@ -3803,10 +3828,11 @@ function initHome() {
         if (p.n) rp[rkey(p.n)] = { n: p.n, p: p.p, lock: p.lock || null };
       });
     });
-    fetch(rosterU(), {
-      method: "PATCH",
-      body: JSON.stringify(rp),
-    }).catch(function () {});
+    if (!window._practice)
+      fetch(rosterU(), {
+        method: "PATCH",
+        body: JSON.stringify(rp),
+      }).catch(function () {});
     this.textContent = "Saving…";
     fetch(FB + "/matches/" + id + ".json", {
       method: "PUT",
@@ -5569,15 +5595,8 @@ function pinH(p) {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
 }
-// owner device: opened once with #owner=<secret>, controls every match
-var OWNER_H = "3c7b729d3f1decb1";
-try {
-  var om = location.hash.match(/[&#]owner=(\d+)/);
-  if (om) {
-    if (pinH(om[1]) === OWNER_H) localStorage.setItem("kl_owner", OWNER_H);
-    history.replaceState(null, "", location.pathname + location.search + (MID ? "#m=" + MID : ""));
-  }
-} catch (e) {}
+// the old owner code is gone: the admin is recognised by his Google account
+try { localStorage.removeItem("kl_owner"); } catch (e) {}
 (function () {
   if (!MID || !SETUP) return;
   // PIN lock. The PIN hash lives in /pins/<id> (nobody can read it once the
@@ -5650,7 +5669,6 @@ try {
       if (window._stale) return false; // old version of the app: update first
       if (SETUP.open) return true; // owner opened control to everyone
       if (SETUP.owner && SETUP.owner === myUid()) return true;
-      if (localStorage.getItem("kl_owner") === OWNER_H) return true;
       var acc = myAcc && myAcc();
       if (acc && String(acc.email).toLowerCase() === "mandodoak12@gmail.com") return true;
       // no account / not an approved organiser = viewer only
@@ -5725,10 +5743,6 @@ try {
     if (a === "rm") {
       clearPin();
       try { localStorage.removeItem(K); } catch (x) {}
-      m.classList.remove("on"); return ui();
-    }
-    if (/^\d{8}$/.test(v) && pinH(v) === OWNER_H) {
-      try { localStorage.setItem("kl_owner", OWNER_H); } catch (x) {}
       m.classList.remove("on"); return ui();
     }
     if (!/^\d{4}$/.test(v)) return er("Enter 4 digits");
@@ -5906,6 +5920,8 @@ $("pbt").onclick = function (e) {
   if (!b) return;
   $(b.dataset.pt === "w" ? "tw" : "tb").onclick();
   pbtSync();
+  // editing a team? switch the editor to the team that was tapped
+  if (document.body.classList.contains("editing") && window.ED && ED.t !== team) $("edb").onclick();
 };
 function pbtSync() {
   [].forEach.call($("pbt").children, function (b) {
@@ -6812,8 +6828,9 @@ function orgOk() {
         (pend.length ? pend.map(function (u) { return row(u, R[u], '<button data-u="' + u + '" data-do="no" class="orgn">✕</button><button data-u="' + u + '" data-do="ok" class="orgy">✓ Approve</button>'); }).join("") : '<p class="mpe">No requests.</p>') +
         '<h3 class="memh">Approved (' + Object.keys(O).length + ")</h3>" +
         (Object.keys(O).length ? Object.keys(O).map(function (u) { return row(u, O[u], '<button data-u="' + u + '" data-do="rm" class="orgn">Remove</button>'); }).join("") : '<p class="mpe">Only you for now.</p>') +
-        '<h3 class="memh">App errors</h3><div id="kerrs"><p class="mpe">Loading…</p></div>';
+        '<h3 class="memh">App errors</h3><div id="kerrs"><p class="mpe">Loading…</p></div><h3 class="memh">Database</h3><div id="kuse"><p class="mpe">Measured every night.</p></div>';
       gate(h);
+      if (window.klUsage) klUsage(document.getElementById("kuse"));
       fetch(FB + "/errs.json?orderBy=%22$key%22&limitToLast=30").then(function (r) { return r.ok ? r.json() : null; }).then(function (E) {
         var el = document.getElementById("kerrs");
         if (!el) return;
@@ -7210,3 +7227,33 @@ try {
   window.addEventListener("unhandledrejection", function (ev) { var r = ev.reason; rep(r && r.message ? r.message : r, r && r.stack ? String(r.stack).split("\n").slice(0, 2).join(" ") : "promise"); });
   window.klReport = rep;
 })();
+
+/* ---------- housekeeping (admin's phone, once a day): matches older than 90 days keep
+   their result and log, but their backups, change log, versions and push
+   subscriptions are deleted so the free database never fills up ---------- */
+(function () {
+  if (MID || !window.isAdmin) return;
+  setTimeout(function () {
+    if (!isAdmin()) return;
+    try { if (Date.now() - (+localStorage.getItem("kl_clean") || 0) < 864e5) return; localStorage.setItem("kl_clean", String(Date.now())); } catch (e) { return; }
+    fetch(FB + "/list.json").then(function (r) { return r.json(); }).then(function (L) {
+      var old = Date.now() - 90 * 864e5;
+      Object.keys(L || {}).forEach(function (id) {
+        var m = L[id];
+        if (!m || !m.at || m.at > old || m.clean || /^practice_/.test(id)) return;
+        ["bk", "aud", "hx", "health"].forEach(function (k) { fetch(FB + "/" + k + "/" + id + ".json", { method: "DELETE" }).catch(function () {}); });
+        ["hist", "subs", "upd"].forEach(function (k) { fetch(FB + "/matches/" + id + "/" + k + ".json", { method: "DELETE" }).catch(function () {}); });
+        fetch(FB + "/list/" + id + ".json", { method: "PATCH", body: JSON.stringify({ arch: true, clean: 1 }) }).catch(function () {});
+      });
+    }).catch(function () {});
+  }, 8000);
+})();
+
+/* ---------- database size (measured every night by GitHub), shown to the admin ---------- */
+function klUsage(box) {
+  fetch(FB + "/usage.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (u) {
+    if (!u || !box) return;
+    var mb = u.bytes / 1048576, pct = Math.round(mb / 10.24);
+    box.innerHTML = '<div class="kusage' + (pct >= 70 ? " bad" : "") + '"><b>Database: ' + mb.toFixed(1) + " MB of 1024 MB (" + pct + "%)</b><small>" + u.matches + " matches · measured " + new Date(u.at).toLocaleDateString() + (pct >= 70 ? " · getting full: delete old matches" : "") + "</small></div>";
+  }).catch(function () {});
+}

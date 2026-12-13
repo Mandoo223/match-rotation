@@ -143,6 +143,11 @@ with sync_playwright() as p:
     check("the refused phone gets the newer rotation back", B.evaluate("JSON.stringify(D.w)") == json.dumps(get("/m/matches/test/setup/plan")["w"], separators=(",", ":")), "")
     check("same rotation on all phones", A.evaluate("JSON.stringify(D)") == B.evaluate("JSON.stringify(D)") == C.evaluate("JSON.stringify(D)"))
 
+    # reset on A puts the clock back to zero everywhere
+    A.evaluate("document.getElementById('cyes').click()"); A.wait_for_timeout(800)
+    sync()
+    check("reset reaches the server and the other phones", get("/m/matches/test/clock")["base"] == 0 and not get("/m/matches/test/clock")["run"] and B.evaluate("sec") == 0, get("/m/matches/test/clock"))
+    A.evaluate("document.getElementById('go').click()"); A.wait_for_timeout(800)
     before = json.dumps(get("/m/matches/test"))
     C.evaluate("try{rput('clock',{base:0,t0:0,run:false});addEv({t:'g',k:'b',p:'x',m:1})}catch(e){}")
     C.wait_for_timeout(1500)

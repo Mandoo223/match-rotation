@@ -25,7 +25,57 @@ var KW = "https://koralog-push.mandodoak12.workers.dev/api/write";
   // Every change to a match goes through the KoraLog server, which checks who
   // is asking and refuses old versions. If that server isn't reachable yet,
   // fall back to writing directly (the database rules still protect it).
+  // practice matches never touch the server: they live in this phone only
+  function local(u, o) {
+    var mm = u.match(/firebaseio\.com\/m\/(matches|list|aud|bk|hx|health)\/(practice_[\w-]+)((?:\/[^?.]*)?)\.json/);
+    var st = {};
+    try { st = JSON.parse(localStorage.getItem("kl_practice") || "{}"); } catch (e) {}
+    var key = mm[1] + "/" + mm[2], path = (mm[3] || "").split("/").filter(Boolean);
+    var meth = (o && o.method) || "GET";
+    function walk(obj, ps, mk) {
+      for (var i = 0; i < ps.length - 1; i++) {
+        if (!obj[ps[i]] || typeof obj[ps[i]] !== "object") { if (!mk) return null; obj[ps[i]] = {}; }
+        obj = obj[ps[i]];
+      }
+      return obj;
+    }
+    var root = { v: st[key] };
+    var full = ["v"].concat(path);
+    function sv(x) {
+      if (x && typeof x === "object") {
+        if (x[".sv"] === "timestamp") return Date.now();
+        var r = Array.isArray(x) ? [] : {};
+        for (var k in x) r[k] = sv(x[k]);
+        return r;
+      }
+      return x;
+    }
+    var out = null;
+    if (meth === "GET") {
+      var cur = root;
+      for (var i = 0; i < full.length && cur != null; i++) cur = cur[full[i]];
+      out = cur == null ? null : cur;
+      if (/shallow=true/.test(u) && out && typeof out === "object") { var sh = {}; for (var k in out) sh[k] = true; out = sh; }
+    } else {
+      var body = o.body == null ? null : sv(JSON.parse(o.body));
+      if (meth === "PATCH") {
+        for (var k2 in body || {}) {
+          var ps = full.concat(k2.split("/")), par = walk(root, ps, true);
+          par[ps[ps.length - 1]] = body[k2];
+        }
+      } else {
+        var par2 = walk(root, full, true);
+        if (meth === "DELETE" || body === null) delete par2[full[full.length - 1]];
+        else par2[full[full.length - 1]] = body;
+      }
+      if (root.v === undefined) delete st[key]; else st[key] = root.v;
+      try { localStorage.setItem("kl_practice", JSON.stringify(st)); } catch (e) {}
+      out = body;
+    }
+    return Promise.resolve(new Response(JSON.stringify(out), { status: 200, headers: { "content-type": "application/json" } }));
+  }
   window.fetch = function (u, o) {
+    if (typeof u === "string" && /\/m\/(matches|list|aud|bk|hx|health)\/practice_/.test(u)) return local(u, o);
     var m = o && o.method;
     var hit = typeof u === "string" && m && m !== "GET" &&
       u.match(/firebaseio\.com\/m\/(matches|list)\/([\w-]+)(\/[^?]*)?\.json/);

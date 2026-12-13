@@ -369,3 +369,33 @@ try {
   window.addEventListener("unhandledrejection", function (ev) { var r = ev.reason; rep(r && r.message ? r.message : r, r && r.stack ? String(r.stack).split("\n").slice(0, 2).join(" ") : "promise"); });
   window.klReport = rep;
 })();
+
+/* ---------- housekeeping (admin's phone, once a day): matches older than 90 days keep
+   their result and log, but their backups, change log, versions and push
+   subscriptions are deleted so the free database never fills up ---------- */
+(function () {
+  if (MID || !window.isAdmin) return;
+  setTimeout(function () {
+    if (!isAdmin()) return;
+    try { if (Date.now() - (+localStorage.getItem("kl_clean") || 0) < 864e5) return; localStorage.setItem("kl_clean", String(Date.now())); } catch (e) { return; }
+    fetch(FB + "/list.json").then(function (r) { return r.json(); }).then(function (L) {
+      var old = Date.now() - 90 * 864e5;
+      Object.keys(L || {}).forEach(function (id) {
+        var m = L[id];
+        if (!m || !m.at || m.at > old || m.clean || /^practice_/.test(id)) return;
+        ["bk", "aud", "hx", "health"].forEach(function (k) { fetch(FB + "/" + k + "/" + id + ".json", { method: "DELETE" }).catch(function () {}); });
+        ["hist", "subs", "upd"].forEach(function (k) { fetch(FB + "/matches/" + id + "/" + k + ".json", { method: "DELETE" }).catch(function () {}); });
+        fetch(FB + "/list/" + id + ".json", { method: "PATCH", body: JSON.stringify({ arch: true, clean: 1 }) }).catch(function () {});
+      });
+    }).catch(function () {});
+  }, 8000);
+})();
+
+/* ---------- database size (measured every night by GitHub), shown to the admin ---------- */
+function klUsage(box) {
+  fetch(FB + "/usage.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (u) {
+    if (!u || !box) return;
+    var mb = u.bytes / 1048576, pct = Math.round(mb / 10.24);
+    box.innerHTML = '<div class="kusage' + (pct >= 70 ? " bad" : "") + '"><b>Database: ' + mb.toFixed(1) + " MB of 1024 MB (" + pct + "%)</b><small>" + u.matches + " matches · measured " + new Date(u.at).toLocaleDateString() + (pct >= 70 ? " · getting full: delete old matches" : "") + "</small></div>";
+  }).catch(function () {});
+}

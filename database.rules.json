@@ -96,7 +96,8 @@
           "$k": {
             ".write": "auth != null && !data.exists()",
             ".validate": "newData.child('w').isString() && newData.child('w').val().length < 100 && newData.child('by').isString() && newData.child('by').val().length < 90 && (!newData.child('dev').exists() || newData.child('dev').val().length < 90)"
-          }
+          },
+          ".write": "auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true"
         }
       },
       "bk": {
@@ -131,8 +132,13 @@
       "hx": {
         "$mid": {
           ".read": "auth != null && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists() || root.child('m/matches/' + $mid + '/setup/owner').val() === auth.uid || root.child('m/matches/' + $mid + '/setup/open').val() === true || (root.child('m/pins/' + $mid).exists() && root.child('m/eds/' + $mid + '/' + auth.uid).val() === root.child('m/pins/' + $mid).val()))",
-          ".write": false
+          ".write": "auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true"
         }
+      },
+      "usage": {
+        ".read": true,
+        ".write": "auth != null",
+        ".validate": "newData.child('bytes').isNumber() && newData.child('at').isNumber() && newData.child('matches').isNumber()"
       }
     }
   }

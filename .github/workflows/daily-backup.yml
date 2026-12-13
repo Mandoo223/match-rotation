@@ -33,6 +33,10 @@ jobs:
           # keep the last 60 days
           ls -d 20??-??-?? | sort | head -n -60 | xargs -r rm -rf
           ls -la "$D"
+          # database size: what the backup holds (the public part, which is almost all of it)
+          BYTES=$(du -sb "$D" | cut -f1); N=$(ls "$D/matches" | wc -l)
+          TOK=$(curl -fsS -X POST -H 'content-type: application/json' -d '{"returnSecureToken":true}' "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=AIzaSyCMIxGN-hUd3CpuM-uv9ZJyjRMD8uYculA" | python3 -c "import json,sys;print(json.load(sys.stdin)['idToken'])")
+          curl -fsS -X PUT "$FB/usage.json?auth=$TOK" -d "{\"bytes\":$BYTES,\"matches\":$N,\"at\":$(date +%s)000}" >/dev/null && echo "usage $BYTES bytes, $N matches"
       - name: Save to the backups branch
         run: |
           git add -A

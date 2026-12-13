@@ -202,6 +202,16 @@ with sync_playwright() as p:
         import json as _j; d = _j.loads(r)
         assert d["got"] == [8, 9] and d["queued"] == 2, r
     tryit("rotation saves carry the next version number", revw)
+    def edswitch():
+        closeall()
+        m.evaluate("document.querySelector('.bnav button[data-v=pb]').click()"); m.wait_for_timeout(300)
+        m.evaluate("$('edb').click()"); m.wait_for_timeout(400)
+        t0 = m.evaluate("ED.t")
+        other = "b" if t0 == "w" else "w"
+        m.evaluate(f"document.querySelector('#pbt [data-pt={other}]').click()"); m.wait_for_timeout(400)
+        assert m.evaluate("ED.t") == other, "editor stayed on the old team"
+        m.evaluate("try{edClose()}catch(e){};document.body.classList.remove('editing');document.querySelector('.bnav button[data-v=m]').click()")
+    tryit("team switch while editing", edswitch)
     tryit("+10 late", lambda: (m.evaluate("openXs('late')"), m.wait_for_timeout(300), closeall()))
     tryit("tap player", lambda: (m.evaluate("var p=document.querySelector('#pitch .pp, #pitch [data-n], #pitch .pl');p&&p.click()"), m.wait_for_timeout(400)))
     tryit("lineup poster", lambda: m.evaluate("typeof lineupCanvas==='function' ? (lineupCanvas('w')||1) : 1"))

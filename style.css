@@ -3816,3 +3816,8 @@ body.viewer #histu{display:none}
 #kbar.on{display:flex}#kbar.st{background:#7a4b00}
 #kbar button{font:inherit;font-weight:900;padding:6px 12px;border-radius:10px;border:0;background:#fff;color:#111}
 .rtp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.rtp button{font:inherit;font-weight:800;padding:9px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#e8efe9}.rtp button.on{background:linear-gradient(180deg,#f1d27a,#c9a24a);color:#1a1408;border:0}
+.hprac{font:inherit;font-weight:800;padding:0 14px;border-radius:999px;border:1px dashed rgba(241,210,122,.5);background:transparent;color:#f1d27a;flex-basis:100%;order:9}
+/* calm view for people who only watch: pitch, score, time and the next subs, nothing else */
+body.viewer #cib,body.viewer #w70,body.viewer #ver,body.viewer #nh,body.viewer #live,body.viewer .tr-help,body.viewer #ksafe{display:none!important}
+body.viewer .ctl::before{font-size:12px;opacity:.75}
+.kusage{padding:10px 12px;border-radius:12px;background:rgba(62,207,110,.1);border:1px solid rgba(62,207,110,.35)}.kusage.bad{background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.5)}.kusage b{display:block}.kusage small{color:var(--mute)}

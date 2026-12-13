@@ -889,6 +889,8 @@ $("cyes").onclick = function () {
   CONF = 0;
   window._due = 0;
   if (window.rput) rput("conf", 0);
+  // the clock on the server must go back to zero too, or the next sync brings the old time back
+  if (window.rput) rput("clock", { base: 0, t0: 0, run: false });
   if (window.dueChk) dueChk();
   $("go").textContent = "Start";
   save();

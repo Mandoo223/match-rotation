@@ -75,15 +75,8 @@ function pinH(p) {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
 }
-// owner device: opened once with #owner=<secret>, controls every match
-var OWNER_H = "3c7b729d3f1decb1";
-try {
-  var om = location.hash.match(/[&#]owner=(\d+)/);
-  if (om) {
-    if (pinH(om[1]) === OWNER_H) localStorage.setItem("kl_owner", OWNER_H);
-    history.replaceState(null, "", location.pathname + location.search + (MID ? "#m=" + MID : ""));
-  }
-} catch (e) {}
+// the old owner code is gone: the admin is recognised by his Google account
+try { localStorage.removeItem("kl_owner"); } catch (e) {}
 (function () {
   if (!MID || !SETUP) return;
   // PIN lock. The PIN hash lives in /pins/<id> (nobody can read it once the
@@ -156,7 +149,6 @@ try {
       if (window._stale) return false; // old version of the app: update first
       if (SETUP.open) return true; // owner opened control to everyone
       if (SETUP.owner && SETUP.owner === myUid()) return true;
-      if (localStorage.getItem("kl_owner") === OWNER_H) return true;
       var acc = myAcc && myAcc();
       if (acc && String(acc.email).toLowerCase() === "mandodoak12@gmail.com") return true;
       // no account / not an approved organiser = viewer only
@@ -231,10 +223,6 @@ try {
     if (a === "rm") {
       clearPin();
       try { localStorage.removeItem(K); } catch (x) {}
-      m.classList.remove("on"); return ui();
-    }
-    if (/^\d{8}$/.test(v) && pinH(v) === OWNER_H) {
-      try { localStorage.setItem("kl_owner", OWNER_H); } catch (x) {}
       m.classList.remove("on"); return ui();
     }
     if (!/^\d{4}$/.test(v)) return er("Enter 4 digits");
@@ -412,6 +400,8 @@ $("pbt").onclick = function (e) {
   if (!b) return;
   $(b.dataset.pt === "w" ? "tw" : "tb").onclick();
   pbtSync();
+  // editing a team? switch the editor to the team that was tapped
+  if (document.body.classList.contains("editing") && window.ED && ED.t !== team) $("edb").onclick();
 };
 function pbtSync() {
   [].forEach.call($("pbt").children, function (b) {
@@ -1318,8 +1308,9 @@ function orgOk() {
         (pend.length ? pend.map(function (u) { return row(u, R[u], '<button data-u="' + u + '" data-do="no" class="orgn">✕</button><button data-u="' + u + '" data-do="ok" class="orgy">✓ Approve</button>'); }).join("") : '<p class="mpe">No requests.</p>') +
         '<h3 class="memh">Approved (' + Object.keys(O).length + ")</h3>" +
         (Object.keys(O).length ? Object.keys(O).map(function (u) { return row(u, O[u], '<button data-u="' + u + '" data-do="rm" class="orgn">Remove</button>'); }).join("") : '<p class="mpe">Only you for now.</p>') +
-        '<h3 class="memh">App errors</h3><div id="kerrs"><p class="mpe">Loading…</p></div>';
+        '<h3 class="memh">App errors</h3><div id="kerrs"><p class="mpe">Loading…</p></div><h3 class="memh">Database</h3><div id="kuse"><p class="mpe">Measured every night.</p></div>';
       gate(h);
+      if (window.klUsage) klUsage(document.getElementById("kuse"));
       fetch(FB + "/errs.json?orderBy=%22$key%22&limitToLast=30").then(function (r) { return r.ok ? r.json() : null; }).then(function (E) {
         var el = document.getElementById("kerrs");
         if (!el) return;

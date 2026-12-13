@@ -684,7 +684,29 @@ function initHome() {
   homeList();
   crRender();
   loadRost();
+  // practice match: sample players, saved on this phone only, anyone can try it
+  var pb = document.createElement("button");
+  pb.id = "hprac";
+  pb.className = "hprac";
+  pb.textContent = "🧪 Practice match";
+  (function put() { var w = document.querySelector("#hv .hact"); if (w) w.appendChild(pb); else setTimeout(put, 200); })();
+  pb.onclick = function () {
+    window._practice = 1;
+    try { localStorage.removeItem("kl_practice"); } catch (e) {}
+    var N = ["Ahmed", "Omar", "Mostafa", "Karim", "Youssef", "Hassan", "Mahmoud", "Ali", "Tarek", "Ziad", "Amr", "Hossam", "Sherif", "Mazen", "Adham", "Seif"];
+    CR.sz = "7"; CR.f = Object.keys(SIZES["7"])[0]; CR.iv = 10; CR.ms = 0;
+    CR.teams.w.pl = N.slice(0, 8).map(function (n) { return { n: n, p: ["ANY"] }; });
+    CR.teams.b.pl = N.slice(8, 16).map(function (n) { return { n: n, p: ["ANY"] }; });
+    $("cname").value = "Practice";
+    $("cby").value = (myAcc() && myAcc().name) || "Me";
+    try { crRender(); } catch (e) {}
+    $("hv").hidden = true;
+    $("cv").hidden = false;
+    window.scrollTo(0, 0);
+    setTimeout(function () { var g = $("cgen"); if (g) g.click(); }, 300);
+  };
   $("hnew").onclick = function () {
+    window._practice = 0;
     var ac = myAcc();
     if (ac && ac.name && !$("cby").value.trim()) $("cby").value = ac.name;
     $("hv").hidden = true;
@@ -1265,7 +1287,7 @@ function initHome() {
   };
   $("csave").onclick = function () {
     if (!LAST) return;
-    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    var id = (window._practice ? "practice_" : "") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       f = FORMS[CR.f];
     var setup = {
       five: CR.sz === "5" ? 1 : null,
@@ -1284,6 +1306,7 @@ function initHome() {
       players: { w: LAST.w.players, b: LAST.b.players },
     };
     if (myUid()) setup.owner = myUid();
+    if (window._practice) { setup.open = true; setup.practice = 1; setup.name = "🧪 " + setup.name; }
     try {
       if (setup.pin) localStorage.setItem("kl_ctl_pending", setup.pin);
     } catch (x) {}
@@ -1293,10 +1316,11 @@ function initHome() {
         if (p.n) rp[rkey(p.n)] = { n: p.n, p: p.p, lock: p.lock || null };
       });
     });
-    fetch(rosterU(), {
-      method: "PATCH",
-      body: JSON.stringify(rp),
-    }).catch(function () {});
+    if (!window._practice)
+      fetch(rosterU(), {
+        method: "PATCH",
+        body: JSON.stringify(rp),
+      }).catch(function () {});
     this.textContent = "Saving…";
     fetch(FB + "/matches/" + id + ".json", {
       method: "PUT",
