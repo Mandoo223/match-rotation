@@ -7277,6 +7277,73 @@ function klUsage(box) {
     box.innerHTML = '<div class="kusage' + (pct >= 70 ? " bad" : "") + '"><b>Database: ' + mb.toFixed(1) + " MB of 1024 MB (" + pct + "%)</b><small>" + u.matches + " matches · measured " + new Date(u.at).toLocaleDateString() + (pct >= 70 ? " · getting full: delete old matches" : "") + "</small></div>";
   }).catch(function () {});
 }
+
+/* ---------- modern header: back · match name · live dot · one ⋯ menu ---------- */
+document.body.classList.add("ui2");
+(function () {
+  if (!MID) return;
+  var hd = document.querySelector(".mhd"), tb = document.querySelector(".topbar");
+  if (!hd) return;
+  document.body.classList.add("ui2");
+  var sp = hd.querySelector("span");
+  if (sp) sp.innerHTML = "<b>" + esc(SETUP.name || "Match") + "</b><small>" + esc((SETUP.by ? "by " + SETUP.by + " · " : "") + (SETUP.five ? "5-a-side" : SETUP.f || "")) + "</small>";
+  var a = document.getElementById("toHome");
+  if (a) a.innerHTML = '<span class="bk">‹</span>';
+  var live = document.getElementById("live");
+  setInterval(function () { hd.classList.toggle("lvon", !!(live && /\bon\b/.test(live.className))); }, 1000);
+  var mb = document.createElement("button");
+  mb.id = "kmenu";
+  mb.className = "kmenu";
+  mb.setAttribute("aria-label", "Menu");
+  mb.innerHTML = "<i></i><i></i><i></i>";
+  hd.appendChild(mb);
+  var M = document.createElement("div");
+  M.className = "ksheet";
+  M.innerHTML = '<div class="ksb"><div class="ksg"></div><div id="ksl"></div></div>';
+  document.body.appendChild(M);
+  // the menu holds the real buttons, so everything keeps working as before
+  var items = [["meb", "👤"], ["qrb", "🔗"], ["nb", "🔔"], ["trhelp", "❓"]];
+  var list = M.querySelector("#ksl");
+  // some buttons are added a moment later (tutorial, Who am I): keep adopting them
+  var tries = 0, adopt = setInterval(function () { items.forEach(add); if (++tries > 40) clearInterval(adopt); }, 150);
+  items.forEach(add);
+  function add(it) {
+    var b = document.getElementById(it[0]);
+    if (!b || b.closest(".ksr")) return;
+    var row = document.createElement("div");
+    row.className = "ksr";
+    row.innerHTML = '<span class="ksi">' + it[1] + "</span>";
+    if (it[0] === "trhelp") b.textContent = "Tutorial";
+    if (it[0] === "meb") b.textContent = "Who am I?";
+    row.appendChild(b);
+    list.appendChild(row);
+  }
+  if (tb) tb.classList.add("tbhide");
+  mb.onclick = function () { M.classList.add("on"); };
+  M.addEventListener("click", function (e) {
+    if (e.target === M || e.target.closest(".ksr button")) setTimeout(function () { M.classList.remove("on"); }, 60);
+  });
+})();
+
+/* ---------- clock ring: thin gold ring that fills as the match goes ---------- */
+(function () {
+  if (!MID) return;
+  var t = document.querySelector(".card.clock .time");
+  if (!t) return;
+  var w = document.createElement("div");
+  w.className = "kring";
+  w.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="kr0"/><circle cx="60" cy="60" r="54" class="kr1" pathLength="100"/></svg>';
+  t.parentNode.insertBefore(w, t);
+  w.appendChild(t);
+  var c = w.querySelector(".kr1"), last = -1;
+  setInterval(function () {
+    var p = typeof sec === "number" && MT ? Math.max(0, Math.min(100, Math.round(sec / MT * 1000) / 10)) : 0;
+    if (p === last) return;
+    last = p;
+    c.style.strokeDasharray = p + " 100";
+    w.classList.toggle("run", !!window.run);
+  }, 500);
+})();
 /* ===== 6-anim.js ===== */
 /* ======================================================================
    Football moments: short full-screen animations for goals, cards,

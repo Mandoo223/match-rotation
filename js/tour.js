@@ -15,7 +15,7 @@
     match: [
       { el: "#go", t: "Start", d: "Dous Start awel ma el match yebda2." },
       { el: "#chg", t: "Meen tale3 w meen dakhel", d: "El a7mar tale3, w el akhdar dakhel." },
-      { el: "#qrb", t: "Share", d: "Men hena el link w el QR. W men nafs el makan 2efel el match b PIN 4 ar2am: kolo yetfarag, bas elly ma3ah el PIN yet7akem." },
+      { el: "#kmenu", t: "El menu", d: "Men el 3 no2at: Share (el link w el QR w 2efl el match b PIN), Who am I, el notifications w el tutorial." },
       { el: ".bnav .fab", t: "Zorar el +", d: "Goal, card (asfar aw a7mar), esabat, taghyeer markaz, w el le3iba elly etakharo. Law el met2akhar wesel: Who's here → Arrived. Law lessa: +10'. El app yezabat ba2y el match bas, elly fat mayetghayarsh." },
       { el: "#pa", full: 1, go: "pa", t: "Subs", d: "Kol el tabdeelat bta3et el match kollo, meen tale3 w meen dakhel fe kol wa2t." },
       { el: "#pb", full: 1, go: "pb", t: "Players", d: "Kam di2i2a le3eb kol wa7ed w fe anhy markaz. Men hena Edit team." },
@@ -185,7 +185,7 @@
   help.textContent = "? Tutorial";
   help.onclick = function () { window.klTour(true); };
   var mh = document.querySelector(".mhd");
-  if (mh) { help.classList.add("tr-inh"); var q = document.getElementById("qrb"); mh.insertBefore(help, q || null); }
+  if (mh) { help.classList.add("tr-inh"); var q = document.getElementById("qrb"); mh.insertBefore(help, q && q.parentNode === mh ? q : null); }
   else {
     var hs = document.getElementById("hsub"), ch = document.querySelector("#cv .chh");
     if (hs) { help.classList.add("tr-inh", "tr-home"); hs.parentNode.insertBefore(help, hs.nextSibling); }
