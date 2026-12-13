@@ -915,11 +915,14 @@ function shareLineup(btn) {
     });
   };
   ["w", "b"].forEach(function (t) {
+    try {
     lineupCanvas(t).toBlob(function (bl) {
+      if (!bl) return;
       blobs.push(bl);
       files.push(new File([bl], "lineup-" + (t === "w" ? "white" : "black") + ".png", { type: "image/png" }));
       if (files.length === 2) done();
     });
+    } catch (e) { if (window.klToast) klToast("Couldn't make the image on this phone. Try again.", 1); }
   });
 }
 

@@ -61,6 +61,8 @@ jobs:
         run: python tests/explore_test.py
       - name: Three phones on one match
         run: python tests/sync_test.py
+      - name: Click every button on every screen
+        run: python tests/crawl_test.py
       - name: Visual test (iPhone size)
         # fonts on GitHub's machines differ from the baseline machine, so this one only reports
         continue-on-error: true

@@ -5433,7 +5433,8 @@ function shareCard(btn) {
       "center",
       700,
     );
-    c.toBlob(function (bl) {
+    try { c.toBlob(function (bl) {
+      if (!bl) return;
       var f = new File([bl], "koralog-" + sw + "-" + sk + ".png", {
         type: "image/png",
       });
@@ -5455,7 +5456,7 @@ function shareCard(btn) {
         URL.revokeObjectURL(a.href);
         a.remove();
       }, 2000);
-    }, "image/png");
+    }, "image/png"); } catch (e) { btn.textContent = "Share card"; if (window.klToast) klToast("Couldn't make the image on this phone. Try again.", 1); }
   };
   btn.textContent = "Making…";
   var im = new Image();
@@ -6446,11 +6447,14 @@ function shareLineup(btn) {
     });
   };
   ["w", "b"].forEach(function (t) {
+    try {
     lineupCanvas(t).toBlob(function (bl) {
+      if (!bl) return;
       blobs.push(bl);
       files.push(new File([bl], "lineup-" + (t === "w" ? "white" : "black") + ".png", { type: "image/png" }));
       if (files.length === 2) done();
     });
+    } catch (e) { if (window.klToast) klToast("Couldn't make the image on this phone. Try again.", 1); }
   });
 }
 
