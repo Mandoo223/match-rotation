@@ -237,7 +237,9 @@ with sync_playwright() as p:
     tryit("scoreboard", board)
     def whistle():
         m.evaluate("window._fx=[];new MutationObserver(function(){document.querySelectorAll('.kfx').forEach(function(d){if(!d.dataset.s){d.dataset.s=1;_fx.push(d.querySelector('.ttl').textContent)}})}).observe(document.body,{childList:true})")
-        m.evaluate("run=true;base=(MT-2)*1000;t0=now()"); m.wait_for_timeout(3200)
+        m.evaluate("if(run)document.getElementById('go').click()"); m.wait_for_timeout(300)
+        m.evaluate("base=(MT-3)*1000;sec=MT-3;document.getElementById('go').click()"); m.wait_for_timeout(500)
+        m.evaluate("base=(MT-2)*1000;t0=now()"); m.wait_for_timeout(3500)
         got = m.evaluate("_fx.join('|')")
         assert "Full time" in got, got
         m.evaluate("['eo','ho','so'].forEach(function(i){var e=document.getElementById(i);e&&(e.style.display='none')})")
