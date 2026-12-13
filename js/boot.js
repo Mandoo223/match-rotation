@@ -213,13 +213,41 @@ function bootApp() {
     return document.addEventListener("DOMContentLoaded", bootApp);
   var b = document.getElementById("boot");
   if (b) b.remove();
-  (function L(f) {
+  // load the app scripts one after another; on a weak connection a file can fail or hang,
+  // so retry it (up to 4 tries, fresh copy) instead of leaving a half-loaded page forever
+  (function L(f, tries) {
     if (!f.length) return;
-    var s = document.createElement("script");
-    s.src = f[0] + "?v=" + VER;
+    tries = tries || 0;
+    var done = false, s = document.createElement("script");
+    s.src = f[0] + "?v=" + VER + (tries ? "&r=" + tries + "-" + Date.now() : "");
+    function fail(msg) {
+      var m = document.createElement("div");
+      m.style.cssText = "position:fixed;left:12px;right:12px;bottom:24px;z-index:999;background:#5b1a1a;color:#fff;padding:14px;border-radius:14px;font:700 15px system-ui;text-align:center";
+      m.innerHTML = msg + "<br><button style=\"margin-top:8px;font:800 15px system-ui;padding:8px 16px;border-radius:10px;border:0\" onclick=\"location.reload()\">Try again</button>";
+      document.body.appendChild(m);
+    }
+    function again() {
+      if (done) return;
+      done = true;
+      try { s.remove(); } catch (e) {}
+      if (tries >= 3) {
+        var m = document.createElement("div");
+        m.style.cssText = "position:fixed;left:12px;right:12px;bottom:24px;z-index:999;background:#5b1a1a;color:#fff;padding:14px;border-radius:14px;font:700 15px system-ui;text-align:center";
+        m.innerHTML = "Connection problem — the app didn't finish loading.<br><button style=\"margin-top:8px;font:800 15px system-ui;padding:8px 16px;border-radius:10px;border:0\" onclick=\"location.reload()\">Try again</button>";
+        document.body.appendChild(m);
+        return;
+      }
+      setTimeout(function () { L(f, tries + 1); }, 600 * (tries + 1));
+    }
+    // still loading after 25 s: say so (no second copy, it may still arrive)
+    var t = setTimeout(function () { if (!done) fail("Slow connection — still loading the app…"); }, 25000);
     s.onload = function () {
-      L(f.slice(1));
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      L(f.slice(1), 0);
     };
+    s.onerror = function () { clearTimeout(t); again(); };
     document.body.appendChild(s);
   })(["js/rotation.js", "js/app.js", "js/welcome.js", "js/tour.js"]);
 }
