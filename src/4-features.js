@@ -372,7 +372,7 @@ $("time").onclick = function () {
           rput && rput("clock", { base: base, t0: { ".sv": "timestamp" }, run: true });
         } else base = nb;
         sec = o._s;
-        save();
+        save(true);
         upd();
         if (window.draw) draw();
         return (o.hidden = true);

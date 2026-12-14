@@ -314,13 +314,18 @@ var team = "w",
   wl = null,
   lastP = 0,
   warned = -1;
-function save() {
+// push = true only when the person pressed a clock button (start/pause/reset/
+// half time/end/set time). Anything automatic (opening the app, a team tab,
+// the period check) only saves on this phone: an old phone must never send
+// its old clock to everyone.
+function save(push) {
   try {
     localStorage.setItem(
       LK,
       JSON.stringify({ base: base, t0: t0, run: run, team: team, conf: CONF }),
     );
   } catch (e) {}
+  if (!push) return;
   if (window.rput) rput("clock", { base: base, t0: t0, run: run });
   if (MID && navigator.onLine)
     try {
@@ -859,7 +864,7 @@ $("go").onclick = function () {
     clearInterval(tm);
     unlock();
     $("go").textContent = "Resume";
-    save();
+    save(true);
   } else {
     try {
       if (!ac) {
@@ -873,7 +878,7 @@ $("go").onclick = function () {
     tm = setInterval(tick, 250);
     lock();
     $("go").textContent = "Pause";
-    save();
+    save(true);
     if (window.rput)
       rput("clock", { base: base, t0: { ".sv": "timestamp" }, run: true });
   }
@@ -908,7 +913,7 @@ $("cyes").onclick = function () {
   if (window.rput) rput("clock", { base: 0, t0: 0, run: false });
   if (window.dueChk) dueChk();
   $("go").textContent = "Start";
-  save();
+  save(true);
   draw();
   upd();
 };
@@ -1826,7 +1831,9 @@ function rput(k, v) {
 }
 var _knownUpd = 0, _lastSync = 0;
 function apply(o) {
-  o = o || {};
+  // an error answer ({"error":...}), an empty answer or a half-loaded one must
+  // never wipe the clock and the log on this phone
+  if (!o || typeof o !== "object" || o.error || !(o.setup || o.clock || o.ev)) return;
   _lastSync = Date.now();
   if (o.setup) REV = +o.rev || 0;
   if (o.upd && o.upd.setup_plan) _knownUpd = Math.max(_knownUpd, +o.upd.setup_plan || 0);
@@ -1991,7 +1998,7 @@ function pull0() {
   pullBusy = 1;
   fetch(DB + ".json")
     .then(function (r) {
-      return r.json();
+      return r.ok ? r.json() : null;
     })
     .then(apply)
     .catch(function () {})
@@ -2003,6 +2010,9 @@ function pull0() {
       }
     });
 }
+// the live stream normally triggers pulls; also pull on open and every 20 s
+// in case the stream is blocked by the network (some Wi-Fi / mobile proxies)
+if (MID) { setTimeout(pull, 300); setInterval(function () { if (Date.now() - _lastSync > 15000) pull(); }, 20000); }
 try {
   if (MID) var es = new EventSource(DB + ".json");
   es.addEventListener("put", pull);
@@ -2348,7 +2358,7 @@ $("hoc").onclick = function () {
   sec = MT / 2;
   $("go").textContent = "Start 2nd half";
   $("ho").style.display = "none";
-  save();
+  save(true);
   upd();
 };
 $("hok").onclick = function () {
@@ -2388,7 +2398,7 @@ $("eoc").onclick = function () {
   sec = MT;
   $("go").textContent = "Match ended";
   $("eo").style.display = "none";
-  save();
+  save(true);
   upd();
   endChk();
 };
@@ -5929,7 +5939,7 @@ $("time").onclick = function () {
           rput && rput("clock", { base: base, t0: { ".sv": "timestamp" }, run: true });
         } else base = nb;
         sec = o._s;
-        save();
+        save(true);
         upd();
         if (window.draw) draw();
         return (o.hidden = true);

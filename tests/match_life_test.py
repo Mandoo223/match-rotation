@@ -219,6 +219,22 @@ with sync_playwright() as p:
     # ---- end the match: viewer sees it, stays calm
     sync()
     check("same rotation everywhere at the end", A.evaluate("JSON.stringify(D)") == C.evaluate("JSON.stringify(D)"))
+    # ---- a second organiser opens the app with an OLD finished clock saved on his phone
+    # (Abdullah, 14 Dec): opening the app must not send that old clock to everyone
+    jump(600); A.wait_for_timeout(300)
+    srv = json.dumps(get("/m/matches/test/clock"))
+    ctx2 = br.new_context(viewport={"width": 390, "height": 844}); D2 = ctx2.new_page()
+    D2.on("pageerror", lambda e: errors.append("D: " + str(e)))
+    lk = A.evaluate("LK")
+    D2.add_init_script("['home','create','match'].forEach(function(k){localStorage.setItem('kl_tour_'+k,'1')});localStorage.setItem('kl_welcome','1');"
+        "localStorage.setItem('kl_acc',JSON.stringify({email:'mandodoak12@gmail.com',uid:'D',name:'D'}));window.AUTH_TEST='x';"
+        "if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem(%s,JSON.stringify({base:%d,t0:0,run:false,team:'b',conf:0}))}" % (json.dumps(lk), (MT + 60) * 1000))
+    D2.route(re.compile(r".*(firebaseio|googleapis|gstatic|workers\.dev).*"), handler)
+    D2.goto(URL); D2.wait_for_timeout(4000)
+    D2.evaluate("document.getElementById('tw').click();document.getElementById('tb').click()"); D2.wait_for_timeout(1500)
+    check("opening the app with an old clock doesn't change the match clock", json.dumps(get("/m/matches/test/clock")) == srv, [srv, get("/m/matches/test/clock")])
+    D2.evaluate("_lastSync=0;pull()"); D2.wait_for_timeout(1200)
+    check("the old phone shows the real time", abs(D2.evaluate("sec") - 600) < 30, D2.evaluate("sec"))
     br.close()
 
 check("no JavaScript errors", not errors, errors[:3])
