@@ -1057,7 +1057,7 @@ function initHome() {
         (ar || t.length > 3 || w.confidence >= 80) &&
         t.length >= 2 &&
         !/^[A-Z]{1,2}$/.test(t) &&
-        /^[A-Za-z؀-ۿ][A-Za-z؀-ۿ.'\-]*$/.test(t) &&
+        /^[A-Za-z؀-ۿ][A-Za-z0-9؀-ۿ.'_\-]*$/.test(t) &&
         !stop.test(t)
       );
     });
@@ -1126,10 +1126,18 @@ function initHome() {
       pitch[0].n.length > 1
     )
       pitch.reverse();
+    // where each name sits across the pitch (0 = left edge, 100 = right edge)
+    var xs0 = Infinity, xs1 = -Infinity;
+    pitch.forEach(function (r) { r.n.forEach(function (x) { xs0 = Math.min(xs0, x.x0); xs1 = Math.max(xs1, x.x1); }); });
     return {
       rows: pitch.map(function (r) {
         return r.n.map(function (x) {
           return x.t;
+        });
+      }),
+      xs: pitch.map(function (r) {
+        return r.n.map(function (x) {
+          return xs1 > xs0 ? Math.round((((x.x0 + x.x1) / 2) - xs0) / (xs1 - xs0) * 100) : 50;
         });
       }),
       bench: bench,
@@ -1219,14 +1227,39 @@ function initHome() {
       seen[k] = (seen[k] || 0) + 1;
       return n + " " + seen[k];
     }
+    // no exact match (a name wasn't read): take the formation whose lines fit best
+    if (!f) {
+      var bestD = 1e9;
+      Object.keys(SIZES[sz]).forEach(function (k) {
+        var fk = formRows(k);
+        if (fk.length !== rows.length) return;
+        var d = 0;
+        fk.forEach(function (r, i) { d += r.length >= rows[i].length ? r.length - rows[i].length : 99; });
+        if (d < bestD) { bestD = d; CR.f = k; }
+      });
+      if (bestD < 99) var fitF = CR.f;
+    }
     CR.sz = sz;
-    CR.f = f || Object.keys(SIZES[sz])[0];
+    CR.f = f || fitF || Object.keys(SIZES[sz])[0];
     var fr = formRows(CR.f),
       pl = [];
     if (f) {
       rows.forEach(function (r, i) {
         r.forEach(function (n, j) {
           pl.push({ n: uniq(n), p: [fr[i][j]] });
+        });
+      });
+    } else if (L.xs && rows.length === fr.length) {
+      // a name was missed in some row: still put everyone in his own line,
+      // at the free spot closest to where he stands in the picture
+      var xyF = FORMS[CR.f].xy, xsR = L.xs.slice(L.xs.length - rows.length);
+      rows.forEach(function (r, i) {
+        var free = fr[i].slice();
+        r.forEach(function (n, j) {
+          var x = xsR[i] && xsR[i][j] != null ? xsR[i][j] : 50, best = null, bd = 1e9;
+          free.forEach(function (q) { var dd = Math.abs(xyF[q][0] - x); if (dd < bd) { bd = dd; best = q; } });
+          if (best) free.splice(free.indexOf(best), 1);
+          pl.push({ n: uniq(n), p: best ? [best] : [] });
         });
       });
     } else {
