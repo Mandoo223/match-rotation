@@ -326,6 +326,7 @@ function save(push) {
     );
   } catch (e) {}
   if (!push) return;
+  if (window.klIsCtl && !klIsCtl()) return;
   if (window.rput) rput("clock", { base: base, t0: t0, run: run });
   if (MID && navigator.onLine)
     try {
@@ -1786,6 +1787,9 @@ function planHooks(v) {
 }
 function rput(k, v) {
   if (!MID) return;
+  // last line of defence: a phone that may not control (viewer, old app
+  // version) never sends match changes, whatever button got pressed
+  if (window.klIsCtl && !klIsCtl() && !/^(\.\.\/)?subs\//.test(k)) return;
   // keep the previous rotation so a change can be undone
   if (k === "setup/plan" && !_noHist && _lastPlan && _lastPlan !== JSON.stringify(v)) {
     var a = window.myAcc && myAcc(), hk = String(Date.now());
