@@ -35,8 +35,23 @@ async function run(env) {
   const list = (await getJ("/list.json")) || {};
   const now = Date.now(), out = [];
   for (const [id, L] of Object.entries(list)) {
-    if (!L || !L.run || L.arch) continue;
-    const el = ((L.base || 0) + now - (L.t0 || now)) / 1000, mt = (L.mt || 5400);
+    if (!L || L.arch) continue;
+    const mt = (L.mt || 5400), half = mt / 2;
+    // ---- half time: whistle at 45', then "start the 2nd half" 10 min later
+    {
+      let H = null; // moment the first half ended (ms)
+      if (L.run && (L.base || 0) / 1000 < half) H = (L.t0 || now) + (half * 1000 - (L.base || 0));
+      else if (!L.run && L.pt && Math.abs((L.base || 0) / 1000 - half) < 90) H = L.pt;
+      if (H) {
+        const a = (now - H) / 1000;
+        if (a >= 0 && a < 60 && L.run)
+          out.push({ id, ht: await notifyMatch(env, id, { title: "🟨 Half time · 45'", body: "Break: 10 minutes. We'll remind you to start the 2nd half.", id: id + "-ht" }) });
+        else if (a >= 600 && a < 660 && !L.run)
+          out.push({ id, ht2: await notifyMatch(env, id, { title: "📣 Start the 2nd half!", body: "10 minutes of break are over. Open KoraLog and press Start.", id: id + "-ht2" }) });
+      }
+    }
+    if (!L.run) continue;
+    const el = ((L.base || 0) + now - (L.t0 || now)) / 1000;
     if (el < 0 || el > mt + 120) continue;
     const setup = await getJ("/matches/" + id + "/setup.json");
     if (!setup) continue;

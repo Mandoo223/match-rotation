@@ -336,6 +336,7 @@ function save(push) {
           t0: t0 || 0,
           base: base || 0,
           mt: MT,
+          pt: run ? 0 : Date.now(), // when the clock was paused (half-time reminder)
         }),
       }).catch(function () {});
     } catch (e) {}
