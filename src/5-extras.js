@@ -478,3 +478,65 @@ document.body.classList.add("ui2");
     w.classList.toggle("run", !!window.run);
   }, 500);
 })();
+
+/* ---------- Replay: slide through the match minute by minute ---------- */
+var _rpM = null;
+function klReplay(box) {
+  if (!box || !MID || !EV) return;
+  if (!sec && !run && !EV.length) { box.className = ""; box.innerHTML = ""; return; }
+  var end = Math.max(1, Math.min(MT / 60, sec >= MT ? MT / 60 : curMin()));
+  if (_rpM == null || _rpM > end) _rpM = end;
+  var ic = { g: "⚽", y: "🟨", r: "🟥", i: "✚", ib: "🩹", pk: "🎯" };
+  function at(m) {
+    var ev = EV.filter(function (e) { return e && +e.m <= m && ic[e.t]; });
+    var g = function (t) { return ev.filter(function (e) { return e.t === "g" && e.k === t; }).length; };
+    return { ev: ev, w: g("w"), b: g("b") };
+  }
+  function paint() {
+    var s = at(_rpM), last = s.ev.slice(-3).reverse();
+    box.querySelector(".rph").innerHTML = "<b>" + _rpM + "'</b><span>" + esc(tn("w")) + " <i>" + s.w + " – " + s.b + "</i> " + esc(tn("b")) + "</span>";
+    box.querySelector(".rpe").innerHTML = last.length ? last.map(function (e) { return "<div><em>" + e.m + "'</em> " + ic[e.t] + " " + esc(e.p || "") + "</div>"; }).join("") : '<div class="mpe">Nothing happened yet.</div>';
+    // marks on the track for every goal/card
+    box.querySelector(".rpk").innerHTML = EV.filter(function (e) { return e && ic[e.t] && +e.m <= end; }).map(function (e) {
+      return '<i class="' + e.t + '" style="left:' + ((+e.m - 0.5) / end * 100).toFixed(1) + '%"></i>';
+    }).join("");
+  }
+  box.className = "card krp";
+  box.innerHTML = '<div class="rpt">⏪ Replay</div><div class="rph"></div><div class="rpw"><div class="rpk"></div><input type="range" min="0" max="' + end + '" value="' + _rpM + '"></div><div class="rpe"></div><button class="rpl">See the lineup at this minute</button>';
+  var r = box.querySelector("input");
+  r.oninput = function () { _rpM = +r.value; paint(); try { navigator.vibrate && navigator.vibrate(4); } catch (e) {} };
+  box.querySelector(".rpl").onclick = function () {
+    var b = document.querySelector('.bnav button[data-v="m"]');
+    if (b) b.click();
+    var k = Math.min(LP, Math.floor(Math.max(0, _rpM - 1) / PM));
+    var sb = document.querySelector('#strip button[data-i="' + k + '"]');
+    if (sb) sb.click(); else { per = k; draw(); }
+    setTimeout(function () { var p = document.getElementById("strip"); if (p) p.scrollIntoView({ block: "center", behavior: "smooth" }); }, 150);
+  };
+  paint();
+}
+
+/* ---------- someone else changed the match: tell the organiser ---------- */
+(function () {
+  if (!MID) return;
+  var lastK = null;
+  function look() {
+    if (!(window.klIsCtl && klIsCtl()) || document.visibilityState !== "visible" || !AUD) return;
+    fetch(AUD + ".json?orderBy=%22$key%22&limitToLast=5").then(function (r) { return r.ok ? r.json() : null; }).then(function (A) {
+      if (!A) return;
+      var ks = Object.keys(A).sort();
+      if (lastK === null) { lastK = ks[ks.length - 1] || ""; return; }
+      var me = klWho(), dev = window.klDevName ? klDevName() : "";
+      ks.filter(function (k) { return k > lastK; }).forEach(function (k) {
+        var e = A[k] || {};
+        if (e.by === me && (!e.dev || e.dev === dev)) return;
+        klToast("✏️ " + (e.by || "Someone") + (e.dev ? " (" + e.dev + ")" : "") + ": " + (e.w || "changed something"));
+        try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (x) {}
+      });
+      if (ks.length) lastK = ks[ks.length - 1];
+    }).catch(function () {});
+  }
+  setTimeout(look, 4000);
+  setInterval(look, 12000);
+  window._klLook = look;
+})();

@@ -1524,7 +1524,8 @@ function drawEv() {
     var hl = HIST[hks[hks.length - 1]], tm = new Date(hl.at);
     h = '<div class="hist"><div><b>🔁 Rotation changed</b><small>' + esc(hl.by) + " · " + ("0" + tm.getHours()).slice(-2) + ":" + ("0" + tm.getMinutes()).slice(-2) + " · minute " + hl.m + (hks.length > 1 ? " · " + hks.length + " changes saved" : "") + '</small></div><button id="histu">↶ Undo</button></div>' + h;
   }
-  $("log").innerHTML = (h || '<div style="color:var(--mute)">Nothing yet.</div>') + '<div id="ksafe"></div>';
+  $("log").innerHTML = '<div id="krp"></div>' + (h || '<div style="color:var(--mute)">Nothing yet.</div>') + '<div id="ksafe"></div>';
+  if (window.klReplay) klReplay($("krp"));
   if (window.klSafety) klSafety($("ksafe"));
   sinbin();
 }
