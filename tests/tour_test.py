@@ -59,6 +59,7 @@ with sync_playwright() as p:
                 page.wait_for_timeout(2500)
         page.evaluate("var so=document.getElementById('so'); if(so) so.style.display='none'")
         page.wait_for_timeout(900)
+        page.wait_for_function("(function(){var s=document.querySelector('.tr-spot');return !s||getComputedStyle(s).opacity>=0.9})()", timeout=3000) if True else None
         r = page.evaluate(CHECK)
         if r:
             title, problems = r

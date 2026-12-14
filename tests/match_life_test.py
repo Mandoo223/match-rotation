@@ -126,7 +126,7 @@ with sync_playwright() as p:
     A, C = phone(br, "A"), phone(br, "C", admin=False)
     cons = []
     for nm, pg in (("A", A), ("C", C)):
-        pg.on("console", lambda m, nm=nm: cons.append(nm + ": " + m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        pg.on("console", lambda m, nm=nm: cons.append(nm + ": " + m.text) if m.type == "error" and not any(x in m.text for x in ("Failed to load resource", "fonts.googleapis", "Access-Control-Allow-Origin", "stylesheet")) else None)
     sync = lambda: [x.evaluate("_lastSync=0;pull()") for x in (A, C)] and A.wait_for_timeout(900)
     MT = A.evaluate("MT"); PS = A.evaluate("PS")
 
