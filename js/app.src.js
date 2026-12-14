@@ -1241,14 +1241,18 @@ function nameMap(list) {
   // "New youssef karim" is how people mark a second Youssef: skip that first word
   var w = function (n) {
     var a = String(n).trim().split(/\s+/);
-    return a.length > 1 && /^new$/i.test(a[0]) ? a.slice(1).concat(["(new)"]) : a;
+    if (a.length > 1 && /^new$/i.test(a[0])) a = a.slice(1).concat(["(new)"]);
+    // "El Sayed" / "Al Ahly": "El" alone says nothing, use the word after it
+    if (a.length > 1 && /^(el|al|abo|abu)$/i.test(a[0])) a = [a[0] + " " + a[1]].concat(a.slice(2));
+    return a;
   };
   L.forEach(function (n) {
     var a = w(n), f = a[0] || n, fl = f.toLowerCase();
     var same = L.filter(function (m) { return m !== n && (w(m)[0] || "").toLowerCase() === fl; });
-    var cap = function (x) { return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; };
+    var cap = function (x) { return x ? x.replace(/(^|\s)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }) : x; };
+    var core = f.replace(/^(el|al|abo|abu) /i, "");
     if (!same.length || a.length < 2) {
-      out[n] = { s: cap(f) + (same.length && a.length < 2 ? "" : ""), i: (f.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2) || "?").toUpperCase() };
+      out[n] = { s: cap(f) + (same.length && a.length < 2 ? "" : ""), i: (core.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2) || "?").toUpperCase() };
       return;
     }
     // shortest prefix of the 2nd word that tells them apart
@@ -1257,12 +1261,12 @@ function nameMap(list) {
       var b = w(m).slice(1).join(" ");
       return b.slice(0, k).toLowerCase() === sec.slice(0, k).toLowerCase();
     })) k++;
-    out[n] = { s: cap(f) + " " + cap(sec.slice(0, k).trim()), i: (f.charAt(0) + sec.slice(0, Math.min(k, 2))).toUpperCase() };
+    out[n] = { s: cap(f) + " " + cap(sec.slice(0, k).trim()), i: (core.charAt(0) + sec.slice(0, Math.min(k, 2))).toUpperCase() };
   });
   Object.keys(out).forEach(function (n) {
     var clash = Object.keys(out).filter(function (m) { return m !== n && out[m].i === out[n].i; });
     if (clash.length) clash.concat([n]).forEach(function (m) {
-      var f = (w(m)[0] || m).replace(/[^\p{L}\p{N}]/gu, "");
+      var f = (w(m)[0] || m).replace(/^(el|al|abo|abu) /i, "").replace(/[^\p{L}\p{N}]/gu, "");
       if (out[m].i.length < 3 && f.length >= 3) out[m].i = f.slice(0, 3).toUpperCase();
     });
   });
