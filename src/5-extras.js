@@ -251,13 +251,20 @@ setInterval(klBackup, 5 * 60 * 1000);
 setTimeout(function () { klBackup(); }, 20000);
 
 // Log tab: history of changes + backups to restore
+// "Today 16:28" / "Yesterday 15:29" / "Sat 12 Dec 17:32"
+function klDay(t) {
+  var d = new Date(+t), n = new Date(), y = new Date(n - 864e5);
+  var same = function (a, b) { return a.toDateString() === b.toDateString(); };
+  var day = same(d, n) ? "Today" : same(d, y) ? "Yesterday" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  return day + " " + klHm(t);
+}
 function klHm(t) { var d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
 function klSafety(box) {
   if (!AUD) { setTimeout(function () { klSafety(box); }, 300); return; }
   if (!box || !MID) return;
   Promise.all([
     fetch(AUD + ".json?orderBy=%22$key%22&limitToLast=40").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-    fetch(BKP + ".json?shallow=true").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch(BKP + ".json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
     fetch(HXU + ".json?shallow=true").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
   ]).then(function (rs) {
     var hx = Object.keys(rs[2] || {}).sort().reverse();
@@ -268,7 +275,13 @@ function klSafety(box) {
       "</details>";
     if (ctl)
       h += '<details class="kaud"><summary>🛟 Backups (' + bks.length + ")</summary>" +
-        (bks.length ? bks.map(function (k) { return '<div class="kar"><span>' + klHm(+k) + '</span><span>Backup<small>every 5 min</small></span><button data-bk="' + esc(k) + '">Restore</button></div>'; }).join("") : '<p class="mpe">First backup in a few minutes.</p>') +
+        (bks.length ? bks.map(function (k) {
+          var b = (rs[1] || {})[k] || {}, ev = b.ev ? Object.keys(b.ev).map(function (i) { return b.ev[i]; }) : [];
+          var g = function (t) { return ev.filter(function (e) { return e && e.t === "g" && e.k === t; }).length; };
+          var c = b.clock || {}, st = !c.base && !c.run ? "Before kick-off" : (b.m != null ? b.m : Math.floor((c.base || 0) / 60000)) + "' · " + (c.run ? "clock running" : "clock paused");
+          return '<div class="kar kbk"><span>' + klDay(+k).replace(/ (\S+)$/, "<br>$1") + '</span><span><b>' + g("w") + " – " + g("b") + "</b> · " + st +
+            "<small>" + ev.length + " events" + (b.by ? " · by " + esc(b.by) : "") + "</small></span><button data-bk=\"" + esc(k) + '">Restore</button></div>';
+        }).join("") : '<p class="mpe">First backup in a few minutes.</p>') +
         "</details>";
     if (ctl && hx.length)
       h += '<details class="kaud"><summary>🕘 Every rotation version (' + hx.length + ")</summary>" +
