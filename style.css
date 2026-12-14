@@ -3592,7 +3592,7 @@ body.running .time{animation:clkB 2s ease-in-out infinite}
 .pbar i{position:relative;overflow:hidden}
 .pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:pbS 2.2s ease-in-out infinite}
 @keyframes pbS{to{transform:translateX(100%)}}
-@media (prefers-reduced-motion: reduce){.cib button,.cia,#sw.bump,#sk.bump,.card,.mc,body.running .time,.pbar i::after{animation:none!important}}
+
 
 /* ---- simplify v5 ---- */
 .ctg{display:flex;gap:10px;margin:4px 0 12px}
@@ -3690,7 +3690,7 @@ body #hv .hh{flex-wrap:wrap!important}
 #pitch .p .dot{position:relative}
 @keyframes dotTap{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes dotRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
-@media (prefers-reduced-motion: reduce){.ptip.on,.ptip.out,.ptip.on b,.ptip.on small,#pitch .p.sel .dot,#pitch .p.sel .dot::after{animation:none!important}}
+
 
 /* pitch-side screen controls */
 .lnbt{display:flex;gap:12px;margin-top:18px}

@@ -7416,6 +7416,19 @@ document.body.classList.add("ui2");
     ".kfx.pk.miss .bg{background:radial-gradient(70% 60% at 50% 45%,rgba(229,72,77,.35),transparent 75%),rgba(15,5,5,.86)}",
     ".kfx.pk.miss .ball{animation-name:kfxMiss}",
     "@keyframes kfxMiss{0%{transform:translate(0,0) scale(1)}40%{transform:translate(38vw,-62vh) scale(.5) rotate(500deg)}85%{opacity:1}100%{transform:translate(44vw,-66vh) scale(.45);opacity:0}}",
+    /* brace / hat-trick: a gold badge drops in above the title */
+    ".kfx .bdg{position:absolute;top:12%;padding:8px 18px;border-radius:999px;font:900 18px/1 system-ui;letter-spacing:2px;color:#1a1408;background:linear-gradient(135deg,#ffe9a8,#e7b84a);box-shadow:0 10px 30px rgba(231,184,74,.5);animation:kfxBdg 1.9s cubic-bezier(.2,1.5,.3,1) forwards}",
+    "@keyframes kfxBdg{0%{transform:translateY(-80px) scale(.6);opacity:0}30%{transform:translateY(0) scale(1.1);opacity:1}45%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}",
+    /* kick-off: the ball rolls through the centre circle */
+    ".kfx .cc{position:absolute;top:calc(50% - 90px);width:180px;height:180px;border:4px solid rgba(255,255,255,.35);border-radius:50%;animation:kfxPulse 1.6s ease forwards}",
+    ".kfx.ko .ball{bottom:auto;top:calc(50% - 23px);left:-60px;margin:0;animation:kfxRoll 1.6s cubic-bezier(.3,.8,.3,1) forwards}",
+    "@keyframes kfxRoll{0%{transform:translateX(0) rotate(0)}55%{transform:translateX(calc(50vw + 37px)) rotate(720deg)}85%{opacity:1}100%{transform:translateX(calc(50vw + 37px)) rotate(760deg);opacity:0}}",
+    ".kfx.ko .ttl{margin-top:260px;font-size:46px}",
+    /* clock ring: last seconds of a period (substitution coming) */
+    ".kring.soon .kr1{stroke:#ffb547;animation:krSoon .8s ease-in-out infinite}",
+    ".kring.soon .time{animation:krT .8s ease-in-out infinite}",
+    "@keyframes krSoon{50%{filter:drop-shadow(0 0 14px rgba(255,181,71,.9))}}",
+    "@keyframes krT{50%{transform:scale(1.08);color:#ffcf7a}}",
   ].join("\n");
   document.head.appendChild(css);
 
@@ -7435,14 +7448,25 @@ document.body.classList.add("ui2");
     if (kind === "sub") h += '<div class="arr in">↑</div><div class="arr out">↓</div>';
     if (kind === "wh")
       h += '<div class="wv"></div><svg class="whs" viewBox="0 0 150 110"><defs><linearGradient id="kwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9c2bd"/></linearGradient></defs><rect x="8" y="34" width="70" height="26" rx="6" fill="url(#kwg)"/><circle cx="96" cy="62" r="40" fill="url(#kwg)"/><circle cx="96" cy="62" r="14" fill="#2b302d"/><rect x="58" y="22" width="22" height="16" rx="4" fill="#f1d27a"/><path d="M60 24 C40 0 10 6 6 26" stroke="#f1d27a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+    if (kind === "goal" && window._kfxBadge) { h += '<div class="bdg">' + window._kfxBadge + "</div>"; window._kfxBadge = ""; }
+    if (extra === "ko") h += '<div class="cc"></div><div class="ball"></div>';
     h += '<div class="ttl">' + title + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
     d.innerHTML = h;
     document.body.appendChild(d);
     try { if (navigator.vibrate) navigator.vibrate(kind === "goal" ? [80, 60, 80, 60, 200] : 60); } catch (e) {}
-    setTimeout(function () { d.remove(); }, 1750);
+    setTimeout(function () { d.remove(); }, 2000);
   }
   window.klFx = play;
 
+  // was this team behind at some point before this goal?
+  function wasBehind(k) {
+    var a = 0, b = 0, behind = false;
+    EV.filter(function (x) { return x && x.t === "g"; }).slice(0, -1).forEach(function (x) {
+      if (x.k === k) a++; else b++;
+      if (a < b) behind = true;
+    });
+    return behind;
+  }
   function tname(k) { try { return tn(k); } catch (e) { return k === "w" ? "White" : "Black"; } }
   var seen = null, lastPer = null, wasRun = null, lastSec = null;
   function scan() {
@@ -7453,7 +7477,12 @@ document.body.classList.add("ui2");
     for (var id in ids) {
       if (seen[id]) continue;
       var e = ids[id];
-      if (e.t === "g") play("goal", "GOAL!", esc(e.p || "") + " · " + tname(e.k));
+      if (e.t === "g") {
+        var mine = EV.filter(function (x) { return x && x.t === "g" && x.k === e.k && x.p === e.p; }).length;
+        var me = score(e.k), them = score(e.k === "w" ? "b" : "w");
+        window._kfxBadge = mine >= 3 ? "🎩 HAT-TRICK" : mine === 2 ? "⚽⚽ BRACE" : "";
+        play("goal", me === them ? "EQUALISER!" : me === them + 1 && me > 1 && EV.some(function (x) { return x && x.t === "g" && x.k !== e.k; }) && wasBehind(e.k) ? "COMEBACK!" : "GOAL!", esc(e.p || "") + " · " + tname(e.k));
+      }
       else if (e.t === "y") play("card", "Yellow card", esc(e.p || ""), "y");
       else if (e.t === "r") play("card", e.y2 ? "Second yellow" : "Red card", esc(e.p || ""), "r");
       else if (e.t === "i") play("inj", e.lt ? "Knock" : "Injury", esc(e.p || ""));
@@ -7461,12 +7490,18 @@ document.body.classList.add("ui2");
     }
     seen = ids;
     // kick-off and full time
-    if (wasRun === false && run && sec < 5) play("wh", "Kick-off");
+    if (wasRun === false && run && sec < 5) play("wh", "Kick-off", "", "ko");
     // the clock keeps running after 90' until the organiser ends the match,
     // so blow the whistle when the time is reached (and at half time)
     if (lastSec !== null && run) {
       if (lastSec < MT && sec >= MT) play("wh", "Full time", score("w") + " – " + score("b"));
       else if (lastSec < MT / 2 && sec >= MT / 2 && sec < MT / 2 + 30) play("wh", "Half time", score("w") + " – " + score("b"));
+    }
+    // last 10 seconds before a substitution: the clock ring glows orange
+    var ring = document.querySelector(".kring");
+    if (ring) {
+      var left = PS - (sec % PS);
+      ring.classList.toggle("soon", !!run && sec < MT && left <= 10 && left > 0);
     }
     lastSec = sec;
     wasRun = run;
