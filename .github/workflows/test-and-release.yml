@@ -30,6 +30,8 @@ jobs:
           python -m playwright install webkit
       - name: Smoke test (Safari)
         run: KL_BROWSER=webkit python tests/smoke_test.py
+      - name: A whole match start to finish (Safari)
+        run: KL_BROWSER=webkit python tests/match_life_test.py
       - name: Three phones on one match (Safari)
         run: KL_BROWSER=webkit python tests/sync_test.py
       - name: Full explore test (Safari)
@@ -56,7 +58,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        t: [smoke_test, tour_test, explore_test, sync_test, crawl_test, visual_test]
+        t: [smoke_test, tour_test, explore_test, sync_test, match_life_test, crawl_test, visual_test]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

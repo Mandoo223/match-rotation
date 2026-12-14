@@ -206,14 +206,13 @@ function klCommit(oldT, newT, k, doIt, onNo) {
 }
 
 // 2: who changed what, and when
-var AUD = DB.replace("/matches/", "/aud/");
-var BKP = DB.replace("/matches/", "/bk/");
 var _lastRun = null;
 function klWho() {
   var a = window.myAcc && myAcc();
   return (a && (a.name || String(a.email || "").split("@")[0])) || "Guest";
 }
 function klAudit(k, v) {
+  if (!AUD) return;
   if (!MID || !/\/matches\//.test(DB)) return;
   var what = null;
   if (k === "setup/plan") what = "Rotation";
@@ -254,6 +253,7 @@ setTimeout(function () { klBackup(); }, 20000);
 // Log tab: history of changes + backups to restore
 function klHm(t) { var d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
 function klSafety(box) {
+  if (!AUD) { setTimeout(function () { klSafety(box); }, 300); return; }
   if (!box || !MID) return;
   Promise.all([
     fetch(AUD + ".json?orderBy=%22$key%22&limitToLast=40").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
@@ -277,7 +277,6 @@ function klSafety(box) {
     box.innerHTML = h;
   });
 }
-var HXU = DB.replace("/matches/", "/hx/");
 document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("[data-hx]");
   if (!b || !(window.klIsCtl && klIsCtl())) return;

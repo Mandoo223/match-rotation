@@ -2700,12 +2700,6 @@ body.running .time {
     left: 130%;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
 
 /* ---- home v3 ---- */
 .hsub {

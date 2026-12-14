@@ -1614,6 +1614,7 @@ function prompt0(t) {
 }
 
 var DB = LEG ? FB + "/match" : FB + "/matches/" + (MID || "_none");
+var AUD = DB.replace("/matches/", "/aud/"), BKP = DB.replace("/matches/", "/bk/"), HXU = DB.replace("/matches/", "/hx/");
 var OB = [];
 try {
   OB = JSON.parse(localStorage.getItem("kl_ob") || "[]");
@@ -1946,6 +1947,7 @@ function busyUi() {
   return !!document.querySelector('.sh[style*="flex"], .pinm.on, body.evo, body.editing');
 }
 function chkVer() {
+  if (location.protocol === "file:") return;
   fetch(location.pathname + "?u=" + Date.now(), { cache: "no-store" })
     .then(function (r) {
       return r.text();
@@ -7098,14 +7100,13 @@ function klCommit(oldT, newT, k, doIt, onNo) {
 }
 
 // 2: who changed what, and when
-var AUD = DB.replace("/matches/", "/aud/");
-var BKP = DB.replace("/matches/", "/bk/");
 var _lastRun = null;
 function klWho() {
   var a = window.myAcc && myAcc();
   return (a && (a.name || String(a.email || "").split("@")[0])) || "Guest";
 }
 function klAudit(k, v) {
+  if (!AUD) return;
   if (!MID || !/\/matches\//.test(DB)) return;
   var what = null;
   if (k === "setup/plan") what = "Rotation";
@@ -7146,6 +7147,7 @@ setTimeout(function () { klBackup(); }, 20000);
 // Log tab: history of changes + backups to restore
 function klHm(t) { var d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
 function klSafety(box) {
+  if (!AUD) { setTimeout(function () { klSafety(box); }, 300); return; }
   if (!box || !MID) return;
   Promise.all([
     fetch(AUD + ".json?orderBy=%22$key%22&limitToLast=40").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
@@ -7169,7 +7171,6 @@ function klSafety(box) {
     box.innerHTML = h;
   });
 }
-var HXU = DB.replace("/matches/", "/hx/");
 document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("[data-hx]");
   if (!b || !(window.klIsCtl && klIsCtl())) return;
@@ -7367,8 +7368,6 @@ document.body.classList.add("ui2");
    ====================================================================== */
 (function () {
   if (!MID) return;
-  var reduce = false;
-  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var css = document.createElement("style");
   css.textContent = [
     ".kfx{position:fixed;inset:0;z-index:250;pointer-events:none;display:grid;place-items:center;overflow:hidden}",
@@ -7421,7 +7420,7 @@ document.body.classList.add("ui2");
   document.head.appendChild(css);
 
   function play(kind, title, sub, extra) {
-    if (reduce || document.hidden) return;
+    if (document.hidden) return;
     var d = document.createElement("div");
     d.className = "kfx " + kind + (extra ? " " + extra : "");
     var h = '<div class="bg"></div>';

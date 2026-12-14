@@ -280,7 +280,7 @@ Promise.race([
 (function () {
   var busy = false;
   function chk() {
-    if (busy || document.visibilityState !== "visible" || !navigator.onLine) return;
+    if (location.protocol === "file:" || busy || document.visibilityState !== "visible" || !navigator.onLine) return;
     busy = true;
     fetch("index.html?u=" + Date.now(), { cache: "no-store" })
       .then(function (r) {

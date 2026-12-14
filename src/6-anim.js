@@ -6,8 +6,6 @@
    ====================================================================== */
 (function () {
   if (!MID) return;
-  var reduce = false;
-  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var css = document.createElement("style");
   css.textContent = [
     ".kfx{position:fixed;inset:0;z-index:250;pointer-events:none;display:grid;place-items:center;overflow:hidden}",
@@ -60,7 +58,7 @@
   document.head.appendChild(css);
 
   function play(kind, title, sub, extra) {
-    if (reduce || document.hidden) return;
+    if (document.hidden) return;
     var d = document.createElement("div");
     d.className = "kfx " + kind + (extra ? " " + extra : "");
     var h = '<div class="bg"></div>';

@@ -1613,6 +1613,7 @@ function prompt0(t) {
 }
 
 var DB = LEG ? FB + "/match" : FB + "/matches/" + (MID || "_none");
+var AUD = DB.replace("/matches/", "/aud/"), BKP = DB.replace("/matches/", "/bk/"), HXU = DB.replace("/matches/", "/hx/");
 var OB = [];
 try {
   OB = JSON.parse(localStorage.getItem("kl_ob") || "[]");
@@ -1945,6 +1946,7 @@ function busyUi() {
   return !!document.querySelector('.sh[style*="flex"], .pinm.on, body.evo, body.editing');
 }
 function chkVer() {
+  if (location.protocol === "file:") return;
   fetch(location.pathname + "?u=" + Date.now(), { cache: "no-store" })
     .then(function (r) {
       return r.text();
