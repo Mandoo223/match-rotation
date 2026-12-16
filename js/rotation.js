@@ -803,6 +803,41 @@ function genTeam(players, POSL, trials, pre, opt) {
     return {
       err: "Could not build a rotation — add more positions to some players",
     };
+  // No bench (team is short): nobody comes on from outside, so rotate
+  // positions INSIDE the pitch instead — players swap spots each period, only
+  // between positions both of them were given (never into a spot they can't play).
+  if (B === 0 && !opt.noRot) {
+    var H = best.hist, k0 = pre && pre.length ? pre.length : 1, used = {};
+    names.forEach(function (n) { used[n] = {}; });
+    H.forEach(function (h, k) {
+      if (k < k0) POSL.forEach(function (q) { if (h[q]) used[h[q]][q] = (used[h[q]][q] || 0) + 1; });
+    });
+    var ok = function (n, q) { return !LK[n] && rank(n, q) < 30 && (q !== "GK" || P[n].indexOf("GK") >= 0); };
+    for (var k = Math.max(1, k0); k < H.length; k++) {
+      var cur = {}, prevH = H[k - 1];
+      POSL.forEach(function (q) { cur[q] = prevH[q]; });
+      var swaps = [];
+      for (var i = 0; i < POSL.length; i++)
+        for (var j = i + 1; j < POSL.length; j++) {
+          var q1 = POSL[i], q2 = POSL[j], a = cur[q1], b = cur[q2];
+          if (!a || !b || !ok(a, q2) || !ok(b, q1)) continue;
+          // prefer swaps that give both players a spot they've played least
+          var gain = (used[a][q1] || 0) + (used[b][q2] || 0) - (used[a][q2] || 0) - (used[b][q1] || 0);
+          // small preference to stay near their favourite spots
+          gain -= (rank(a, q2) + rank(b, q1)) * 0.01;
+          if (gain > 0) swaps.push({ q1: q1, q2: q2, g: gain });
+        }
+      swaps.sort(function (x, y) { return y.g - x.g || (x.q1 + x.q2 < y.q1 + y.q2 ? -1 : 1); });
+      var moved = {};
+      swaps.forEach(function (w) {
+        if (moved[w.q1] || moved[w.q2]) return;
+        var t = cur[w.q1]; cur[w.q1] = cur[w.q2]; cur[w.q2] = t;
+        moved[w.q1] = moved[w.q2] = 1;
+      });
+      H[k] = cur;
+      POSL.forEach(function (q) { used[cur[q]][q] = (used[cur[q]][q] || 0) + 1; });
+    }
+  }
   var plan = { all: names };
   POSL.forEach(function (q) {
     plan[q] = best.hist.map(function (h) {

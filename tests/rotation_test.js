@@ -76,4 +76,18 @@ function on(plan, n, k, pos) { return pos.some((q) => plan[q][k] === n); }
   check("injury sub keeps the spot until the return", held, r.err || POS.map(() => 0) && [2, 3, 4].map((k) => r.plan[q][k]).join(","));
   check("still everyone else 70+", Math.min(...mins) >= 70, Math.min(...mins));
 }
+// team is short (no bench): players swap spots inside the pitch, only to spots they were given
+{
+  const pl = POS.map((q, i) => ({ n: "s" + i, p: i % 2 ? [q, POS[(i + 1) % POS.length]] : [q] }));
+  pl[1].p = [POS[1], POS[2]]; pl[2].p = [POS[2], POS[1]];
+  const r = genTeam(pl, POS, 40, null, { np: 9, m: 0, ms: 2 });
+  let moves = 0, bad = 0;
+  for (let k = 1; k < 9; k++) POS.forEach((q) => { if (r.plan[q][k] !== r.plan[q][k - 1]) moves++; });
+  for (let k = 0; k < 9; k++) POS.forEach((q) => { const p = pl.find((x) => x.n === r.plan[q][k]); if (!p || p.p.indexOf(q) < 0) bad++; });
+  check("no bench: positions rotate inside the pitch", !r.err && moves > 0, r.err || moves);
+  check("no bench: nobody put in a spot he wasn't given", bad === 0, bad);
+  const pre = [0, 1, 2].map((k) => { const a = {}; POS.forEach((q) => (a[q] = r.plan[q][k])); return a; });
+  const r2 = genTeam(pl, POS, 40, pre, { np: 9, m: 0, ms: 2 });
+  check("no bench: confirmed periods never change", [0, 1, 2].every((k) => POS.every((q) => r2.plan[q][k] === pre[k][q])));
+}
 process.exit(fail ? 1 : 0);
