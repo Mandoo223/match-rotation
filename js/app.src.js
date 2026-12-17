@@ -5197,8 +5197,7 @@ function anyBad(t) {
     if (p.p[0] !== "ANY" || D[t].all.indexOf(p.n) < 0) return;
     var seen = {},
       last = null,
-      us = {},
-      nl = 0;
+      us = {};
     for (var k = 0; k < NPd; k++) {
       var q = null;
       POS.forEach(function (z) {
@@ -5304,9 +5303,7 @@ setTimeout(autoFixAny, 2500);
 if (LEG) rput("plan", { w: D.w, b: D.b });
 if (!MID) {
   initHome();
-  var _fromM = false;
   try {
-    _fromM = sessionStorage.getItem("home") === "1";
     sessionStorage.removeItem("home");
   } catch (x) {}
 } else {
@@ -5393,8 +5390,7 @@ function shareCard(btn) {
   var nmT = (SETUP && SETUP.name) || "Match",
     sw = score("w"),
     sk = score("b"),
-    done = !run && sec >= MT,
-    live = run || (sec > 0 && !done);
+    done = !run && sec >= MT;
   var draw2 = function (img) {
     if (img) {
       x.save();
@@ -5881,7 +5877,7 @@ try { localStorage.removeItem("kl_owner"); } catch (e) {}
   function ctl() { return !lk() || (window.klIsCtl && window.klIsCtl()); }
   function url() { var h = window.klCtlHash && window.klCtlHash(); return mode === "ctl" && lk() && ctl() && h ? base + "&c=" + h : base; }
   function render() {
-    var canCtl = SETUP.pin && window.klIsCtl && window.klIsCtl(), u = url(), svg = "";
+    var u = url(), svg = "";
     try { var q = qrcode(0, "M"); q.addData(u); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); } catch (e) { svg = '<div class="qre">QR needs a connection the first time</div>'; }
     var c = ctl(), lockB = !c
         ? '<button data-a="lock" class="qrl">🔑 Unlock with PIN</button>'
@@ -6371,7 +6367,6 @@ function lineupCanvas(t) {
     POS.forEach(function (q) { (d[q] || []).forEach(function (v) { if (v === n) c2++; }); });
     return c2 * PM;
   }).filter(function (v) { return v > 0; });
-  var rangeChip = mm.length ? (Math.min.apply(0, mm) === Math.max.apply(0, mm) ? "Everyone " + mm[0] + "'" : "Everyone " + Math.min.apply(0, mm) + "–" + Math.max.apply(0, mm) + "'") : "";
   var chips = [SETUP.f || "", MT / 60 + " min", "Sub every " + PM + "'"].filter(Boolean), cx0 = 70;
   chips.forEach(function (ch) {
     x.font = "800 26px " + F; var w = x.measureText(ch).width + 36;
@@ -6466,7 +6461,6 @@ function lineupCanvas(t) {
     return { n: n, on: on, mins: on.filter(Boolean).length * PM };
   });
   plist.sort(function (a, b) {
-    var fa = a.on.indexOf(null), fb = b.on.indexOf(null);
     return (b.on[0] ? 1 : 0) - (a.on[0] ? 1 : 0) || b.mins - a.mins || a.n.localeCompare(b.n);
   });
   var gTop = subTop - 10, nameW = 230, totW = 78, gx = 60 + nameW, cellW = (W - 120 - nameW - totW) / NPx;
@@ -6796,7 +6790,7 @@ function shareLineup(btn) {
   function pick() {
     var h = '<div class="pinc"><div class="mph"><b>Who are you?</b><button data-a="x" class="mpx">✕</button></div><p>Tap your name to see when you play and where.</p>';
     ["w", "b"].forEach(function (t) {
-      var nm = teamNames(t), list = (D[t].all || []).concat(POS.indexOf("GK") < 0 && D[t].gk && D[t].gk !== "GK" ? [D[t].gk] : []);
+      var list = (D[t].all || []).concat(POS.indexOf("GK") < 0 && D[t].gk && D[t].gk !== "GK" ? [D[t].gk] : []);
       h += '<h3 class="memh"><i class="memd ' + t + '"></i>' + (t === "w" ? "White" : "Black") + '</h3><div class="memg">' +
         list.map(function (n) { return '<button data-t="' + t + '" data-n="' + esc(n) + '">' + esc(n) + "</button>"; }).join("") + "</div>";
     });
@@ -6899,7 +6893,7 @@ function orgOk() {
     // owner panel actions
     var u = b.dataset.u;
     if (!u) return;
-    var R = window._orgR || {}, O = window._orgO || {}, p;
+    var R = window._orgR || {}, p;
     if (b.dataset.do === "ok") p = fetch(FB + "/orgs/" + u + ".json", { method: "PUT", body: JSON.stringify(R[u]) }).then(function () { return fetch(FB + "/orgreq/" + u + ".json", { method: "DELETE" }); });
     if (b.dataset.do === "no") p = fetch(FB + "/orgreq/" + u + ".json", { method: "DELETE" });
     if (b.dataset.do === "rm") p = fetch(FB + "/orgs/" + u + ".json", { method: "DELETE" });
@@ -7605,12 +7599,12 @@ function klReplay(box) {
     return behind;
   }
   function tname(k) { try { return tn(k); } catch (e) { return k === "w" ? "White" : "Black"; } }
-  var seen = null, lastPer = null, wasRun = null, lastSec = null;
+  var seen = null, wasRun = null, lastSec = null;
   function scan() {
     if (!Array.isArray(EV)) return;
     var ids = {};
     EV.forEach(function (e) { if (e && e.id) ids[e.id] = e; });
-    if (seen === null) { seen = ids; lastPer = per; wasRun = run; lastSec = sec; return; }
+    if (seen === null) { seen = ids; wasRun = run; lastSec = sec; return; }
     for (var id in ids) {
       if (seen[id]) continue;
       var e = ids[id];
@@ -7643,7 +7637,6 @@ function klReplay(box) {
     lastSec = sec;
     wasRun = run;
     // a new period with substitutions
-    lastPer = per;
   }
   setInterval(scan, 400);
 })();

@@ -268,7 +268,7 @@ try { localStorage.removeItem("kl_owner"); } catch (e) {}
   function ctl() { return !lk() || (window.klIsCtl && window.klIsCtl()); }
   function url() { var h = window.klCtlHash && window.klCtlHash(); return mode === "ctl" && lk() && ctl() && h ? base + "&c=" + h : base; }
   function render() {
-    var canCtl = SETUP.pin && window.klIsCtl && window.klIsCtl(), u = url(), svg = "";
+    var u = url(), svg = "";
     try { var q = qrcode(0, "M"); q.addData(u); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); } catch (e) { svg = '<div class="qre">QR needs a connection the first time</div>'; }
     var c = ctl(), lockB = !c
         ? '<button data-a="lock" class="qrl">🔑 Unlock with PIN</button>'
@@ -758,7 +758,6 @@ function lineupCanvas(t) {
     POS.forEach(function (q) { (d[q] || []).forEach(function (v) { if (v === n) c2++; }); });
     return c2 * PM;
   }).filter(function (v) { return v > 0; });
-  var rangeChip = mm.length ? (Math.min.apply(0, mm) === Math.max.apply(0, mm) ? "Everyone " + mm[0] + "'" : "Everyone " + Math.min.apply(0, mm) + "–" + Math.max.apply(0, mm) + "'") : "";
   var chips = [SETUP.f || "", MT / 60 + " min", "Sub every " + PM + "'"].filter(Boolean), cx0 = 70;
   chips.forEach(function (ch) {
     x.font = "800 26px " + F; var w = x.measureText(ch).width + 36;
@@ -853,7 +852,6 @@ function lineupCanvas(t) {
     return { n: n, on: on, mins: on.filter(Boolean).length * PM };
   });
   plist.sort(function (a, b) {
-    var fa = a.on.indexOf(null), fb = b.on.indexOf(null);
     return (b.on[0] ? 1 : 0) - (a.on[0] ? 1 : 0) || b.mins - a.mins || a.n.localeCompare(b.n);
   });
   var gTop = subTop - 10, nameW = 230, totW = 78, gx = 60 + nameW, cellW = (W - 120 - nameW - totW) / NPx;
@@ -1183,7 +1181,7 @@ function shareLineup(btn) {
   function pick() {
     var h = '<div class="pinc"><div class="mph"><b>Who are you?</b><button data-a="x" class="mpx">✕</button></div><p>Tap your name to see when you play and where.</p>';
     ["w", "b"].forEach(function (t) {
-      var nm = teamNames(t), list = (D[t].all || []).concat(POS.indexOf("GK") < 0 && D[t].gk && D[t].gk !== "GK" ? [D[t].gk] : []);
+      var list = (D[t].all || []).concat(POS.indexOf("GK") < 0 && D[t].gk && D[t].gk !== "GK" ? [D[t].gk] : []);
       h += '<h3 class="memh"><i class="memd ' + t + '"></i>' + (t === "w" ? "White" : "Black") + '</h3><div class="memg">' +
         list.map(function (n) { return '<button data-t="' + t + '" data-n="' + esc(n) + '">' + esc(n) + "</button>"; }).join("") + "</div>";
     });
@@ -1286,7 +1284,7 @@ function orgOk() {
     // owner panel actions
     var u = b.dataset.u;
     if (!u) return;
-    var R = window._orgR || {}, O = window._orgO || {}, p;
+    var R = window._orgR || {}, p;
     if (b.dataset.do === "ok") p = fetch(FB + "/orgs/" + u + ".json", { method: "PUT", body: JSON.stringify(R[u]) }).then(function () { return fetch(FB + "/orgreq/" + u + ".json", { method: "DELETE" }); });
     if (b.dataset.do === "no") p = fetch(FB + "/orgreq/" + u + ".json", { method: "DELETE" });
     if (b.dataset.do === "rm") p = fetch(FB + "/orgs/" + u + ".json", { method: "DELETE" });

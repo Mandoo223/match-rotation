@@ -1280,14 +1280,6 @@ body.evo .ev.evpop {
 #cms button {
   flex: 1;
 }
-.pmn {
-  display: inline-block;
-  white-space: nowrap;
-  margin: 0 8px 2px 0;
-}
-.pmn b {
-  color: #f1d27a;
-}
 .lgd {
   display: flex;
   gap: 14px;
@@ -1506,18 +1498,6 @@ body.evo .ev.evpop {
 .vlk.on .sw:after {
   left: 19px;
   background: #fff;
-}
-.xin {
-  width: 100%;
-  font: inherit;
-  font-size: 17px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: #0f1513;
-  color: #fff;
-  box-sizing: border-box;
-  margin-bottom: 10px;
 }
 .xch {
   display: flex;
@@ -2851,145 +2831,6 @@ body.running .time {
     0 0 24px rgba(74, 222, 128, 0.6) !important;
   border-color: #4ade80 !important;
 }
-
-/* fairness */
-.fair {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 16px;
-  padding: 12px;
-  margin: 0 0 14px;
-}
-.fairh {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.fairh b {
-  font-size: 15px;
-}
-.fairh small {
-  display: block;
-  color: var(--mute);
-  font-size: 12px;
-  margin-top: 2px;
-}
-.fairb {
-  font: inherit;
-  font-weight: 800;
-  font-size: 13px;
-  border: 0;
-  border-radius: 12px;
-  padding: 9px 12px;
-  background: linear-gradient(90deg, #b8902a, #f1d27a);
-  color: #1a1405;
-  white-space: nowrap;
-}
-.frow {
-  display: grid;
-  grid-template-columns: 86px 1fr 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 0;
-}
-.fn {
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.fbar {
-  position: relative;
-  height: 10px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.06);
-  overflow: visible;
-}
-.fbar i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  border-radius: 99px;
-  background: rgba(74, 222, 128, 0.35);
-}
-.fbar u {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  border-radius: 99px;
-  background: #4ade80;
-}
-.fbar em {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  background: #f1d27a;
-  border-radius: 2px;
-}
-.frow.lo .fbar i {
-  background: rgba(248, 113, 113, 0.35);
-}
-.frow.lo .fbar u {
-  background: #f87171;
-}
-.frow.hi .fbar i {
-  background: rgba(241, 210, 122, 0.35);
-}
-.frow.hi .fbar u {
-  background: #f1d27a;
-}
-.fd {
-  font-size: 13px;
-  font-weight: 800;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.frow.lo .fd {
-  color: #f87171;
-}
-.frow.hi .fd {
-  color: #f1d27a;
-}
-.frow.ok .fd {
-  color: #4ade80;
-}
-.flg {
-  display: flex;
-  gap: 14px;
-  margin-top: 8px;
-  font-size: 11px;
-  color: var(--mute);
-}
-.flg span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.flg u,
-.flg i,
-.flg em {
-  display: inline-block;
-  width: 12px;
-  height: 6px;
-  border-radius: 9px;
-}
-.flg u {
-  background: #4ade80;
-}
-.flg i {
-  background: rgba(74, 222, 128, 0.35);
-}
-.flg em {
-  width: 2px;
-  height: 10px;
-  background: #f1d27a;
-}
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -3386,7 +3227,7 @@ body.homeon > #trhelp { display: block !important; }
 /* ---- control PIN ---- */
 .pinb{margin-left:auto;font:inherit;font-size:12px;font-weight:800;border-radius:999px;padding:6px 10px;border:1px solid rgba(241,210,122,.35);background:transparent;color:#f1d27a;white-space:nowrap}
 body.viewer .pinb{background:rgba(241,210,122,.12)}
-body.viewer #go,body.viewer #rs,body.viewer .bnav .fab,body.viewer #edb,body.viewer #fairb,body.viewer #so,body.viewer .ev{display:none!important}
+body.viewer #go,body.viewer #rs,body.viewer .bnav .fab,body.viewer #edb,body.viewer #so,body.viewer .ev{display:none!important}
 body.viewer .ctl::before{content:"👁 مشاهدة بس — التحكم للمنظمين";display:block;text-align:center;font-size:13px;font-weight:700;color:var(--mute);padding:12px 0}
 .pinm{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(3,5,4,.75);padding:20px}
 .pinm.on{display:flex}
@@ -3405,9 +3246,6 @@ body.viewer .ctl::before{content:"👁 مشاهدة بس — التحكم للم
 #qrb ~ #pinb{margin-left:6px}
 .qrc{text-align:center}
 .qrc p{text-align:center}
-.qrt{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
-.qrt button{font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:7px 14px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#cfd8d1}
-.qrt button.on{background:rgba(241,210,122,.16);border-color:#f1d27a;color:#f1d27a}
 .qrbox{background:#fff;border-radius:16px;padding:10px;width:220px;height:220px;margin:0 auto;box-shadow:0 0 40px rgba(241,210,122,.25)}
 .qrbox svg{width:100%;height:100%;display:block}
 .qre{color:#111;font-weight:700;padding-top:90px}
@@ -3875,9 +3713,7 @@ body.ui2 #cv .card{border-radius:22px;padding:18px}
 body.ui2 #cv input{min-height:48px;border-radius:14px;font-size:16px}
 body.ui2 #cv .chips button,body.ui2 #cv .gkt button{min-height:42px;border-radius:12px}
 body.ui2 #cv .stp{margin-top:22px}
-body.ui2 .cdock .hb{height:56px;border-radius:18px;font-size:17px}
-/* ---- ui2: sheets & lists ---- */
-body.ui2 .xsb,body.ui2 .sob,body.ui2 .cfb{border-radius:26px}
+body.ui2 .cdock .hb{height:56px;border-radius:18px;font-size:17px}body.ui2 .sob,body.ui2 .cfb{border-radius:26px}
 body.ui2 .bnav{border-radius:24px}
 
 .sg.bn.inj{background:rgba(229,72,77,.22)!important;color:#ff6b70;font-weight:900;font-size:16px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(229,72,77,.55)}

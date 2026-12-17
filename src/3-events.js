@@ -1009,8 +1009,7 @@ function anyBad(t) {
     if (p.p[0] !== "ANY" || D[t].all.indexOf(p.n) < 0) return;
     var seen = {},
       last = null,
-      us = {},
-      nl = 0;
+      us = {};
     for (var k = 0; k < NPd; k++) {
       var q = null;
       POS.forEach(function (z) {
@@ -1116,9 +1115,7 @@ setTimeout(autoFixAny, 2500);
 if (LEG) rput("plan", { w: D.w, b: D.b });
 if (!MID) {
   initHome();
-  var _fromM = false;
   try {
-    _fromM = sessionStorage.getItem("home") === "1";
     sessionStorage.removeItem("home");
   } catch (x) {}
 } else {
@@ -1205,8 +1202,7 @@ function shareCard(btn) {
   var nmT = (SETUP && SETUP.name) || "Match",
     sw = score("w"),
     sk = score("b"),
-    done = !run && sec >= MT,
-    live = run || (sec > 0 && !done);
+    done = !run && sec >= MT;
   var draw2 = function (img) {
     if (img) {
       x.save();

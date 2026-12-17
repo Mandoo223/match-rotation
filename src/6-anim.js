@@ -106,12 +106,12 @@
     return behind;
   }
   function tname(k) { try { return tn(k); } catch (e) { return k === "w" ? "White" : "Black"; } }
-  var seen = null, lastPer = null, wasRun = null, lastSec = null;
+  var seen = null, wasRun = null, lastSec = null;
   function scan() {
     if (!Array.isArray(EV)) return;
     var ids = {};
     EV.forEach(function (e) { if (e && e.id) ids[e.id] = e; });
-    if (seen === null) { seen = ids; lastPer = per; wasRun = run; lastSec = sec; return; }
+    if (seen === null) { seen = ids; wasRun = run; lastSec = sec; return; }
     for (var id in ids) {
       if (seen[id]) continue;
       var e = ids[id];
@@ -144,7 +144,6 @@
     lastSec = sec;
     wasRun = run;
     // a new period with substitutions
-    lastPer = per;
   }
   setInterval(scan, 400);
 })();
