@@ -1962,6 +1962,12 @@ function busyUi() {
   if (window.OB && OB.length) return true;
   return !!document.querySelector('.sh[style*="flex"], .pinm.on, body.evo, body.editing');
 }
+// load the new version for sure: a plain reload can get the old page back from
+// GitHub's cache for up to 10 minutes, so ask for the page with a new address
+function klUpdate() {
+  var v = window._newVer || Date.now();
+  location.replace(location.pathname + "?v=" + v + location.hash);
+}
 function chkVer() {
   if (location.protocol === "file:") return;
   fetch(location.pathname + "?u=" + Date.now(), { cache: "no-store" })
@@ -1973,7 +1979,8 @@ function chkVer() {
       // never reload in the middle of a running match; pick it up at the next pause/visit
       // update even mid-match (the clock is saved and resumes), but never while
       // something is open on screen or changes are still waiting to upload
-      if (m && m[1] !== VER && !busyUi()) location.reload();
+      if (m && m[1] !== VER) window._newVer = m[1];
+      if (m && m[1] !== VER && !busyUi()) klUpdate();
       else if (m && m[1] !== VER && !window._stale) { window._stale = 1; if (window.klPinUi) klPinUi(); if (window.klBar) klBar(); }
     })
     .catch(function () {});

@@ -1963,6 +1963,12 @@ function busyUi() {
   if (window.OB && OB.length) return true;
   return !!document.querySelector('.sh[style*="flex"], .pinm.on, body.evo, body.editing');
 }
+// load the new version for sure: a plain reload can get the old page back from
+// GitHub's cache for up to 10 minutes, so ask for the page with a new address
+function klUpdate() {
+  var v = window._newVer || Date.now();
+  location.replace(location.pathname + "?v=" + v + location.hash);
+}
 function chkVer() {
   if (location.protocol === "file:") return;
   fetch(location.pathname + "?u=" + Date.now(), { cache: "no-store" })
@@ -1974,7 +1980,8 @@ function chkVer() {
       // never reload in the middle of a running match; pick it up at the next pause/visit
       // update even mid-match (the clock is saved and resumes), but never while
       // something is open on screen or changes are still waiting to upload
-      if (m && m[1] !== VER && !busyUi()) location.reload();
+      if (m && m[1] !== VER) window._newVer = m[1];
+      if (m && m[1] !== VER && !busyUi()) klUpdate();
       else if (m && m[1] !== VER && !window._stale) { window._stale = 1; if (window.klPinUi) klPinUi(); if (window.klBar) klBar(); }
     })
     .catch(function () {});
@@ -7278,7 +7285,7 @@ function klBar() {
   var el = document.getElementById("kbar");
   if (!el) { el = document.createElement("div"); el.id = "kbar"; document.body.appendChild(el); }
   var msg = "", act = "";
-  if (window._stale) { msg = "⚠️ Fe update gdeed. El t7akom 2afel le7d ma t3mel update."; act = '<button onclick="location.reload()">Update</button>'; }
+  if (window._stale) { msg = "⚠️ Fe update gdeed. El t7akom 2afel le7d ma t3mel update."; act = '<button onclick="klUpdate()">Update</button>'; }
   else if (_health && window.klIsCtl && klIsCtl()) msg = "⚠️ Moshkela fel match: " + esc(_health.slice(0, 2).join(" · "));
   else if (!navigator.onLine) msg = "📴 Mafeesh net — el ta8yeerat mt5azzena 3al mobile" + (OB.length ? " (" + OB.length + ")" : "");
   else if (OB.length && OB[0].at && now() - OB[0].at > 15000) msg = "⏳ " + OB.length + " ta8yeer lessa mat ba3atoush";

@@ -329,7 +329,7 @@ function klBar() {
   var el = document.getElementById("kbar");
   if (!el) { el = document.createElement("div"); el.id = "kbar"; document.body.appendChild(el); }
   var msg = "", act = "";
-  if (window._stale) { msg = "⚠️ Fe update gdeed. El t7akom 2afel le7d ma t3mel update."; act = '<button onclick="location.reload()">Update</button>'; }
+  if (window._stale) { msg = "⚠️ Fe update gdeed. El t7akom 2afel le7d ma t3mel update."; act = '<button onclick="klUpdate()">Update</button>'; }
   else if (_health && window.klIsCtl && klIsCtl()) msg = "⚠️ Moshkela fel match: " + esc(_health.slice(0, 2).join(" · "));
   else if (!navigator.onLine) msg = "📴 Mafeesh net — el ta8yeerat mt5azzena 3al mobile" + (OB.length ? " (" + OB.length + ")" : "");
   else if (OB.length && OB[0].at && now() - OB[0].at > 15000) msg = "⏳ " + OB.length + " ta8yeer lessa mat ba3atoush";
