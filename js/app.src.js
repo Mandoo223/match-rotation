@@ -5757,6 +5757,8 @@ try { localStorage.removeItem("kl_owner"); } catch (e) {}
       if (SETUP.owner && SETUP.owner === myUid()) return true;
       var acc = myAcc && myAcc();
       if (acc && String(acc.email).toLowerCase() === "mandodoak12@gmail.com") return true;
+      // every approved organiser controls every match, like the admin
+      if (acc && localStorage.getItem("kl_org") === "1") return true;
       // no account / not an approved organiser = viewer only
       if (!locked()) return !!acc && localStorage.getItem("kl_org") === "1";
       var mine = localStorage.getItem(K);
@@ -7105,7 +7107,7 @@ document.addEventListener("click", function (e) {
 function klBigOk() {
   if (!(run || sec > 0)) return true;
   var a = window.myAcc && myAcc();
-  var boss = (SETUP && SETUP.owner && SETUP.owner === myUid()) || (a && String(a.email).toLowerCase() === "mandodoak12@gmail.com");
+  var boss = (SETUP && SETUP.owner && SETUP.owner === myUid()) || (a && String(a.email).toLowerCase() === "mandodoak12@gmail.com") || (a && localStorage.getItem("kl_org") === "1");
   if (!boss) klToast("El ta3deel el kbeer ba3d bedayet el match le sa7eb el match bas.", 1);
   return !!boss;
 }

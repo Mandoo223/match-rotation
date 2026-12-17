@@ -247,7 +247,7 @@ async function writeApi(req, env) {
   ]);
   const exists = name != null, isOrg = !!org;
   const creating = !exists && ops.length === 1 && ops[0].p === "" && ops[0].m === "PUT";
-  const may = admin || (creating && isOrg) || (owner && owner === me.uid) || open === true ||
+  const may = admin || isOrg || (owner && owner === me.uid) || open === true ||
     (pin && ed === pin) || (exists && !owner && !pin && isOrg);
   if (!may) return jres(req, 403, { err: "no control" });
   for (const o of ops) {

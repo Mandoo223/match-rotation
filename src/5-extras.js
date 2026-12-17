@@ -158,7 +158,7 @@ document.addEventListener("click", function (e) {
 function klBigOk() {
   if (!(run || sec > 0)) return true;
   var a = window.myAcc && myAcc();
-  var boss = (SETUP && SETUP.owner && SETUP.owner === myUid()) || (a && String(a.email).toLowerCase() === "mandodoak12@gmail.com");
+  var boss = (SETUP && SETUP.owner && SETUP.owner === myUid()) || (a && String(a.email).toLowerCase() === "mandodoak12@gmail.com") || (a && localStorage.getItem("kl_org") === "1");
   if (!boss) klToast("El ta3deel el kbeer ba3d bedayet el match le sa7eb el match bas.", 1);
   return !!boss;
 }
