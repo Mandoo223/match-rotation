@@ -31,10 +31,18 @@ async function getJ(path) {
   return r.ok ? r.json() : null;
 }
 
+// the list is only a summary and can be left behind; the match's own clock is the truth
+async function realClock(id, L) {
+  if (!L || L.arch || !(L.run || L.pt)) return L;
+  const c = await getJ("/matches/" + id + "/clock.json");
+  return c ? Object.assign({}, L, { run: !!c.run, base: c.base || 0, t0: c.t0 || 0 }) : L;
+}
+
 async function run(env) {
   const list = (await getJ("/list.json")) || {};
   const now = Date.now(), out = [];
-  for (const [id, L] of Object.entries(list)) {
+  for (const [id, L0] of Object.entries(list)) {
+    const L = await realClock(id, L0);
     if (!L || L.arch) continue;
     const mt = (L.mt || 5400), half = mt / 2;
     // ---- half time: whistle at 45', then "start the 2nd half" 10 min later
@@ -334,8 +342,15 @@ function checkMatch(setup, L, now) {
 async function health(env) {
   const list = (await getJ("/list.json")) || {};
   const now = Date.now();
-  for (const [id, L] of Object.entries(list)) {
-    if (!L || !L.run || L.arch) continue;
+  for (const [id, L0] of Object.entries(list)) {
+    const L = await realClock(id, L0);
+    if (!L || !L.run || L.arch) {
+      if (L0 && L0.run && !(L && L.run) && (await getJ("/health/" + id + ".json"))) {
+        const tok = await anonTok();
+        await fetch(FB + "/health/" + id + ".json?auth=" + tok, { method: "DELETE" });
+      }
+      continue;
+    }
     const setup = await getJ("/matches/" + id + "/setup.json");
     if (!setup) continue;
     const issues = checkMatch(setup, L, now);
