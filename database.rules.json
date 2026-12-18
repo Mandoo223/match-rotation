@@ -19,8 +19,8 @@
           },
           "subs": {
             "$k": {
-              ".write": "auth != null",
-              ".validate": "!newData.exists() || (newData.child('endpoint').isString() && newData.child('endpoint').val().length < 700)"
+              ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.child('u').val() === auth.uid && (!newData.exists() || newData.child('u').val() === auth.uid)))",
+              ".validate": "!newData.exists() || (newData.child('endpoint').isString() && newData.child('endpoint').val().length < 700 && newData.child('u').isString())"
             }
           },
           "rev": {
@@ -90,7 +90,10 @@
       },
       "subs": {
         ".read": false,
-        ".write": "auth != null"
+        "$k": {
+          ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.child('u').val() === auth.uid && (!newData.exists() || newData.child('u').val() === auth.uid)))",
+          ".validate": "!newData.exists() || (newData.child('endpoint').isString() && newData.child('endpoint').val().length < 700 && newData.child('u').isString())"
+        }
       },
       "nstate": {
         ".read": true,
@@ -127,9 +130,9 @@
       "errc": {
         "$v": {
           ".read": true,
-          "$k": {
-            ".write": "auth != null && !data.exists()",
-            ".validate": "newData.val() === true"
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.val() === 'a' || (newData.val() === 'o' && ((auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true) || root.child('m/orgs/' + auth.uid).exists()))"
           }
         }
       },

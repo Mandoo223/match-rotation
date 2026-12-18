@@ -81,6 +81,9 @@ var KW = "https://koralog-push.mandodoak12.workers.dev/api/write";
       u.match(/firebaseio\.com\/m\/(matches|list)\/([\w-]+)(\/[^?]*)?\.json/);
     if (!hit) return direct(u, o);
     var mid = hit[2], rest = (hit[3] || "").replace(/^\//, "");
+    // notification sign-ups go straight to the database: any viewer may add
+    // their own phone, and the database rules stop them touching anyone else's
+    if (hit[1] === "matches" && /^subs\//.test(rest)) return direct(u, o);
     var p = hit[1] === "list" ? "@list" + (rest ? "/" + rest : "") : rest;
     var v = null;
     try { v = o.body == null ? null : JSON.parse(o.body); } catch (e) { return direct(u, o); }

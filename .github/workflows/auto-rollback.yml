@@ -1,6 +1,9 @@
 # Every 20 minutes: if the version that is live now is crashing on people's
-# phones (15+ error reports in its first 3 hours), put the previous release
-# back on the live site and open an issue saying why.
+# phones (15+ phones reporting errors in its first 3 hours, at least one of
+# them an organiser's), put the previous release back on the live site and
+# open an issue saying why. Each phone counts once per version. Anyone can
+# open the site, so reports from visitors alone only open an issue: nobody
+# can roll the site back just by sending fake reports.
 name: Auto rollback
 on:
   schedule:
@@ -25,13 +28,20 @@ jobs:
           git fetch --tags -f -q
           V=$(grep -o 'var VER="[0-9]*"' index.html | grep -o '[0-9]*')
           if git tag -l "rolledback-$V" | grep -q .; then echo "already rolled back $V"; exit 0; fi
-          N=$(curl -fsS "https://match-rotation-default-rtdb.firebaseio.com/m/errc/$V.json?shallow=true" | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d or {}))")
+          # one entry per phone: "o" from an organiser's phone (the database rules check it), anything else from a visitor
+          read N O <<< "$(curl -fsS "https://match-rotation-default-rtdb.firebaseio.com/m/errc/$V.json" | python3 -c "import json,sys;d=json.load(sys.stdin) or {};print(len(d), sum(1 for x in d.values() if x == 'o'))")"
           AGE=$(( $(date +%s) - $(git log -1 --format=%ct) ))
-          echo "live v$V: $N crash reports, released ${AGE}s ago"
+          echo "live v$V: $N phones reported errors ($O organisers), released ${AGE}s ago"
           if [ "$N" -lt 15 ] || [ "$AGE" -gt 10800 ]; then exit 0; fi
+          if [ "$O" -lt 1 ]; then
+            if git tag -l "flagged-$V" | grep -q .; then echo "already flagged $V"; exit 0; fi
+            git tag -f "flagged-$V" && git push -f origin "flagged-$V"
+            gh issue create --title "v$V: $N visitors reported errors (no organisers)" --body "$N phones reported errors on v$V in its first hours, but none of them was an organiser's, so the site was NOT rolled back automatically (visitor reports could be fake). Check App errors in the Organisers screen. If it really is broken, put the previous release-* tag back on main by hand."
+            exit 0
+          fi
           PREV=$(git tag -l 'release-*' --sort=-v:refname | grep -v "release-$V$" | head -1)
           [ -z "$PREV" ] && { echo "no previous release"; exit 0; }
           echo "rolling back to $PREV"
           git tag -f "rolledback-$V" && git push -f origin "rolledback-$V"
           git push -f origin "$PREV^{commit}:refs/heads/main"
-          gh issue create --title "Auto rollback: v$V crashed $N times" --body "The live site was put back to $PREV because v$V sent $N crash reports in its first hours. Check App errors in the Organisers screen, fix on dev, and push again."
+          gh issue create --title "Auto rollback: v$V crashed $N times" --body "The live site was put back to $PREV because $N phones ($O of them organisers) reported errors on v$V in its first hours. Check App errors in the Organisers screen, fix on dev, and push again."

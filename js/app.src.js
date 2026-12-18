@@ -2066,9 +2066,19 @@ function subKey(sub) {
   return "s" + (h >>> 0);
 }
 function saveSub(sub) {
+  if (!MID) return;
   var j = sub.toJSON();
   j.t = Date.now();
-  rput((LEG ? "../subs/" : "subs/") + subKey(sub), j);
+  // The database only lets a phone add or change its own subscription, so it
+  // goes straight there tagged with this phone's sign-in (u). If the save is
+  // refused (this phone saved it earlier under an older sign-in) nothing is
+  // lost: the saved subscription keeps working, so no "no control" message.
+  authGet().then(function () {
+    var u = myUid();
+    if (!u) return;
+    j.u = u;
+    fetch((LEG ? FB + "/subs/" : DB + "/subs/") + subKey(sub) + ".json", { method: "PUT", body: JSON.stringify(j) }).catch(function () {});
+  });
 }
 function sameKey(s) {
   try {
@@ -7362,7 +7372,7 @@ try {
 
 /* ---------- error monitoring: every crash on any phone is reported (max 5 per visit) ---------- */
 (function () {
-  var sent = 0, seen = {};
+  var sent = 0, seen = {}, counted = 0;
   function rep(msg, where) {
     try {
       msg = String(msg || "").slice(0, 300);
@@ -7371,8 +7381,23 @@ try {
       seen[msg] = 1; sent++;
       var e = { msg: msg, where: String(where || "").slice(0, 300), v: typeof VER !== "undefined" ? VER : "", dev: window.klDevName ? klDevName() : "", m: MID || "", at: { ".sv": "timestamp" } };
       fetch(FB + "/errs/" + Date.now() + Math.floor(Math.random() * 90 + 10) + ".json", { method: "PUT", body: JSON.stringify(e) }).catch(function () {});
-      // public counter per version (no details): the auto-rollback watches it
-      fetch(FB + "/errc/" + (typeof VER !== "undefined" ? VER : "0") + "/" + Date.now() + Math.floor(Math.random() * 900 + 100) + ".json", { method: "PUT", body: "true" }).catch(function () {});
+      // public counter per version (no details): the auto-rollback watches it.
+      // One mark per phone per version, under its sign-in; "o" = an organiser's
+      // phone (the database checks it), "a" = anyone else. Only organiser
+      // crashes can roll the site back on their own.
+      if (!counted) {
+        counted = 1;
+        var cv = typeof VER !== "undefined" ? VER : "0";
+        (window.authGet ? authGet() : Promise.resolve()).then(function () {
+          var u = window.myUid && myUid();
+          if (!u) return;
+          var cu = FB + "/errc/" + cv + "/" + u + ".json";
+          var org = (window.isAdmin && isAdmin()) || localStorage.getItem("kl_org") === "1";
+          return fetch(cu, { method: "PUT", body: org ? '"o"' : '"a"' }).then(function (r) {
+            if (!r.ok && org) return fetch(cu, { method: "PUT", body: '"a"' });
+          });
+        }).catch(function () {});
+      }
     } catch (x) {}
   }
   window.addEventListener("error", function (ev) { rep(ev.message, (ev.filename || "").split("/").pop() + ":" + ev.lineno + ":" + ev.colno); });

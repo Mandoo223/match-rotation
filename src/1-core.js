@@ -2065,9 +2065,19 @@ function subKey(sub) {
   return "s" + (h >>> 0);
 }
 function saveSub(sub) {
+  if (!MID) return;
   var j = sub.toJSON();
   j.t = Date.now();
-  rput((LEG ? "../subs/" : "subs/") + subKey(sub), j);
+  // The database only lets a phone add or change its own subscription, so it
+  // goes straight there tagged with this phone's sign-in (u). If the save is
+  // refused (this phone saved it earlier under an older sign-in) nothing is
+  // lost: the saved subscription keeps working, so no "no control" message.
+  authGet().then(function () {
+    var u = myUid();
+    if (!u) return;
+    j.u = u;
+    fetch((LEG ? FB + "/subs/" : DB + "/subs/") + subKey(sub) + ".json", { method: "PUT", body: JSON.stringify(j) }).catch(function () {});
+  });
 }
 function sameKey(s) {
   try {
