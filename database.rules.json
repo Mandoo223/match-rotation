@@ -60,8 +60,19 @@
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
           ".write": "auth != null && (auth.uid === $uid || (auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true))",
-          ".validate": "!newData.exists() || (newData.child('email').isString() && newData.child('email').val().length < 120 && (!newData.child('name').exists() || newData.child('name').val().length < 60) && (!newData.child('device').exists() || newData.child('device').val().length < 80))"
+          ".validate": "!newData.exists() || (newData.child('email').isString() && auth.token.email != null && auth.token.email_verified === true && newData.child('email').val().toLowerCase() === auth.token.email.toLowerCase() && newData.child('email').val().length < 120 && (!newData.child('name').exists() || newData.child('name').val().length < 60) && (!newData.child('device').exists() || newData.child('device').val().length < 80))"
         }
+      },
+      "asubs": {
+        ".read": false,
+        "$k": {
+          ".write": "auth != null && auth.token.email === 'mandodoak12@gmail.com' && auth.token.email_verified === true",
+          ".validate": "!newData.exists() || (newData.child('endpoint').isString() && newData.child('endpoint').val().length < 700)"
+        }
+      },
+      "orgnote": {
+        ".read": false,
+        ".write": false
       },
       "roster": {
         ".read": true,

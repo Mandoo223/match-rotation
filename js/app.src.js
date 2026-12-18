@@ -6895,6 +6895,7 @@ function orgOk() {
     if (!b) return;
     if (b.dataset.a === "x") return M.classList.remove("on");
     if (b.dataset.a === "in") { M.classList.remove("on"); return window.klAccount(); }
+    if (b.dataset.a === "oal") return ownerAlerts(b);
     if (b.dataset.a === "req") {
       fetch(FB + "/orgreq/" + myUid() + ".json", { method: "PUT", body: JSON.stringify({ email: myAcc().email, device: klDevName(), at: Date.now() }) })
         .then(function () { b.textContent = "Sent ✓"; b.disabled = true; });
@@ -6930,6 +6931,9 @@ function orgOk() {
         (pend.length ? pend.map(function (u) { return row(u, R[u], '<button data-u="' + u + '" data-do="no" class="orgn">✕</button><button data-u="' + u + '" data-do="ok" class="orgy">✓ Approve</button>'); }).join("") : '<p class="mpe">No requests.</p>') +
         '<h3 class="memh">Approved (' + Object.keys(O).length + ")</h3>" +
         (Object.keys(O).length ? Object.keys(O).map(function (u) { return row(u, O[u], '<button data-u="' + u + '" data-do="rm" class="orgn">Remove</button>'); }).join("") : '<p class="mpe">Only you for now.</p>') +
+        '<h3 class="memh">Alerts</h3><div class="orgr"><div><b>New requests</b><small>' +
+        (alertsOn() ? "This phone gets a notification as soon as someone asks." : "Get a notification on this phone as soon as someone asks.") +
+        '</small></div><div class="orgb"><button data-a="oal" class="orgy">' + (alertsOn() ? "🔔 On ✓" : "🔔 Turn on") + "</button></div></div>" +
         '<h3 class="memh">App errors</h3><div id="kerrs"><p class="mpe">Loading…</p></div><h3 class="memh">Database</h3><div id="kuse"><p class="mpe">Measured every night.</p></div>';
       gate(h);
       if (window.klUsage) klUsage(document.getElementById("kuse"));
@@ -6941,7 +6945,51 @@ function orgOk() {
       }).catch(function () {});
     });
   }
+  // owner alerts: this phone's push subscription is kept under /asubs, and the
+  // push server announces every new access request to it (push/worker.js orgAlerts)
+  function alertsOn() { return localStorage.getItem("kl_oalert") === "1" && "Notification" in window && Notification.permission === "granted"; }
+  function saveOwnerSub(s) {
+    var j = s.toJSON();
+    j.t = Date.now();
+    return fetch(FB + "/asubs/" + subKey(s) + ".json", { method: "PUT", body: JSON.stringify(j) }).then(function (r) {
+      if (!r.ok) throw new Error("could not save (" + r.status + ")");
+    });
+  }
+  function ownerAlerts(b) {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      b.textContent = isIOS && !standalone ? "Add to Home Screen first" : "Not on this browser";
+      return;
+    }
+    if (Notification.permission === "denied") { b.textContent = "Blocked in site settings"; return; }
+    b.disabled = true;
+    b.textContent = "Turning on…";
+    var pp = Notification.permission === "granted" ? Promise.resolve("granted") : new Promise(function (res) {
+      var r = Notification.requestPermission(res);
+      if (r && r.then) r.then(res);
+    });
+    pp.then(function (p) {
+      if (p !== "granted") throw new Error("permission not given");
+      return navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; });
+    })
+      .then(freshSub)
+      .then(saveOwnerSub)
+      .then(function () {
+        try { localStorage.setItem("kl_oalert", "1"); } catch (e) {}
+        b.textContent = "🔔 On ✓";
+        b.disabled = false;
+      })
+      .catch(function () {
+        b.textContent = "🔔 Try again";
+        b.disabled = false;
+      });
+  }
   if (isAdmin()) {
+    // the phone's subscription can change: keep the saved copy current
+    if (alertsOn() && "serviceWorker" in navigator)
+      navigator.serviceWorker.ready.then(function (r) { return r.pushManager && r.pushManager.getSubscription(); })
+        .then(function (s) { if (s && sameKey(s)) return saveOwnerSub(s); }).catch(function () {});
+    // opened from an alert: go straight to the requests
+    if (/[?&]org=1\b/.test(location.search)) setTimeout(panel, 300);
     var ob = document.createElement("button");
     ob.className = "accb orgbt";
     ob.textContent = "🛡 Organisers";

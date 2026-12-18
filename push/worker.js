@@ -16,7 +16,7 @@ const PUB = "BGstPtaJRKihdbFVJMY-3E9CixSXsnhu3CmdwtCy3UETW8lfOhOxQCe8tKEmgCT4cgd
 
 export default {
   async scheduled(_ev, env, ctx) {
-    ctx.waitUntil(Promise.all([run(env), health(env).catch(() => {})]));
+    ctx.waitUntil(Promise.all([run(env), health(env).catch(() => {}), orgAlerts(env).catch(() => {})]));
   },
   // notifications only come from the schedule; the only public endpoint is the checked write API
   async fetch(req, env) {
@@ -363,3 +363,71 @@ async function health(env) {
     });
   }
 }
+
+
+/* ======================================================================
+   Owner alerts (every minute): when someone asks to become an organiser,
+   send a push to the owner's phones (the ones the owner turned on in the
+   Organisers screen, saved under /m/asubs). /m/orgnote remembers who was
+   already announced so each request is announced once. Someone who asks
+   again is announced again only after 6 hours, and the owner gets at most
+   one alert every 5 minutes (several new requests go into one alert).
+   ====================================================================== */
+const ALERT_GAP = 5 * 60 * 1000, ASK_AGAIN = 6 * 3600 * 1000;
+// pure: which requests to announce now, and which remembered ones are handled
+export function pickNew(R, O, N, now) {
+  R = R || {}; O = O || {}; N = N || {};
+  const pend = Object.keys(R).filter((u) => R[u] && typeof R[u] === "object" && !O[u]);
+  const fresh = pend.filter((u) => {
+    const s = N[u];
+    if (!s || typeof s !== "object") return true;
+    return s.at !== R[u].at && now - (+s.t || 0) >= ASK_AGAIN;
+  });
+  const drop = Object.keys(N).filter((u) => u !== "_last" && !pend.includes(u));
+  const wait = !!fresh.length && now - (+N._last || 0) < ALERT_GAP;
+  return { fresh: wait ? [] : fresh, drop };
+}
+const cut = (s, n) => { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+export function alertMsg(R, fresh, now) {
+  const who = (u) => cut(R[u].name || R[u].email || "Someone", 40);
+  if (fresh.length === 1) {
+    const x = R[fresh[0]];
+    return {
+      title: "🛡 New organiser request",
+      body: who(fresh[0]) + " asked to create matches" + (x.name && x.email ? "\n" + cut(x.email, 80) : "") + "\nOpen KoraLog to approve or refuse.",
+      id: "orgreq-" + now, url: "./?org=1",
+    };
+  }
+  const names = fresh.slice(0, 3).map(who).join(", ") + (fresh.length > 3 ? " and " + (fresh.length - 3) + " more" : "");
+  return { title: "🛡 " + fresh.length + " new organiser requests", body: names + "\nOpen KoraLog to approve or refuse.", id: "orgreq-" + now, url: "./?org=1" };
+}
+export async function orgAlerts(env, now = Date.now()) {
+  if (!env.FB_SECRET || !env.VAPID_PRIVATE_D) return null;
+  const [R, N] = await Promise.all([sget(env, "/orgreq"), sget(env, "/orgnote")]);
+  if (!R && !N) return null;
+  const O = R ? await sget(env, "/orgs") : null;
+  const { fresh, drop } = pickNew(R, O, N, now);
+  const patch = {};
+  for (const u of drop) patch[u] = null;
+  let sent = 0;
+  if (fresh.length) {
+    const S = (await sget(env, "/asubs")) || {};
+    const text = JSON.stringify(alertMsg(R, fresh, now));
+    await Promise.all(Object.entries(S).map(async ([k, s]) => {
+      if (!s || !s.endpoint || !s.keys) return;
+      try {
+        const r = await sendPush(env, s, text);
+        if (r.ok) sent++;
+        else if (r.status === 404 || r.status === 410) await sput(env, "/asubs/" + k, "DELETE"); // phone unsubscribed
+      } catch (e) {}
+    }));
+    // only remember what actually reached a phone, so nothing is lost while alerts are off
+    if (sent) {
+      for (const u of fresh) patch[u] = { at: R[u].at == null ? null : R[u].at, t: now };
+      patch._last = now;
+    }
+  }
+  if (Object.keys(patch).length) await sput(env, "/orgnote", "PATCH", patch);
+  return { fresh, drop, sent };
+}
+

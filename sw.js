@@ -1,15 +1,15 @@
 var DB = "https://match-rotation-default-rtdb.firebaseio.com/m/notify.json";
-var CN = "kl-v248",
+var CN = "kl-v249",
   SHELL = [
     "./",
     "index.html",
-    "style.min.css?v=248",
-    "js/boot.js?v=248",
-    "js/rotation.js?v=248",
-    "js/app.js?v=248",
-  "js/welcome.js?v=248",
-  "js/tour.js?v=248",
-  "js/qrcode.js?v=248",
+    "style.min.css?v=249",
+    "js/boot.js?v=249",
+    "js/rotation.js?v=249",
+    "js/app.js?v=249",
+  "js/welcome.js?v=249",
+  "js/tour.js?v=249",
+  "js/qrcode.js?v=249",
     "manifest.json",
     "icon-192.png",
     "logo.jpg",
@@ -120,18 +120,24 @@ self.addEventListener("push", function (e) {
         renotify: true,
         vibrate: [400, 120, 400, 120, 600],
         requireInteraction: true,
+        // where a tap should take the phone (e.g. the owner's Organisers screen)
+        data: { url: n.url || "./" },
       });
     }),
   );
 });
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
+  var to = (e.notification.data && e.notification.data.url) || "./";
+  if (!/^\.\/(\?[\w=&-]*)?$/.test(to)) to = "./"; // only pages of this app
   e.waitUntil(
     self.clients.matchAll({ type: "window" }).then(function (cs) {
       for (var i = 0; i < cs.length; i++) {
+        if (to !== "./" && "navigate" in cs[i])
+          return cs[i].navigate(to).then(function (c) { return c && c.focus(); }, function () { return self.clients.openWindow(to); });
         if ("focus" in cs[i]) return cs[i].focus();
       }
-      return self.clients.openWindow("./");
+      return self.clients.openWindow(to);
     }),
   );
 });
