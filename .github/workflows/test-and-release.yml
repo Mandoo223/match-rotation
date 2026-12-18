@@ -52,6 +52,8 @@ jobs:
         run: npm run lint
       - name: Rotation engine
         run: node tests/rotation_test.js
+      - name: Owner alerts for access requests
+        run: node tests/org_alert_test.mjs
   chrome:
     runs-on: ubuntu-latest
     timeout-minutes: 20
