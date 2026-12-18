@@ -6,7 +6,7 @@
 // Secrets (wrangler secret put …):
 //   VAPID_PRIVATE_D  – private key "d" (base64url)
 //   VAPID_PUBLIC     – public key (base64url, same as VPUB in js/app.js)
-//   VAPID_SUBJECT    – "mailto:you@example.com"
+//   VAPID_SUBJECT    – contact for the push services: an https URL or "mailto:…" (set in wrangler.toml)
 //   FB_SECRET        – Firebase Realtime Database secret: lets this worker write
 //                      matches for the app after checking who is asking (see /api/write)
 
@@ -142,7 +142,7 @@ async function vapidAuth(env, endpoint) {
   );
   const aud = new URL(endpoint).origin;
   const h = b64u(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
-  const p = b64u(enc.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT || "mailto:koralog@example.com" })));
+  const p = b64u(enc.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT || "https://mandoo223.github.io" })));
   const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(h + "." + p));
   return "vapid t=" + h + "." + p + "." + b64u(sig) + ", k=" + (env.VAPID_PUBLIC || PUB);
 }

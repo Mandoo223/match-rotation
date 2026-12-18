@@ -7,5 +7,6 @@ crons = ["* * * * *"]
 
 [vars]
 VAPID_PUBLIC = "BGstPtaJRKihdbFVJMY-3E9CixSXsnhu3CmdwtCy3UETW8lfOhOxQCe8tKEmgCT4cgdZ0C4TpiaZNGutkZuKW6g"
-VAPID_SUBJECT = "mailto:koralog@example.com"
+# Contact the push services (Apple, Google, Mozilla) can use about this sender: an https URL or a mailto: address.
+VAPID_SUBJECT = "https://mandoo223.github.io"
 # VAPID_PRIVATE_D is a secret:  npx wrangler secret put VAPID_PRIVATE_D
