@@ -7,14 +7,18 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-# a newer push replaces an older run still in progress (the newer commit includes it)
+# a newer push replaces an older run still in progress (the newer commit includes it);
+# a test run started by hand on another branch gets its own group and never cancels dev
 concurrency:
-  group: release-dev
+  group: release-${{ github.ref_name }}
   cancel-in-progress: true
 jobs:
+  # Safari's engine (WebKit) through Playwright on a normal Linux machine.
+  # It used to run on a Mac, but GitHub often had no Mac free, so the job
+  # waited 15 minutes, gave up, and the whole run showed as failed.
   safari:
-    runs-on: macos-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,12 +26,12 @@ jobs:
           python-version: "3.12"
       - uses: actions/cache@v4
         with:
-          path: ~/Library/Caches/ms-playwright
+          path: ~/.cache/ms-playwright
           key: pw-webkit-${{ runner.os }}
       - name: Install
         run: |
           pip install playwright pillow
-          python -m playwright install webkit
+          python -m playwright install --with-deps webkit
       - name: Smoke test (Safari)
         run: KL_BROWSER=webkit python tests/smoke_test.py
       - name: A whole match start to finish (Safari)
@@ -84,7 +88,7 @@ jobs:
         with:
           name: visual-out
           path: tests/visual/out
-  # slower checks (Safari on a Mac, clicking every button, screenshots) run at the
+  # slower checks (Safari, clicking every button, screenshots) run at the
   # same time but don't hold the release back; a failure shows red on GitHub
   # and the auto-rollback still watches real errors on phones
   slow:
@@ -112,6 +116,8 @@ jobs:
         run: python tests/${{ matrix.t }}.py
   release:
     needs: [quick, chrome]
+    # only dev goes live; a test run started by hand on another branch stops before this
+    if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
