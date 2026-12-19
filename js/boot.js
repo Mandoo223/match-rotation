@@ -274,12 +274,20 @@ function _boot() {
     });
   } else bootApp();
 }
-Promise.race([
-  authGet(),
-  new Promise(function (r) {
-    setTimeout(r, 6000);
-  }),
-]).then(_boot);
+// Open fast: if this phone already knows the match, start the app right away
+// (sign-in and fresh data follow in the background). Only a match never opened
+// before waits for the network, and never more than a few seconds.
+(function () {
+  var cached = null;
+  try { if (MID && !LEG) cached = JSON.parse(localStorage.getItem("klc_" + FB + "/matches/" + MID + "/setup.json") || "null"); } catch (e) {}
+  var a = authGet();
+  if (cached || (!MID && !LEG)) {
+    if (cached) { SETUP = cached; bootApp(); getJ(FB + "/matches/" + MID + "/setup.json"); }
+    else bootApp();
+    return;
+  }
+  Promise.race([a, new Promise(function (r) { setTimeout(r, 3000); })]).then(_boot);
+})();
 
 /* Auto-update: when the app comes back to the screen, reload if a newer version is published. */
 (function () {
