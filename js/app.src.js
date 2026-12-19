@@ -3285,8 +3285,12 @@ function initHome() {
     window.scrollTo(0, 0);
   };
   $("cback").onclick = function () {
+    klDraftSave();
     $("cv").hidden = true;
     $("hv").hidden = false;
+    var old = document.querySelector(".kdraft");
+    if (old) old.remove();
+    else { var hl = $("hl"); if (hl) hl.insertAdjacentHTML("afterbegin", klDraftCard()); }
   };
   $("gkt").onclick = function (e) {
     var b = e.target.closest("button");
@@ -3953,6 +3957,7 @@ function initHome() {
         }).catch(function () {});
       })
       .then(function () {
+        klDraftClear();
         location.hash = "m=" + id;
         location.reload();
       })
@@ -4200,6 +4205,72 @@ $("eda").onclick = function () {
     if (inp) inp.focus();
   }
 };
+
+/* ---------- draft: an unfinished new match is kept on this phone ---------- */
+function klDraftNames() {
+  var n = 0;
+  ["w", "b"].forEach(function (t) { CR.teams[t].pl.forEach(function (p) { if (p.n && p.n.trim()) n++; }); });
+  return n;
+}
+function klDraftSave() {
+  if (window._practice || $("cv").hidden) return;
+  try {
+    if (!klDraftNames()) return;
+    localStorage.setItem("kl_draft", JSON.stringify({ at: Date.now(), cr: CR, name: $("cname").value, by: $("cby").value }));
+  } catch (e) {}
+}
+function klDraftClear() {
+  try { localStorage.removeItem("kl_draft"); } catch (e) {}
+}
+function klDraftGet() {
+  try {
+    var d = JSON.parse(localStorage.getItem("kl_draft") || "null");
+    if (!d || !d.cr || !d.cr.teams || Date.now() - d.at > 30 * 864e5) return null;
+    return d;
+  } catch (e) { return null; }
+}
+function klDraftCard() {
+  var d = klDraftGet();
+  if (!d) return "";
+  var n = 0;
+  ["w", "b"].forEach(function (t) { (d.cr.teams[t].pl || []).forEach(function (p) { if (p.n && p.n.trim()) n++; }); });
+  if (!n) return "";
+  var ago = Math.round((Date.now() - d.at) / 60000);
+  ago = ago < 1 ? "just now" : ago < 60 ? ago + " min ago" : ago < 1440 ? Math.round(ago / 60) + " h ago" : Math.round(ago / 1440) + " days ago";
+  return '<div class="kdraft"><div><b>📝 Draft' + (d.name ? ": " + esc(d.name) : "") + "</b><small>" + n + " players · " + ago + '</small></div><button data-dr="go">Continue</button><button data-dr="x" class="kdx" aria-label="Discard">✕</button></div>';
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-dr]");
+  if (!b) return;
+  if (b.dataset.dr === "x") {
+    if (!confirm2()) return;
+    klDraftClear();
+    var c = b.closest(".kdraft");
+    if (c) c.remove();
+    return;
+  }
+  var d = klDraftGet();
+  if (!d) return;
+  Object.keys(d.cr).forEach(function (k) { CR[k] = d.cr[k]; });
+  $("hnew").click();
+  $("cname").value = d.name || "";
+  $("cby").value = d.by || $("cby").value;
+  try { crRender(); } catch (x) {}
+});
+function confirm2() { try { return window.confirm("Delete this draft?"); } catch (e) { return true; } }
+// whatever draws the home list, keep the draft card on top of it
+(function () {
+  var hl = document.getElementById("hl");
+  if (!hl || MID) return;
+  var put = function () {
+    if (hl.querySelector(".kdraft") || /Loading/.test(hl.textContent)) return;
+    hl.insertAdjacentHTML("afterbegin", klDraftCard());
+  };
+  new MutationObserver(put).observe(hl, { childList: true });
+  put();
+})();
+setInterval(klDraftSave, 2000);
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") klDraftSave(); });
 /* ===== 3-events.js ===== */
 // KoraLog: in-match actions — injury, late arrival, swaps, check-in, edit team
 /* ---------- injury / late arrival ---------- */

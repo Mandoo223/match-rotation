@@ -3728,3 +3728,8 @@ body.ui2 .bnav{border-radius:24px}
 .krp .rpk i.y{background:#f2c200}.krp .rpk i.r{background:#e5484d}.krp .rpk i.i,.krp .rpk i.ib{background:#ff8a8e}.krp .rpk i.pk{background:#60a5fa}
 .krp .rpe{min-height:64px;font-size:14px;line-height:1.7}.krp .rpe em{font-style:normal;color:var(--mute);display:inline-block;min-width:34px}
 .krp .rpl{width:100%;margin-top:8px;min-height:44px;border-radius:14px;border:1px solid rgba(241,210,122,.35);background:rgba(241,210,122,.08);color:#f1d27a;font-weight:800}
+
+.kdraft{display:flex;align-items:center;gap:10px;padding:14px 16px;margin-bottom:12px;border-radius:20px;border:1px dashed rgba(241,210,122,.45);background:rgba(241,210,122,.06)}
+.kdraft>div{flex:1;min-width:0}.kdraft b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kdraft small{color:var(--mute);font-size:12px}
+.kdraft button{min-height:40px;padding:0 16px;border-radius:12px;border:0;background:#f1d27a;color:#1a1408;font-weight:800}
+.kdraft .kdx{background:transparent;color:var(--mute);padding:0 8px;font-size:16px}
