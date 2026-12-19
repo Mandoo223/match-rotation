@@ -235,7 +235,9 @@ function tooMany(uid) {
   return a.length > 40;
 }
 // paths a phone may change inside a match
-const OKP = /^(clock|plan|rev|ev|ev\/[\w-]+|hist\/\d+|upd\/[\w]+|subs\/[\w-]+|setup\/(plan|players|open|arch|pin|locked|name|f|iv|ms|rg|size|pos|xy|by|at)|)$/;
+// paths a phone may change inside a match: any normal key path (who may change
+// the match at all is checked above; owner/open have their own extra checks)
+const OKP = /^[\w-]+(\/[\w-]+)*$|^$/;
 async function writeApi(req, env) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
   if (req.method !== "POST") return jres(req, 405, { err: "POST only" });
@@ -260,14 +262,15 @@ async function writeApi(req, env) {
   if (!may) return jres(req, 403, { err: "no control" });
   for (const o of ops) {
     const p = String(o.p == null ? "" : o.p), m = o.m || "PUT";
-    if (p === "@list" || p.indexOf("@list/") === 0) { if (!/^@list(\/(arch|run|base|t0|sk|sw|name|by|at|f|size|mt))?$/.test(p)) return jres(req, 400, { err: "path " + p }); continue; }
+    if (p === "@list" || p.indexOf("@list/") === 0) { if (!/^@list(\/[\w-]+)?$/.test(p)) return jres(req, 400, { err: "path " + p }); continue; }
     if (!["PUT", "PATCH", "DELETE"].includes(m) || !OKP.test(p)) return jres(req, 400, { err: "path " + p });
     if (p === "" && m !== "PATCH" && !creating && !admin) return jres(req, 403, { err: "whole match" });
     if (m === "DELETE" && p === "") return jres(req, 403, { err: "delete match" });
     if (m === "PATCH" && o.v && typeof o.v === "object") {
       for (const k of Object.keys(o.v)) if (!OKP.test(k)) return jres(req, 400, { err: "path " + k });
     }
-    if (p === "setup/open" && !(admin || (owner && owner === me.uid))) return jres(req, 403, { err: "owner only" });
+    if ((p === "setup/open" || p === "setup/owner") && !(admin || (owner && owner === me.uid) || (p === "setup/owner" && !owner))) return jres(req, 403, { err: "owner only" });
+    if (m === "PATCH" && o.v && typeof o.v === "object" && ("setup/open" in o.v || "setup/owner" in o.v) && !(admin || (owner && owner === me.uid))) return jres(req, 403, { err: "owner only" });
     if (creating) o.v = Object.assign({}, o.v, { setup: Object.assign({}, o.v && o.v.setup, { owner: me.uid }) });
   }
   // the rotation is versioned: a save must carry exactly the next number

@@ -92,7 +92,9 @@ var KW = "https://koralog-push.mandodoak12.workers.dev/api/write";
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ tok: AUTH, mid: mid, ops: [{ p: p, m: m, v: v }] }),
     }).then(function (r) {
-      if (r.status === 503 || r.status === 404) return direct(u, o);
+      // worker not ready / doesn't know this kind of change / failed: write directly
+      // (the database rules still decide) so nothing is ever lost
+      if (r.status === 503 || r.status === 404 || r.status === 400 || r.status === 502 || r.status === 429 || r.status >= 500) return direct(u, o);
       // 403 = no control, 409 = someone saved a newer version: the app treats both like a refused write
       if (r.status === 403 || r.status === 409) return new Response("null", { status: 401 });
       return r;
