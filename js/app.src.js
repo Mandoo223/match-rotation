@@ -7101,7 +7101,8 @@ function pkWin() {
     if (sb + (5 - nb) < sa) return "White win on penalties 🏆";
   }
   if (na === nb && na >= 5 && sa !== sb) return (sa > sb ? "White" : "Black") + " win on penalties 🏆";
-  return "White " + sa + "/" + n + " · Black " + sb + "/" + n;
+  // like the real thing: 5 kicks each, then one each (sudden death)
+  return "White " + sa + " – " + sb + " Black · " + (na >= 5 && nb >= 5 ? "sudden death" : "kicks " + na + "/5 – " + nb + "/5");
 }
 (function () {
   var ctl = document.querySelector(".ctl");
