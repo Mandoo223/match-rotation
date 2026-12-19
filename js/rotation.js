@@ -468,7 +468,7 @@ function genTeam(players, POSL, trials, pre, opt) {
                         return (
                           a +
                           cnt[n] * 10 +
-                          (g < GAP ? (GAP - g) * 9 : 0) +
+                          (g < GAP ? (GAP - g) * 25 : 0) +
                           ((k * 90) / NP === 40
                             ? hist.every(function (hh) {
                                 return POSL.some(function (qq) {
@@ -793,7 +793,7 @@ function genTeam(players, POSL, trials, pre, opt) {
         spread * 8 +
         zero * 30 +
         fxp * 80 +
-        gp * 6 +
+        gp * 30 +
         one * 15 +
         MV * 35;
       if (!best || cost < best.cost) best = { cost: cost, hist: hist };
