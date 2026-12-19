@@ -1,15 +1,15 @@
 var DB = "https://match-rotation-default-rtdb.firebaseio.com/m/notify.json";
-var CN = "kl-v253",
+var CN = "kl-v254",
   SHELL = [
     "./",
     "index.html",
-    "style.min.css?v=253",
-    "js/boot.js?v=253",
-    "js/rotation.js?v=253",
-    "js/app.js?v=253",
-  "js/welcome.js?v=253",
-  "js/tour.js?v=253",
-  "js/qrcode.js?v=253",
+    "style.min.css?v=254",
+    "js/boot.js?v=254",
+    "js/rotation.js?v=254",
+    "js/app.js?v=254",
+  "js/welcome.js?v=254",
+  "js/tour.js?v=254",
+  "js/qrcode.js?v=254",
     "manifest.json",
     "icon-192.png",
     "logo.jpg",
@@ -51,29 +51,47 @@ self.addEventListener("fetch", function (e) {
   if (q.method !== "GET") return;
   var u = new URL(q.url);
   if (u.origin === location.origin) {
-    e.respondWith(
-      fetch(q, q.mode === "navigate" ? { cache: "no-cache" } : undefined)
-        .then(function (r) {
-          if (r && r.ok) {
-            var c = r.clone();
-            caches.open(CN).then(function (ca) {
-              ca.put(u.search ? new Request(u.origin + u.pathname) : q, c);
-            });
-          }
-          return r;
-        })
-        .catch(function () {
-          return caches.match(q, { ignoreSearch: true }).then(function (m) {
-            return (
-              m ||
-              (q.mode === "navigate"
-                ? caches.match("index.html")
-                : undefined) ||
-              Response.error()
-            );
+    // versioned files (app.js?v=253 …) never change: serve the saved copy instantly
+    if (/[?&]v=\d/.test(u.search) && q.mode !== "navigate") {
+      e.respondWith(
+        caches.match(q).then(function (m) {
+          return m || fetch(q).then(function (r) {
+            if (r && r.ok) { var c = r.clone(); caches.open(CN).then(function (ca) { ca.put(q, c); }); }
+            return r;
           });
         }),
+      );
+      return;
+    }
+    // everything else: try the network, but on a weak connection (pitch side!)
+    // don't hang — after 4 s answer from the saved copy and keep updating behind
+    var net = fetch(q, q.mode === "navigate" ? { cache: "no-cache" } : undefined).then(function (r) {
+      if (r && r.ok) {
+        var c = r.clone();
+        caches.open(CN).then(function (ca) {
+          ca.put(u.search ? new Request(u.origin + u.pathname) : q, c);
+        });
+      }
+      return r;
+    });
+    var saved = function () {
+      return caches.match(q, { ignoreSearch: true }).then(function (m) {
+        return m || (q.mode === "navigate" ? caches.match("index.html") : undefined);
+      });
+    };
+    e.respondWith(
+      new Promise(function (res) {
+        var done = false;
+        var t = setTimeout(function () {
+          saved().then(function (m) { if (m && !done) { done = true; res(m); } });
+        }, 4000);
+        net.then(function (r) { if (!done) { done = true; clearTimeout(t); res(r); } }, function () {
+          clearTimeout(t);
+          saved().then(function (m) { if (!done) { done = true; res(m || Response.error()); } });
+        });
+      }),
     );
+    e.waitUntil(net.catch(function () {}));
     return;
   }
   if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) {

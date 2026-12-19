@@ -293,7 +293,7 @@ Promise.race([
       })
       .then(function (t) {
         var m = t.match(/VER="(\d+)"/);
-        if (m && m[1] !== VER && !(window.busyUi && busyUi())) location.reload();
+        if (m && m[1] !== VER && !(window.busyUi && busyUi())) location.replace(location.pathname + "?v=" + m[1] + location.hash);
       })
       .catch(function () {})
       .then(function () {
