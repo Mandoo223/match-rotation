@@ -1124,8 +1124,12 @@ function initHome() {
       pitch.length > 1 &&
       pitch[pitch.length - 1].n.length === 1 &&
       pitch[0].n.length > 1
-    )
+    ) {
+      // seen from the other goal: top/bottom AND left/right are swapped
       pitch.reverse();
+      pitch.forEach(function (r) { r.n.reverse(); });
+      var flipX = true;
+    }
     // where each name sits across the pitch (0 = left edge, 100 = right edge)
     var xs0 = Infinity, xs1 = -Infinity;
     pitch.forEach(function (r) { r.n.forEach(function (x) { xs0 = Math.min(xs0, x.x0); xs1 = Math.max(xs1, x.x1); }); });
@@ -1137,7 +1141,8 @@ function initHome() {
       }),
       xs: pitch.map(function (r) {
         return r.n.map(function (x) {
-          return xs1 > xs0 ? Math.round((((x.x0 + x.x1) / 2) - xs0) / (xs1 - xs0) * 100) : 50;
+          var xp = xs1 > xs0 ? Math.round((((x.x0 + x.x1) / 2) - xs0) / (xs1 - xs0) * 100) : 50;
+          return flipX ? 100 - xp : xp;
         });
       }),
       bench: bench,
