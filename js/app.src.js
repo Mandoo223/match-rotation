@@ -7414,7 +7414,14 @@ function klBar() {
   if (!el) { el = document.createElement("div"); el.id = "kbar"; document.body.appendChild(el); }
   var msg = "", act = "";
   if (window._stale) { msg = "⚠️ Fe update gdeed. El t7akom 2afel le7d ma t3mel update."; act = '<button onclick="klUpdate()">Update</button>'; }
-  else if (_health && window.klIsCtl && klIsCtl()) msg = "⚠️ Moshkela fel match: " + esc(_health.slice(0, 2).join(" · "));
+  else if (_health && window.klIsCtl && klIsCtl() && (function () {
+    // drop the "clock still running" note if this phone sees the clock stopped (old report)
+    var hs = _health.filter(function (x) { return !/Clock still running/.test(x) || (run && sec > MT); });
+    if (!hs.length) return false;
+    msg = "⚠️ Moshkela fel match: " + esc(hs.slice(0, 2).join(" · "));
+    if (run && sec > MT && $("eoc")) act = '<button onclick="$(\'eoc\').onclick()">End match</button>';
+    return true;
+  })()) {}
   else if (!navigator.onLine) msg = "📴 Mafeesh net — el ta8yeerat mt5azzena 3al mobile" + (OB.length ? " (" + OB.length + ")" : "");
   else if (OB.length && OB[0].at && now() - OB[0].at > 15000) msg = "⏳ " + OB.length + " ta8yeer lessa mat ba3atoush";
   else if (MID && _lastSync && Date.now() - _lastSync > 45000 && document.visibilityState === "visible") msg = (function (s) { return "📡 Akher ta7dees men " + (s < 60 ? s + " sanya" : Math.round(s / 60) + " d2i2a"); })(Math.round((Date.now() - _lastSync) / 1000));
