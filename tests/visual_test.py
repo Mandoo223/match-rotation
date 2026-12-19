@@ -71,7 +71,7 @@ with sync_playwright() as p:
         shot(m, n)
     m.evaluate("document.querySelector('.bnav button[data-v=m]').click();openXs('inj')"); m.wait_for_timeout(400); shot(m, "injury")
     m.evaluate("closeXs();sec=MT;run=false;draw()"); m.wait_for_timeout(1200)
-    m.evaluate("document.querySelectorAll('.pkq').forEach(function(x){x.classList.remove('on')});document.getElementById('pkb').click()"); m.wait_for_timeout(300)
+    m.evaluate("document.getElementById('pkb').click()"); m.wait_for_timeout(300)
     shot(m, "penalties")
     m.evaluate("document.querySelectorAll('.pkm').forEach(function(x){x.classList.remove('on')});sec=PS+PS-40;draw()")
     m.set_viewport_size({"width": 844, "height": 390}); m.wait_for_timeout(600); shot(m, "landscape")

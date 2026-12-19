@@ -2391,9 +2391,11 @@ $("hok").onclick = function () {
 setInterval(htChk, 500);
 function endChk() {
   var el = $("eo"),
-    show = run && sec >= MT && !window._endNo;
+    show = run && sec >= MT && sec >= (window._endAt || 0) && !window._endNo;
   if (show && el.style.display !== "flex") {
     $("eosc").textContent = score("w") + " - " + score("b");
+    var pk = $("eopk");
+    if (pk) pk.hidden = score("w") !== score("b");
     el.style.display = "flex";
     if (!window._endW) {
       window._endW = 1;
@@ -2425,9 +2427,15 @@ $("eoc").onclick = function () {
   upd();
   endChk();
 };
+// +2 min: keep playing, ask again 2 minutes later
 $("eok").onclick = function () {
-  window._endNo = 1;
+  window._endAt = sec + 120;
   $("eo").style.display = "none";
+};
+// draw → end the match and go straight to penalties
+if ($("eopk")) $("eopk").onclick = function () {
+  $("eoc").onclick();
+  if (window.klOpenPk) klOpenPk();
 };
 setInterval(endChk, 1000);
 var FORMS5 = {
@@ -7086,15 +7094,14 @@ function orgOk() {
 /* ---------- penalty shootout after a draw ---------- */
 function pkList(k) { return EV.filter(function (e) { return e.t === "pk" && e.k === k; }); }
 function pkWin() {
-  var a = pkList("w"), b = pkList("b"), sa = pens("w"), sb = pens("b"), na = a.length, nb = b.length;
-  if (na < 5 || nb < 5) {
-    // decided early: one side can't catch up
+  var a = pkList("w"), b = pkList("b"), sa = pens("w"), sb = pens("b"), na = a.length, nb = b.length, n = Math.max(5, na, nb);
+  // decided as soon as one side can't catch up within 5 (then kick for kick)
+  if (na <= 5 && nb <= 5) {
     if (sa + (5 - na) < sb) return "Black win on penalties 🏆";
     if (sb + (5 - nb) < sa) return "White win on penalties 🏆";
-    return na === nb ? "Round " + (na + 1) : (na > nb ? "Black" : "White") + " to shoot";
   }
-  if (na === nb && sa !== sb) return (sa > sb ? "White" : "Black") + " win on penalties 🏆";
-  return na === nb ? "Sudden death · round " + (na + 1) : (na > nb ? "Black" : "White") + " to shoot";
+  if (na === nb && na >= 5 && sa !== sb) return (sa > sb ? "White" : "Black") + " win on penalties 🏆";
+  return "White " + sa + "/" + n + " · Black " + sb + "/" + n;
 }
 (function () {
   var ctl = document.querySelector(".ctl");
@@ -7131,29 +7138,7 @@ function pkWin() {
     if (!bt.hidden) bt.textContent = pkTxt() ? "🥅 Penalties " + pens("w") + "-" + pens("b") : "🥅 Penalties";
   }
   bt.onclick = function () { render(); M.classList.add("on"); };
-  // full time on a draw: ask once — finish as a draw, or go to penalties
-  var Q = document.createElement("div");
-  Q.className = "pinm pkq";
-  document.body.appendChild(Q);
-  var wasEnd = null;
-  function ask() {
-    Q.innerHTML = '<div class="pinc"><b>Full time · ' + score("w") + " – " + score("b") + '</b><p>It\'s a draw. How do you want to finish?</p>' +
-      '<div class="pkqb"><button data-q="fin">🤝 Finish as a draw</button><button data-q="pk" class="pino">🥅 Penalties</button></div></div>';
-    Q.classList.add("on");
-  }
-  Q.addEventListener("click", function (e) {
-    var b = e.target.closest("button");
-    if (e.target !== Q && !b) return;
-    Q.classList.remove("on");
-    if (b && b.dataset.q === "pk") bt.onclick();
-  });
-  setInterval(function () {
-    var end = !run && sec >= MT, key = "kl_pkq_" + DB;
-    if (wasEnd === false && end && score("w") === score("b") && !document.body.classList.contains("viewer") && !pkTxt()) {
-      try { if (!localStorage.getItem(key)) { localStorage.setItem(key, "1"); ask(); } } catch (x) { ask(); }
-    }
-    wasEnd = end;
-  }, 700);
+  window.klOpenPk = function () { render(); M.classList.add("on"); };
   M.addEventListener("click", function (e) {
     if (e.target === M) return M.classList.remove("on");
     var b = e.target.closest("button");

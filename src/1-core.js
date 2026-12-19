@@ -2390,9 +2390,11 @@ $("hok").onclick = function () {
 setInterval(htChk, 500);
 function endChk() {
   var el = $("eo"),
-    show = run && sec >= MT && !window._endNo;
+    show = run && sec >= MT && sec >= (window._endAt || 0) && !window._endNo;
   if (show && el.style.display !== "flex") {
     $("eosc").textContent = score("w") + " - " + score("b");
+    var pk = $("eopk");
+    if (pk) pk.hidden = score("w") !== score("b");
     el.style.display = "flex";
     if (!window._endW) {
       window._endW = 1;
@@ -2424,9 +2426,15 @@ $("eoc").onclick = function () {
   upd();
   endChk();
 };
+// +2 min: keep playing, ask again 2 minutes later
 $("eok").onclick = function () {
-  window._endNo = 1;
+  window._endAt = sec + 120;
   $("eo").style.display = "none";
+};
+// draw → end the match and go straight to penalties
+if ($("eopk")) $("eopk").onclick = function () {
+  $("eoc").onclick();
+  if (window.klOpenPk) klOpenPk();
 };
 setInterval(endChk, 1000);
 var FORMS5 = {
