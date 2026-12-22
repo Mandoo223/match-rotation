@@ -114,6 +114,27 @@ jobs:
       - name: Run ${{ matrix.t }}
         continue-on-error: ${{ matrix.t == 'visual_test' }}
         run: python tests/${{ matrix.t }}.py
+  # who may write what in the database, against Google's emulator (not the live one)
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Database rules
+        run: |
+          mkdir /tmp/fb && cd /tmp/fb && npm init -y >/dev/null
+          npm i firebase-tools@13 @firebase/rules-unit-testing@4 firebase@11
+          cp "$GITHUB_WORKSPACE/tests/rules_test.mjs" .
+          cp "$GITHUB_WORKSPACE/database.rules.json" .
+          echo '{"database":{"rules":"database.rules.json"}}' > firebase.json
+          npx firebase emulators:exec --only database --project demo-koralog "node rules_test.mjs database.rules.json"
   release:
     needs: [quick, chrome]
     # only dev goes live; a test run started by hand on another branch stops before this

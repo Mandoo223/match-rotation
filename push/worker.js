@@ -305,16 +305,6 @@ async function writeApi(req, env) {
    still gets his 70 minutes. Problems are written to /m/health/<id>; the
    organiser's phone shows them in a red bar.
    ====================================================================== */
-let ANON = null;
-async function anonTok() {
-  if (ANON && ANON.exp > Date.now()) return ANON.t;
-  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + API_KEY, {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }),
-  });
-  const j = await r.json();
-  ANON = { t: j.idToken, exp: Date.now() + 50 * 60 * 1000 };
-  return ANON.t;
-}
 function checkMatch(setup, L, now) {
   const out = [];
   const PS = (+setup.iv || 10) * 60, mt = L.mt || 5400, np = Math.round(mt / PS);
@@ -349,8 +339,7 @@ async function health(env) {
     const L = await realClock(id, L0);
     if (!L || !L.run || L.arch) {
       if (L0 && L0.run && !(L && L.run) && (await getJ("/health/" + id + ".json"))) {
-        const tok = await anonTok();
-        await fetch(FB + "/health/" + id + ".json?auth=" + tok, { method: "DELETE" });
+        await sput(env, "/health/" + id, "DELETE");
       }
       continue;
     }
@@ -359,11 +348,7 @@ async function health(env) {
     const issues = checkMatch(setup, L, now);
     const prev = await getJ("/health/" + id + ".json");
     if (!issues.length && !prev) continue;
-    const tok = await anonTok();
-    await fetch(FB + "/health/" + id + ".json?auth=" + tok, {
-      method: issues.length ? "PUT" : "DELETE",
-      body: issues.length ? JSON.stringify({ at: now, issues }) : undefined,
-    });
+    await sput(env, "/health/" + id, issues.length ? "PUT" : "DELETE", { at: now, issues });
   }
 }
 

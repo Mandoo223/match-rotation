@@ -78,6 +78,14 @@ await t("detailed error reports still work for visitors", true, () => set(ref(v2
 await t("owner can still run the match clock", true, () => set(ref(owner, "m/matches/M1/clock"), { base: 0, t0: 1, run: true }));
 await t("visitor still can't run the clock", false, () => set(ref(v2, "m/matches/M1/clock"), { base: 0 }));
 await t("open match: visitors may still change it (by design)", true, () => remove(ref(v2, "m/matches/OPEN/subs/s1")));
+// --- change log and match alarms can't be faked from outside
+const A = (db, m = "M1") => ref(db, "m/aud/" + m + "/a1"), entry = { w: "Clock paused", by: "X" };
+await t("visitor can't add a fake change-log entry", false, () => set(A(v2), entry));
+await t("organiser's change is logged", true, () => set(A(org), entry));
+await t("match owner's change is logged", true, () => set(A(owner), entry));
+await t("open match: visitor's change is logged", true, () => set(A(v2, "OPEN"), entry));
+await t("visitor can't show a fake match alarm", false, () => set(ref(v2, "m/health/M1"), { at: 1, issues: ["x"] }));
+await t("everyone can still read match alarms", true, () => get(ref(noauth, "m/health/M1")));
 await env.cleanup();
 console.log(fail ? fail + " FAILED" : "ALL PASSED");
 process.exit(fail ? 1 : 0);

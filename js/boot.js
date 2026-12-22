@@ -320,7 +320,22 @@ function _boot() {
   try { if (MID && !LEG) cached = JSON.parse(localStorage.getItem("klc_" + FB + "/matches/" + MID + "/setup.json") || "null"); } catch (e) {}
   var a = authGet();
   if (cached || (!MID && !LEG)) {
-    if (cached) { SETUP = cached; bootApp(); getJ(FB + "/matches/" + MID + "/setup.json"); }
+    if (cached) {
+      SETUP = cached;
+      bootApp();
+      // getJ gives null only when the server really answered "no such match"
+      // (a network problem gives the saved copy), so it was deleted: don't keep showing it
+      getJ(FB + "/matches/" + MID + "/setup.json").then(function (x) {
+        if (x !== null || /^practice_/.test(MID)) return;
+        try {
+          // created offline and not sent yet? then it isn't deleted
+          if ((localStorage.getItem("kl_ob") || "").indexOf("/matches/" + MID) >= 0) return;
+          localStorage.removeItem("klc_" + FB + "/matches/" + MID + "/setup.json");
+          sessionStorage.setItem("kl_gone", "1");
+        } catch (e) {}
+        location.replace(location.pathname + "?gone=" + Date.now());
+      });
+    }
     else bootApp();
     return;
   }

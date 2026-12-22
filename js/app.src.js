@@ -7643,6 +7643,16 @@ function klReplay(box) {
   setInterval(look, 12000);
   window._klLook = look;
 })();
+
+// sent back home because the match was deleted: say so once
+if (!MID) {
+  try {
+    if (sessionStorage.getItem("kl_gone")) {
+      sessionStorage.removeItem("kl_gone");
+      klToast("El match da etmasa7.");
+    }
+  } catch (e) {}
+}
 /* ===== 6-anim.js ===== */
 /* ======================================================================
    Football moments: short full-screen animations for goals, cards,
