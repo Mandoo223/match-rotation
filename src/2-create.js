@@ -718,9 +718,9 @@ function initHome() {
     klDraftSave();
     $("cv").hidden = true;
     $("hv").hidden = false;
-    var old = document.querySelector(".kdraft");
-    if (old) old.remove();
-    else { var hl = $("hl"); if (hl) hl.insertAdjacentHTML("afterbegin", klDraftCard()); }
+    document.querySelectorAll(".kdraft").forEach(function (x) { x.remove(); });
+    var hl = $("hl");
+    if (hl && !hl.querySelector(".kdraft")) hl.insertAdjacentHTML("afterbegin", klDraftCard());
   };
   $("gkt").onclick = function (e) {
     var b = e.target.closest("button");
@@ -1642,47 +1642,56 @@ function klDraftNames() {
   ["w", "b"].forEach(function (t) { CR.teams[t].pl.forEach(function (p) { if (p.n && p.n.trim()) n++; }); });
   return n;
 }
-function klDraftSave() {
-  if (window._practice || $("cv").hidden) return;
+// several drafts can wait at once: starting a new match never replaces an old one
+var _drId = null;
+function klDrafts() {
+  var L = [];
   try {
-    if (!klDraftNames()) return;
-    localStorage.setItem("kl_draft", JSON.stringify({ at: Date.now(), cr: CR, name: $("cname").value, by: $("cby").value }));
+    L = JSON.parse(localStorage.getItem("kl_drafts") || "[]");
+    var o = JSON.parse(localStorage.getItem("kl_draft") || "null"); // older version kept only one
+    if (o) { o.id = "d" + o.at; L.push(o); localStorage.removeItem("kl_draft"); klDraftPut(L); }
   } catch (e) {}
+  return (Array.isArray(L) ? L : []).filter(function (d) { return d && d.cr && d.cr.teams && Date.now() - d.at < 30 * 864e5; });
 }
-function klDraftClear() {
-  try { localStorage.removeItem("kl_draft"); } catch (e) {}
+function klDraftPut(L) {
+  try { localStorage.setItem("kl_drafts", JSON.stringify(L.slice(0, 5))); } catch (e) {}
 }
-function klDraftGet() {
-  try {
-    var d = JSON.parse(localStorage.getItem("kl_draft") || "null");
-    if (!d || !d.cr || !d.cr.teams || Date.now() - d.at > 30 * 864e5) return null;
-    return d;
-  } catch (e) { return null; }
+function klDraftSave() {
+  if (window._practice || $("cv").hidden || !klDraftNames()) return;
+  _drId = _drId || "d" + Date.now();
+  var L = klDrafts().filter(function (d) { return d.id !== _drId; });
+  L.unshift({ id: _drId, at: Date.now(), cr: CR, name: $("cname").value, by: $("cby").value });
+  klDraftPut(L);
+}
+function klDraftClear(id) {
+  id = id || _drId;
+  if (id === _drId) _drId = null;
+  klDraftPut(klDrafts().filter(function (d) { return d.id !== id; }));
 }
 function klDraftCard() {
-  var d = klDraftGet();
-  if (!d) return "";
-  var n = 0;
-  ["w", "b"].forEach(function (t) { (d.cr.teams[t].pl || []).forEach(function (p) { if (p.n && p.n.trim()) n++; }); });
-  if (!n) return "";
-  var ago = Math.round((Date.now() - d.at) / 60000);
-  ago = ago < 1 ? "just now" : ago < 60 ? ago + " min ago" : ago < 1440 ? Math.round(ago / 60) + " h ago" : Math.round(ago / 1440) + " days ago";
-  return '<div class="kdraft"><div><b>📝 Draft' + (d.name ? ": " + esc(d.name) : "") + "</b><small>" + n + " players · " + ago + '</small></div><button data-dr="go">Continue</button><button data-dr="x" class="kdx" aria-label="Discard">✕</button></div>';
+  return klDrafts().map(function (d) {
+    var n = 0;
+    ["w", "b"].forEach(function (t) { (d.cr.teams[t].pl || []).forEach(function (p) { if (p.n && p.n.trim()) n++; }); });
+    if (!n) return "";
+    var ago = Math.round((Date.now() - d.at) / 60000);
+    ago = ago < 1 ? "just now" : ago < 60 ? ago + " min ago" : ago < 1440 ? Math.round(ago / 60) + " h ago" : Math.round(ago / 1440) + " days ago";
+    return '<div class="kdraft" data-id="' + esc(d.id) + '"><div><b>📝 Draft' + (d.name ? ": " + esc(d.name) : "") + "</b><small>" + n + " players · " + ago + '</small></div><button data-dr="go">Continue</button><button data-dr="x" class="kdx" aria-label="Discard">✕</button></div>';
+  }).join("");
 }
 document.addEventListener("click", function (e) {
-  var b = e.target.closest("[data-dr]");
-  if (!b) return;
+  var b = e.target.closest("[data-dr]"), c = b && b.closest(".kdraft");
+  if (!c) return;
   if (b.dataset.dr === "x") {
     if (!confirm2()) return;
-    klDraftClear();
-    var c = b.closest(".kdraft");
-    if (c) c.remove();
+    klDraftClear(c.dataset.id);
+    c.remove();
     return;
   }
-  var d = klDraftGet();
+  var d = klDrafts().filter(function (x) { return x.id === c.dataset.id; })[0];
   if (!d) return;
   Object.keys(d.cr).forEach(function (k) { CR[k] = d.cr[k]; });
   $("hnew").click();
+  _drId = d.id;
   $("cname").value = d.name || "";
   $("cby").value = d.by || $("cby").value;
   try { crRender(); } catch (x) {}

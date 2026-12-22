@@ -2389,6 +2389,8 @@ $("hok").onclick = function () {
 };
 setInterval(htChk, 500);
 function endChk() {
+  // clock went back (reset here or on another phone): ask again at the next full time
+  if (sec < MT) window._endAt = window._endW = window._endNo = 0;
   var el = $("eo"),
     show = run && sec >= MT && sec >= (window._endAt || 0) && !window._endNo;
   if (show && el.style.display !== "flex") {

@@ -87,21 +87,43 @@ var KW = "https://koralog-push.mandodoak12.workers.dev/api/write";
     var p = hit[1] === "list" ? "@list" + (rest ? "/" + rest : "") : rest;
     var v = null;
     try { v = o.body == null ? null : JSON.parse(o.body); } catch (e) { return direct(u, o); }
-    return f0.call(window, KW, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ tok: AUTH, mid: mid, ops: [{ p: p, m: m, v: v }] }),
-    }).then(function (r) {
-      // worker not ready / doesn't know this kind of change / failed: write directly
-      // (the database rules still decide) so nothing is ever lost
-      if (r.status === 503 || r.status === 404 || r.status === 400 || r.status === 502 || r.status === 429 || r.status >= 500) return direct(u, o);
-      // 403 = no control, 409 = someone saved a newer version: the app treats both like a refused write
-      if (r.status === 403 || r.status === 409) return new Response("null", { status: 401 });
-      return r;
-    }, function () { return direct(u, o); });
+    var send = function () {
+      return f0.call(window, KW, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tok: AUTH, mid: mid, ops: [{ p: p, m: m, v: v }] }),
+      });
+    };
+    // the app opens before the sign-in is ready: wait for it. No sign-in (bad
+    // network) counts as offline, so the change is kept on the phone and sent later
+    return authGet().then(function (tok) {
+      if (!tok) throw new TypeError("no sign-in yet");
+      return send().then(function (r) {
+        // sign-in expired: renew it once and try again
+        return r.status !== 401 ? r : authGet(true).then(function (t2) {
+          if (!t2) throw new TypeError("no sign-in yet");
+          return send();
+        });
+      }).then(function (r) {
+        // worker not ready / doesn't know this kind of change / failed: write directly
+        // (the database rules still decide) so nothing is ever lost
+        if (r.status === 404 || r.status === 400 || r.status === 429 || r.status >= 500) return direct(u, o);
+        // 403 = no control, 409 = someone saved a newer version: the app treats both like a refused write
+        if (r.status === 403 || r.status === 409) return new Response("null", { status: 401 });
+        return r;
+      }, function (e) { if (!AUTH) throw e; return direct(u, o); });
+    });
   };
 })();
+var _authP = null; // one sign-in refresh at a time
 function authGet(force) {
+  if (_authP) return _authP;
+  var p = authGo(force), done = function () { _authP = null; };
+  _authP = p;
+  p.then(done, done);
+  return p;
+}
+function authGo(force) {
   var st = null;
   try {
     st = JSON.parse(localStorage.getItem("kl_auth") || "null");
@@ -151,13 +173,17 @@ function authGet(force) {
             encodeURIComponent(st.rt),
         })
           .then(function (r) {
-            return r.json();
+            return r.json().then(function (j) {
+              if (j && j.id_token) return keep(j.id_token, j.refresh_token, j.expires_in);
+              // Only when Google itself says this sign-in is over do we become a
+              // guest. A weak network must never do that: it silently turned
+              // organisers into guests who can't control their own match.
+              var why = String((j && j.error && j.error.message) || "");
+              if (r.status !== 400 || !/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(why)) throw 0;
+              try { localStorage.removeItem("kl_acc"); localStorage.removeItem("kl_org"); } catch (e) {}
+              return signUp();
+            });
           })
-          .then(function (j) {
-            if (!j.id_token) throw 0;
-            return keep(j.id_token, j.refresh_token, j.expires_in);
-          })
-          .catch(signUp)
       : signUp();
   return p.catch(function () {
     return "";
@@ -180,6 +206,18 @@ function myAcc() {
     return null;
   }
 }
+(function () {
+  try {
+    var a = myAcc(), t = (JSON.parse(localStorage.getItem("kl_auth") || "null") || {}).id;
+    if (!a || !a.email || !t) return;
+    var b = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    var j = JSON.parse(atob(b + "===".slice((b.length + 3) % 4)));
+    if (j.firebase && j.firebase.sign_in_provider === "anonymous") {
+      localStorage.removeItem("kl_acc");
+      localStorage.removeItem("kl_org");
+    }
+  } catch (e) {}
+})();
 setInterval(function () {
   authGet();
 }, 600000);

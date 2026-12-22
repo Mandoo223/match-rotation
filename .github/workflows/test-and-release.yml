@@ -64,7 +64,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        t: [smoke_test, tour_test, explore_test, sync_test, match_life_test, real_world_test]
+        t: [smoke_test, tour_test, explore_test, sync_test, match_life_test, real_world_test, auth_test]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
